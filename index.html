@@ -47,12 +47,20 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #modes{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:none}
 #modes button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:var(--panel);white-space:nowrap}
 #modes button[aria-pressed=true]{background:var(--acc);color:#04130d;border-color:var(--acc);font-weight:600}
-.row{display:flex;align-items:center;gap:28px}
+.row{display:flex;align-items:center;gap:clamp(12px,5vw,28px)}
+#mic[aria-pressed=true]{background:#ff4d6d;border-color:#ff4d6d;color:#fff;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,109,.6)}100%{box-shadow:0 0 0 16px rgba(255,77,109,0)}}
+@media(prefers-reduced-motion:reduce){#mic[aria-pressed=true]{animation:none}}
+#sub{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:3;width:min(92vw,640px);text-align:center;pointer-events:none}
+#sub span{display:inline;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(17px,4.4vw,22px);line-height:1.6;padding:3px 10px;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#sub i{font-style:normal;color:#b9c4cf}
+#help{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:4;width:min(92vw,380px)}
+#help h2{font-size:15px;margin:0 0 6px}#help ul{margin:0;padding-left:18px}#help li{margin:2px 0}#help q{color:var(--acc)}
 .icon{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--panel);display:grid;place-items:center}
 #shot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.15)}
 #shot:active{background:#fff}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .35s}
-#toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s}
+#toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s}
 #noface{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:none;text-align:center}
 .hidden{display:none!important}
 @media(max-width:600px){#hud .card{font-size:11px;padding:7px 9px}#metrics{width:150px}}
@@ -101,9 +109,22 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </div>
  <div class="row">
   <button class="icon" id="flip" aria-label="Đổi camera trước/sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
+  <button class="icon" id="mic" aria-label="Bật/tắt nhận diện giọng nói" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button id="shot" aria-label="Chụp ảnh"></button>
   <button class="icon" id="pts" aria-label="Bật/tắt điểm mốc" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+  <button class="icon" id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
  </div>
+</div>
+<div id="sub" aria-live="polite"></div>
+<div class="card hidden" id="help">
+ <h2>Lệnh giọng nói (bấm micro rồi nói)</h2>
+ <ul>
+  <li><q>chụp ảnh</q> hoặc <q>cheese</q></li>
+  <li><q>kính râm</q>, <q>tai mèo</q>, <q>lưới</q>, <q>đường nét</q>, <q>mặt nạ</q></li>
+  <li><q>tắt hiệu ứng</q>, <q>đổi camera</q></li>
+  <li><q>hiện điểm</q> / <q>ẩn điểm</q>, <q>xoá phụ đề</q></li>
+ </ul>
+ <p id="micnote" style="margin:8px 0 0;color:var(--mute)">Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google trên Chrome, Apple trên Safari) để chuyển thành chữ.</p>
 </div>
 <div id="flash"></div>
 <div class="card" id="toast">Đã lưu ảnh</div>
@@ -154,19 +175,24 @@ $("start").onclick = async () => {
 };
 
 $("modes").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  mode = b.dataset.m;
-  for (const x of $("modes").children) x.setAttribute("aria-pressed", x === b);
+  const b = e.target.closest("button"); if (b) setMode(b.dataset.m);
 });
+function setMode(m) {
+  mode = m;
+  for (const x of $("modes").children) { x.setAttribute("aria-pressed", x.dataset.m === m); if (x.dataset.m === m) x.scrollIntoView({ inline: "center", block: "nearest" }); }
+}
 const tg = () => $("metrics").classList.toggle("off");
 $("stats").onclick = tg; $("stats").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } };
-$("pts").onclick = () => { showPts = !showPts; $("pts").setAttribute("aria-pressed", showPts); };
-$("flip").onclick = async () => {
+const setPts = v => { showPts = v; $("pts").setAttribute("aria-pressed", v); };
+$("pts").onclick = () => setPts(!showPts);
+$("flip").onclick = flipCam;
+async function flipCam() {
   facing = facing === "user" ? "environment" : "user";
   try { await openCam(); } catch { facing = facing === "user" ? "environment" : "user"; await openCam(); }
-};
+}
 
-$("shot").onclick = () => {
+$("shot").onclick = snap;
+function snap() {
   const o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height;
   const g = o.getContext("2d");
   if (facing === "user") { g.translate(o.width, 0); g.scale(-1, 1); }
@@ -176,9 +202,69 @@ $("shot").onclick = () => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(b);
     a.download = "smartcam-" + Date.now() + ".png"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    $("toast").style.opacity = 1; setTimeout(() => $("toast").style.opacity = 0, 1500);
+    toast("Đã lưu ảnh");
   }, "image/png");
+}
+let toastT;
+function toast(t) { $("toast").textContent = t; $("toast").style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => $("toast").style.opacity = 0, 1500); }
+
+// ---------- Nhận diện giọng nói (Web Speech API) ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec, listening = false, finals = [], subT;
+const norm = t => t.toLowerCase().normalize("NFC").replace(/[.,!?]/g, " ");
+const CMDS = [
+  [/chụp|cheese|chi(i|z)/, () => { toast("Chụp ảnh"); setTimeout(snap, 300); }],
+  [/kính/, () => setMode("glasses")],
+  [/tai mèo|con mèo|\bmèo\b/, () => setMode("cat")],
+  [/mặt nạ|neon/, () => setMode("mask")],
+  [/đường nét|viền/, () => setMode("contour")],
+  [/lưới|3d/, () => setMode("mesh")],
+  [/tắt hiệu ứng|bỏ hiệu ứng|không hiệu ứng/, () => setMode("none")],
+  [/đổi camera|camera (sau|trước)|lật camera/, () => flipCam()],
+  [/hiện điểm|bật điểm/, () => setPts(true)],
+  [/ẩn điểm|tắt điểm/, () => setPts(false)],
+  [/xoá phụ đề|xóa phụ đề/, () => { finals = []; }],
+];
+const NAMES = { glasses: "Kính râm", cat: "Tai mèo", mask: "Mặt nạ neon", contour: "Đường nét", mesh: "Lưới 3D", none: "Không hiệu ứng" };
+function runCmd(text) {
+  const t = norm(text);
+  for (const [re, fn] of CMDS) if (re.test(t)) { const before = mode; fn(); if (mode !== before) toast("Hiệu ứng: " + NAMES[mode]); return; }
+}
+function renderSub(interim) {
+  const box = $("sub"); box.textContent = "";
+  const last = finals.slice(-2).join(" ");
+  if (!last && !interim) return;
+  const sp = document.createElement("span"); sp.textContent = last + (last && interim ? " " : "");
+  if (interim) { const i = document.createElement("i"); i.textContent = interim; sp.append(i); }
+  box.append(sp);
+  clearTimeout(subT); subT = setTimeout(() => { finals = []; box.textContent = ""; }, 6000);
+}
+function startRec() {
+  rec = new SR(); rec.lang = "vi-VN"; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i], t = r[0].transcript.trim();
+      if (r.isFinal) { if (t) { finals.push(t); runCmd(t); } } else interim += t + " ";
+    }
+    renderSub(interim.trim());
+  };
+  rec.onerror = e => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") { stopRec(); toast("Chưa có quyền micro"); }
+    else if (e.error === "network") { stopRec(); toast("Nhận diện giọng nói cần mạng"); }
+  };
+  // Chrome tự dừng sau một lúc im lặng: khởi động lại nếu người dùng vẫn đang bật
+  rec.onend = () => { if (listening) try { rec.start(); } catch {} };
+  rec.start();
+}
+function stopRec() { listening = false; $("mic").setAttribute("aria-pressed", false); try { rec?.stop(); } catch {} }
+$("mic").onclick = () => {
+  if (!SR) { toast("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari."); return; }
+  if (listening) { stopRec(); toast("Đã tắt micro"); return; }
+  listening = true; $("mic").setAttribute("aria-pressed", true); toast("Đang nghe… hãy nói");
+  try { startRec(); } catch (e) { stopRec(); toast("Không bật được micro"); }
 };
+$("hbtn").onclick = () => { const h = $("help"), open = h.classList.toggle("hidden"); $("hbtn").setAttribute("aria-expanded", !open); };
 
 function loop() {
   requestAnimationFrame(loop);

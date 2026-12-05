@@ -6,6 +6,8 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - Hiệu ứng AR: Lưới 3D, Đường nét (mắt, môi, mày, mống mắt), Kính râm, Tai mèo, Mặt nạ neon, Không hiệu ứng
 - Chỉ số thời gian thực: cười, há mồm, nháy mắt trái/phải, nhướn mày, góc quay/gật/nghiêng đầu, FPS
 - Đổi camera trước/sau, bật/tắt điểm mốc, chụp ảnh (lưu PNG kèm hiệu ứng)
+- Nhận diện giọng nói tiếng Việt (nút micro): hiện phụ đề trực tiếp và nhận lệnh giọng nói như "chụp ảnh", "kính râm", "tai mèo", "lưới", "đường nét", "mặt nạ", "tắt hiệu ứng", "đổi camera", "hiện điểm"/"ẩn điểm", "xoá phụ đề". Nút "?" hiện danh sách lệnh.
+  Dùng Web Speech API của trình duyệt: chạy trên Chrome (máy tính, Android) và Safari (iPhone, Mac); Firefox chưa hỗ trợ. Âm thanh được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google hoặc Apple), nên cần có mạng.
 
 ## Cách chạy
 Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
