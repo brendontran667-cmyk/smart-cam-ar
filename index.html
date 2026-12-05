@@ -285,6 +285,35 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:600px){#m-list{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-transparency:reduce){.card,.icon,.gbtn,#bar,#menu button{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(28,22,18,.92)}}
 @media(max-width:600px){#hud .card{font-size:11px;padding:7px 9px}#metrics{width:150px}#ext-lbl{display:none}#extbar{padding:6px}}
+/* ===== Thú cưng ===== */
+#sculpt{position:fixed;inset:0;z-index:9;background:radial-gradient(circle at 50% 40%,rgba(40,30,22,.35),rgba(10,8,6,.6));touch-action:none}
+#sc{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#sc-top{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(94vw,620px);padding:10px 14px}
+#sc-top .steps{margin-bottom:6px}
+#sc-hint{margin:0;font-size:13px;color:var(--ink);min-height:2.6em}
+#sc-pal{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#sc-pal button{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.4);padding:0;box-shadow:inset 0 -4px 8px rgba(0,0,0,.25),inset 0 3px 6px rgba(255,255,255,.4)}
+#sc-pal button[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+#sc-bot{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw;padding:8px;border-radius:999px}
+#sc-bot .gbtn{min-height:48px}
+#sc-type,#sc-skill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);padding:18px;text-align:center}
+#sc-type h2,#sc-skill h2{font-size:19px;margin:0 0 6px}
+#sc-type p{color:var(--mute);font-size:14px}
+#sc-type .acts,#sc-skill .acts{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.gbtn.sk{min-height:56px;text-align:left;padding:8px 16px}
+.gbtn.sk small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.gbtn.sk[aria-pressed=true]{background:var(--grad);color:var(--on)}.gbtn.sk[aria-pressed=true] small{color:#4a2410}
+#cur{z-index:11}
+#cur2{position:fixed;left:0;top:0;z-index:11;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;border:3px solid #5cc8ff;background:conic-gradient(#5cc8ff var(--p,0%),rgba(255,255,255,.12) 0);display:none}
+#cur2.pinch,#cur.grab{background:var(--grad);border-color:#fff}
+#toast{z-index:12}.ripple{z-index:12}
+#petc{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#petp{position:fixed;right:12px;top:30%;z-index:5;width:min(92vw,320px);padding:14px}
+#petp .fhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#petp h2{margin:0;font-size:18px}
+#petp .fhead .gbtn{min-height:40px;width:40px;padding:0}
+#petp .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#petp .gbtn{min-height:44px;font-size:13px}
 </style>
 </head>
 <body>
@@ -364,6 +393,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <li><q>chụp ảnh</q>, <q>đổi camera</q>, <q>bộ lọc</q>, <q>kính râm</q>, <q>tắt hiệu ứng</q></li>
   <li><q>bảng trắng</q> / <q>đóng bảng</q>, <q>phóng to</q> / <q>thu nhỏ</q></li>
   <li><q>bố cục mặc định</q>, <q>cảm xúc của tôi</q>, <q>đăng xuất</q></li>
+  <li><q>thú cưng</q>, <q>nặn thú cưng</q>, <q>lại đây</q>, <q>lên đầu</q>, <q>lên vai</q>, <q>bay đi</q>, <q>ẩn thú cưng</q>; khi nặn: <q>tiếp theo</q>, <q>quay lại</q>, <q>hoàn tác</q>, <q>tắt chế độ nặn</q></li>
   <li><q>tắt micro</q> (bật lại bằng nút micro)</li>
  </ul>
  <p id="micnote" style="margin:8px 0 0;color:var(--mute);font-size:12px">Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google trên Chrome, Apple trên Safari) để chuyển thành chữ.</p>
@@ -375,6 +405,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <button role="menuitem" data-f="Nghe nhạc"><b>C</b><span>Nghe nhạc<small>Tìm và phát nhạc YouTube</small></span></button>
  <button role="menuitem" data-f="Bảng trắng"><b>D</b><span>Tạo bảng trắng<small>Vẽ và ghi chú bằng cử chỉ tay</small></span></button>
  <button role="menuitem" data-f="Bộ lọc"><b>E</b><span>Bộ lọc AR<small>Lưới 3D, kính râm, tai mèo…</small></span></button>
+ <button role="menuitem" data-f="Thú cưng"><b>F</b><span>Thú cưng<small>Nặn đất sét bằng tay, thú biết bay / leo trèo</small></span></button>
  <button role="menuitem" data-f="Bố cục"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></b><span>Bố cục mặc định<small>Đưa mọi nút, panel về chỗ cũ</small></span></button>
  <button role="menuitem" data-f="Tài khoản"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Tài khoản của tôi<small>Thông tin, đăng xuất</small></span></button>
 </div>
@@ -506,6 +537,43 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div class="card hidden" id="extbar" data-drag><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-lock" aria-pressed="false">Điều khiển toàn khung</button><button class="gbtn" id="ext-swap">Chuyển camera</button><button class="gbtn no" id="ext-end">Ngắt</button></div>
 <div id="pip" class="hidden" data-drag><video id="pip-v" playsinline muted autoplay></video><span id="pip-lbl">Màn hình 2</span></div>
 <div id="rcur"><span id="rcur-lbl">Tay màn hình 2</span></div>
+<div id="sculpt" class="hidden" role="dialog" aria-label="Nặn thú cưng">
+ <canvas id="sc"></canvas>
+ <div class="card" id="sc-top">
+  <div class="steps" id="sc-steps"><span data-s="head">1. Nặn đầu</span><span data-s="body">2. Nặn thân</span><span data-s="limbs">3. Chân & bộ phận</span></div>
+  <p id="sc-hint"></p>
+  <div id="sc-pal" role="group" aria-label="Màu đất sét"></div>
+ </div>
+ <div class="card" id="sc-type">
+  <h2>Thú cưng của bạn có bay được không?</h2>
+  <p>Nếu bay được, ở bước 2 bạn sẽ nặn thêm đôi cánh.</p>
+  <div class="acts"><button class="gbtn ok" data-fly="1">Bay được (có cánh)</button><button class="gbtn" data-fly="0">Không bay</button></div>
+ </div>
+ <div class="card hidden" id="sc-skill">
+  <h2>Chọn kĩ năng cho thú cưng</h2>
+  <div class="acts" style="flex-direction:column;align-items:stretch">
+   <button class="gbtn sk" id="sk-fly" aria-pressed="false">Có thể bay<small>Lơ lửng ở bất kì chỗ nào trên màn hình</small></button>
+   <button class="gbtn sk" id="sk-climb" aria-pressed="false">Leo trèo<small>Leo ở các góc cạnh màn hình, trên tay, vai và đầu bạn</small></button>
+  </div>
+  <div class="fld" style="grid-template-columns:1fr"><label for="pet-name">Tên thú cưng (hoặc nói "tên là …")</label><input id="pet-name" value="Bé Đất" maxlength="24"></div>
+  <div class="acts"><button class="gbtn ok" id="sc-finish">Hoàn thành</button></div>
+ </div>
+ <div class="card" id="sc-bot"><button class="gbtn" id="sc-back">Quay lại</button><button class="gbtn" id="sc-undo">Hoàn tác</button><button class="gbtn ok" id="sc-next">Tiếp theo</button><button class="gbtn no" id="sc-exit">Tắt chế độ nặn</button></div>
+</div>
+<div id="cur2"></div>
+<canvas id="petc" class="hidden"></canvas>
+<div class="card hidden" id="petp" data-drag role="dialog" aria-label="Thú cưng">
+ <div class="fhead"><h2 id="petp-name">Thú cưng</h2><button class="gbtn" id="petp-close" aria-label="Đóng">✕</button></div>
+ <div class="acts">
+  <button class="gbtn ok" id="petp-call">Gọi lại đây</button>
+  <button class="gbtn" id="petp-show" aria-pressed="true">Đang hiện</button>
+  <button class="gbtn sk" id="petp-fly" aria-pressed="false">Bay</button>
+  <button class="gbtn sk" id="petp-climb" aria-pressed="false">Leo trèo</button>
+  <button class="gbtn" id="petp-new">Nặn con mới</button>
+  <button class="gbtn" id="petp-edit">Nặn tiếp con này</button>
+ </div>
+ <p style="font-size:12px;color:var(--mute);margin:8px 0 0">Chụm tay vào thú cưng để nhấc lên và thả ở chỗ khác.</p>
+</div>
 <div id="flash"></div>
 <div class="card" id="toast">Đã lưu ảnh</div>
 
@@ -670,6 +738,8 @@ function runCmd(text) {
   text = text.trim().replace(/[.!?]+$/, "");
   const t = norm(text);
   if (CMDS[0][0].test(t)) return CMDS[0][1]();
+  if (sc.on) return sculptCmd(t); // đang nặn: chỉ nhận lệnh của chế độ nặn
+  if (/thú cưng|lại đây|lên đầu|lên vai|lên tay|bay đi|bay lên/.test(t) && petCmd(t)) return;
   if (!$("music").classList.contains("hidden") && musicCmd(text)) return;
   if (!$("board").classList.contains("hidden") && boardCmd(text)) return;
   { const m = text.match(MUSIC_RE); if (m) { openMusic(); musicSearch(m[2], !/^(tìm|kiếm)/i.test(m[1])); return; } }
@@ -875,6 +945,8 @@ function drawHands(hr) {
     const ys = lm.map(p => p.y), top = Math.min(...ys) * cv.height;
     label((left ? "Tay trái" : "Tay phải") + (gn ? " · " + gn : ""), lm[9].x * cv.width, top - 8, col);
   });
+  lastHandLms = hr.landmarks;
+  if (sc.on) { sculptHands(hr); return; }
   if (twoHandZoom(hr.landmarks)) { handUI(null); return; }
   const hi = pickHand(hr.landmarks);
   handUI(hr.landmarks[hi], hr.gestures[hi]?.[0]?.categoryName);
@@ -932,7 +1004,7 @@ orb.addEventListener("pointermove", e => {
 orb.addEventListener("pointerup", () => { if (pd && !pd.moved) toggleMenu(); if (pd?.moved) savePos(); pd = null; orb.classList.remove("drag"); });
 orb.addEventListener("keydown", e => { if (e.key === "Escape") toggleMenu(false); });
 orb.onclick = e => { if (e.detail === 0) toggleMenu(); }; // bàn phím (Enter/Space)
-menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Nghe nhạc") { toggleMenu(false); openMusic(); } else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else if (b.dataset.f === "Bố cục") { toggleMenu(false); resetLayout(); } else feature(b); });
+menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Nghe nhạc") { toggleMenu(false); openMusic(); } else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else if (b.dataset.f === "Bố cục") { toggleMenu(false); resetLayout(); } else if (b.dataset.f === "Thú cưng") openPet(); else feature(b); });
 
 // Đổi toạ độ chuẩn hoá của video sang toạ độ màn hình (video đang object-fit: cover, có thể bị lật)
 function toScreen(p) {
@@ -1023,6 +1095,7 @@ function handUI(lm, gname) {
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
     if (ext.on) sendCur(-1, 0, false, false);
     if (wb) boardPointer(null, 0, false, false, cur);
+    if (pt?.mode === "pet") petDrop();
     gEnd("hand"); pt = null; cur.classList.remove("dragm", "snap"); tip("");
     setDwell(null, 0); consumed = null; return;
   }
@@ -1059,7 +1132,8 @@ function handUI(lm, gname) {
   // Chụm: nhả nhanh (dưới 0,42 giây, gần như không di chuyển) = bấm; chụm giữ hoặc kéo đi = di chuyển nút/panel
   if (pinch) {
     setDwell(null, now);
-    if (!pt) pt = { x: lx, y: cy, t: now, target: hit(orb, lx, cy, 24) ? orb : targetAt(lx, cy), mode: null };
+    if (!pt) { pt = { x: lx, y: cy, t: now, target: hit(orb, lx, cy, 24) ? orb : targetAt(lx, cy), mode: null }; if (!pt.target && petHit(lx, cy)) pt.mode = "pet"; }
+    if (pt.mode === "pet") { petGrab(lx, cy); cur.classList.add("dragm"); tip("Đang bế thú cưng", lx, cy); return; }
     const moved = Math.hypot(lx - pt.x, cy - pt.y);
     if (!pt.mode && (moved > TAP_MOVE || now - pt.t > TAP_MS)) {
       if (hit(orb, pt.x, pt.y, 30)) { pt.mode = "orb"; dragging = true; dragOff = [orbX - pt.x, orbY - pt.y]; orb.classList.add("drag"); }
@@ -1073,6 +1147,7 @@ function handUI(lm, gname) {
     return;
   }
   if (pt) {
+    if (pt.mode === "pet") petDrop();
     const quick = !pt.mode && now - pt.t <= TAP_MS, tgt = pt.target;
     pt = null; cur.classList.remove("dragm"); tip("");
     gEnd("hand");
@@ -1974,7 +2049,7 @@ function login(a) {
   acct.me = a; try { sessionStorage.setItem("smartcam.me", a.id); } catch {}
   aStep(null); mainUI(true);
   $("user-img").src = a.thumb; $("user-nick").textContent = a.nick;
-  toast("Xin chào, " + a.nick + "!"); greet(a.nick);
+  toast("Xin chào, " + a.nick + "!"); greet(a.nick); petLoad();
   if (micPref()) startListening(true);
 }
 $("a-relogin").onclick = () => startLogin(true);
@@ -2119,7 +2194,7 @@ $("user").onclick = openMe;
 $("me-close").onclick = () => { aStep(null); mainUI(true); };
 function doLogout() {
   if (!acct.me) { toast("Bạn chưa đăng nhập"); return; }
-  const gone0 = acct.me; closeMusic(); closeWB(); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
+  const gone0 = acct.me; closeMusic(); closeWB(); if (sc.on) closeSculpt(); pet.data = null; petShow(false); $("petp").classList.add("hidden"); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
   toast("Đã đăng xuất"); speak("Tạm biệt " + gone0.nick + ", hẹn gặp lại nhé!"); mainUI(false); startLogin(false);
 }
 $("me-out").onclick = doLogout;
@@ -2131,6 +2206,378 @@ $("me-del").onclick = () => {
   deleteFromDeveloper(gone).then(ok => toast(ok ? "Đã xoá tài khoản và dữ liệu khuôn mặt, cả trên máy chủ" : "Đã xoá trên máy này; chưa xoá được trên máy chủ, hãy liên hệ nhà phát triển"));
   if (loadAccounts().length) startLogin(); else startRegister();
 };
+
+// ---------- F. Thú cưng: nặn đất sét bằng cử chỉ tay, rồi thú cưng sống trên màn hình ----------
+// Mỗi bộ phận là một khối đất sét mô tả bằng N bán kính quanh tâm. Chụm tay gần mép để kéo ra / đẩy vào,
+// chỉ ngón trỏ ấn vào để tạo vết lõm, xoè bàn tay xoa để làm mịn, chụm hai tay để phóng to/thu nhỏ cả khối.
+const NB = 72, TAU = Math.PI * 2;
+const CLAY = ["#f2a65a", "#e9d6b6", "#8fcfae", "#f5a9bd", "#9fbaf2", "#c8a2ea", "#7d5b45", "#fbfbf7", "#5b5f6b"];
+const PKEY = () => "smartcam.pet." + (acct.me?.id || "guest");
+const blob = (cx, cy, a, b = a, color = CLAY[0]) => ({ cx, cy, color, r: Array.from({ length: NB }, (_, i) => { const t = i / NB * TAU; return 1 / Math.sqrt((Math.cos(t) / a) ** 2 + (Math.sin(t) / b) ** 2) * (1 + (Math.random() - 0.5) * 0.02); }) });
+const meanR = b => b.r.reduce((s, x) => s + x, 0) / NB;
+const sc = { on: false, step: "type", d: null, undo: [], hands: {}, color: CLAY[0], active: "head", O: { x: 0, y: 0 }, k: 1, raf: 0 };
+const SC_STEPS = ["head", "body", "limbs", "skills"];
+const HINTS = {
+  head: "Nặn ĐẦU: chụm ngón cái + ngón trỏ gần mép khối đất rồi kéo ra/đẩy vào. Chỉ ngón trỏ ấn vào để tạo vết lõm, xoè bàn tay xoa để làm mịn. Chụm cả hai tay rồi kéo xa/lại gần để to/nhỏ cả khối. Dùng được cả hai tay cùng lúc.",
+  body: "Nặn THÂN: thao tác như nặn đầu. ",
+  limbs: "Tạo CHÂN & BỘ PHẬN (tai, đuôi, sừng…): chụm tay ở mép đầu hoặc thân rồi kéo ra để tạo một chi; chụm vào đầu chi để chỉnh lại. Bấm Hoàn tác để bỏ chi vừa tạo.",
+};
+const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))); return `rgb(${c})`; };
+function blobPath(g, b) {
+  const P = i => { const t = (i % NB) / NB * TAU, r = b.r[(i + NB) % NB]; return [b.cx + r * Math.cos(t), b.cy + r * Math.sin(t)]; };
+  g.beginPath();
+  let [x0, y0] = P(0), [x1, y1] = P(1); g.moveTo((x0 + x1) / 2, (y0 + y1) / 2);
+  for (let i = 1; i <= NB; i++) { const [ax, ay] = P(i), [bx, by] = P(i + 1); g.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2); }
+  g.closePath();
+}
+function drawBlob(g, b, soft) {
+  const R = meanR(b);
+  g.save();
+  blobPath(g, b);
+  if (!soft) { g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 24; g.shadowOffsetY = 10; }
+  const gr = g.createRadialGradient(b.cx - R * 0.35, b.cy - R * 0.45, R * 0.1, b.cx, b.cy, R * 1.25);
+  gr.addColorStop(0, shade(b.color, 0.45)); gr.addColorStop(0.45, b.color); gr.addColorStop(1, shade(b.color, -0.35));
+  g.fillStyle = gr; g.fill(); g.shadowColor = "transparent";
+  g.lineWidth = 2.5; g.strokeStyle = shade(b.color, -0.4); g.stroke();
+  // vệt sáng như đất sét ẩm
+  g.beginPath(); g.ellipse(b.cx - R * 0.32, b.cy - R * 0.42, R * 0.28, R * 0.13, -0.6, 0, TAU); g.fillStyle = "rgba(255,255,255,.28)"; g.fill();
+  g.restore();
+}
+function drawLimb(g, L, wig = 0) {
+  const ang = Math.atan2(L.ey - L.ay, L.ex - L.ax) + wig, len = Math.hypot(L.ex - L.ax, L.ey - L.ay);
+  const ex = L.ax + Math.cos(ang) * len, ey = L.ay + Math.sin(ang) * len;
+  g.save(); g.lineCap = "round";
+  g.strokeStyle = shade(L.color, -0.4); g.lineWidth = L.w + 5; g.beginPath(); g.moveTo(L.ax, L.ay); g.lineTo(ex, ey); g.stroke();
+  g.strokeStyle = L.color; g.lineWidth = L.w; g.beginPath(); g.moveTo(L.ax, L.ay); g.lineTo(ex, ey); g.stroke();
+  g.strokeStyle = shade(L.color, 0.35); g.lineWidth = L.w * 0.3; g.beginPath(); g.moveTo(L.ax - L.w * 0.15, L.ay - L.w * 0.15); g.lineTo(ex - L.w * 0.15, ey - L.w * 0.15); g.stroke();
+  g.beginPath(); g.arc(ex, ey, L.w * 0.62, 0, TAU); g.fillStyle = L.color; g.fill(); g.lineWidth = 2.5; g.strokeStyle = shade(L.color, -0.4); g.stroke();
+  g.restore();
+}
+function drawFace(g, h, o = {}) {
+  const R = meanR(h), lx = (o.look || 0) * R * 0.05, blink = o.blink ? 0.15 : 1;
+  for (const s of [-1, 1]) {
+    const x = h.cx + s * R * 0.34, y = h.cy - R * 0.02;
+    g.beginPath(); g.ellipse(x, y, R * 0.16, R * 0.19 * blink, 0, 0, TAU); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 2; g.strokeStyle = "rgba(0,0,0,.35)"; g.stroke();
+    if (blink === 1) { g.beginPath(); g.arc(x + lx, y + R * 0.03, R * 0.1, 0, TAU); g.fillStyle = "#231a14"; g.fill(); g.beginPath(); g.arc(x + lx - R * 0.035, y - R * 0.02, R * 0.035, 0, TAU); g.fillStyle = "#fff"; g.fill(); }
+    g.beginPath(); g.ellipse(h.cx + s * R * 0.55, h.cy + R * 0.25, R * 0.12, R * 0.07, 0, 0, TAU); g.fillStyle = "rgba(255,120,140,.45)"; g.fill();
+  }
+  g.beginPath(); g.moveTo(h.cx - R * 0.12, h.cy + R * 0.28); g.quadraticCurveTo(h.cx - R * 0.06, h.cy + R * 0.38, h.cx, h.cy + R * 0.29); g.quadraticCurveTo(h.cx + R * 0.06, h.cy + R * 0.38, h.cx + R * 0.12, h.cy + R * 0.28);
+  g.lineWidth = Math.max(2, R * 0.04); g.lineCap = "round"; g.strokeStyle = "#3a2618"; g.stroke();
+}
+// Vẽ cả con: cánh (sau) → chi → thân → đầu → mặt
+function drawPetShape(g, d, o = {}) {
+  const t = o.t || 0;
+  if (d.wingR && d.body) {
+    const flap = o.flap ? 0.55 + 0.45 * Math.abs(Math.sin(t * 11)) : 1, ax = d.body.cx + meanR(d.body) * 0.3, ay = d.wingR.cy;
+    for (const s of [1, -1]) { g.save(); g.scale(s, 1); g.translate(ax, ay); g.rotate(o.flap ? Math.sin(t * 11) * 0.25 : 0); g.scale(1, flap); g.translate(-ax, -ay); drawBlob(g, d.wingR, o.soft); g.restore(); }
+  }
+  (d.limbs || []).forEach((L, i) => drawLimb(g, L, o.walk ? Math.sin(t * 12 + i * 2.1) * 0.3 : 0));
+  if (d.body) drawBlob(g, d.body, o.soft);
+  if (d.head) { drawBlob(g, d.head, o.soft); drawFace(g, d.head, o); }
+}
+// ----- Chế độ nặn -----
+const scv = $("sc"), sg = scv.getContext("2d");
+CLAY.forEach(c => { const b = document.createElement("button"); b.style.background = c; b.dataset.c = c; b.setAttribute("aria-label", "Màu " + c); b.setAttribute("aria-pressed", c === sc.color); $("sc-pal").append(b); });
+$("sc-pal").onclick = e => { const c = e.target.closest("button")?.dataset.c; if (!c) return; sc.color = c; document.querySelectorAll("#sc-pal button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c)); const p = activePart(); if (p) { snap0(); p.color = c; } };
+function activePart() { const d = sc.d; if (!d) return null; if (sc.step === "limbs") return d.limbs[d.limbs.length - 1] || null; return d[sc.active] || null; }
+const snap0 = () => { sc.undo.push(JSON.stringify(sc.d)); if (sc.undo.length > 40) sc.undo.shift(); };
+function scLayout() {
+  const d = devicePixelRatio || 1; scv.width = innerWidth * d; scv.height = innerHeight * d;
+  const sh = sc.step === "head";
+  sc.k = Math.min(innerWidth / 640, innerHeight / (sh ? 620 : 900)); sc.O = { x: innerWidth / 2, y: innerHeight * (sh ? 0.5 : 0.36) };
+}
+addEventListener("resize", () => sc.on && scLayout());
+const toLocal = (x, y) => [(x - sc.O.x) / sc.k, (y - sc.O.y) / sc.k];
+function openSculpt(fresh) {
+  toggleMenu(false); closeMusic(); hideZbar(); $("petp").classList.add("hidden");
+  if (fresh || !sc.d) { sc.d = null; sc.step = "type"; sc.undo = []; }
+  sc.on = true; $("sculpt").classList.remove("hidden"); pet.vis = false; $("petc").classList.add("hidden");
+  scStep(sc.step); handUI(null);
+  if (!sc.raf) sc.raf = requestAnimationFrame(scDraw);
+}
+function closeSculpt() {
+  sc.on = false; $("sculpt").classList.add("hidden"); $("cur2").style.display = "none"; sc.hands = {};
+  if (pet.data && petPref()) petShow(true);
+}
+function scStep(st) {
+  sc.step = st; const d = sc.d;
+  $("sc-type").classList.toggle("hidden", st !== "type"); $("sc-skill").classList.toggle("hidden", st !== "skills");
+  $("sc-top").classList.toggle("hidden", st === "type" || st === "skills");
+  $("sc-back").disabled = st === "type"; $("sc-next").classList.toggle("hidden", st === "type" || st === "skills");
+  $("sc-undo").classList.toggle("hidden", st === "type" || st === "skills");
+  let on = true; for (const s of $("sc-steps").children) { s.classList.toggle("on", on); if (s.dataset.s === st) on = false; }
+  if (st === "head" && !d.head) d.head = blob(0, 0, 110, 104, sc.color);
+  if (st === "body" && !d.body) { d.body = blob(0, 205, 118, 132, d.head.color); if (d.flying && !d.wingR) d.wingR = blob(150, 165, 92, 50, CLAY[7]); }
+  if (st === "head") sc.active = "head"; else if (st === "body") sc.active = "body";
+  $("sc-hint").textContent = (HINTS[st] || "") + (st === "body" && d?.flying ? "Đôi CÁNH: nặn cánh bên phải, cánh bên trái tự đối xứng theo." : "");
+  $("sc-next").textContent = st === "limbs" ? "Chọn kĩ năng" : "Tiếp theo";
+  if (st === "skills") { $("sk-fly").setAttribute("aria-pressed", !!d.flying); $("sk-climb").setAttribute("aria-pressed", !d.flying); $("pet-name").value = d.name || "Bé Đất"; }
+  scLayout(); tcache.t = -1e9;
+}
+document.querySelectorAll("#sc-type [data-fly]").forEach(b => b.onclick = () => { sc.d = { flying: b.dataset.fly === "1", limbs: [], name: "Bé Đất" }; scStep("head"); });
+$("sc-next").onclick = () => { const i = SC_STEPS.indexOf(sc.step); if (i >= 0 && i < SC_STEPS.length - 1) scStep(SC_STEPS[i + 1]); };
+$("sc-back").onclick = () => { const i = SC_STEPS.indexOf(sc.step); scStep(i > 0 ? SC_STEPS[i - 1] : "type"); };
+$("sc-undo").onclick = () => { const u = sc.undo.pop(); if (u) sc.d = JSON.parse(u); else toast("Không còn gì để hoàn tác"); };
+$("sc-exit").onclick = () => { closeSculpt(); toast("Đã tắt chế độ nặn. Mở lại sẽ nặn tiếp từ chỗ cũ"); };
+["sk-fly", "sk-climb"].forEach(id => $(id).onclick = () => $(id).setAttribute("aria-pressed", $(id).getAttribute("aria-pressed") !== "true"));
+$("sc-finish").onclick = () => {
+  const fly = $("sk-fly").getAttribute("aria-pressed") === "true", climb = $("sk-climb").getAttribute("aria-pressed") === "true";
+  if (!fly && !climb) { toast("Hãy chọn ít nhất một kĩ năng"); return; }
+  const d = sc.d; d.skills = { fly, climb }; d.name = $("pet-name").value.trim() || "Bé Đất";
+  try { localStorage.setItem(PKEY(), JSON.stringify(d)); } catch {}
+  sc.d = null; sc.step = "type"; closeSculpt(); setPetPref(true); petLoad(); toast(d.name + " đã ra đời!");
+};
+// Bộ phận gần điểm (toạ độ cục bộ) nhất trong bước hiện tại: trả về { part, idx, d, rr, mirror }
+function nearPart(lx, ly) {
+  const d = sc.d, names = sc.step === "head" ? ["head"] : sc.step === "body" ? ["body", "wingR"] : ["head", "body"];
+  let best = null;
+  for (const n of names) {
+    const b = d[n]; if (!b) continue;
+    for (const mir of n === "wingR" ? [1, -1] : [1]) {
+      const x = lx * mir - b.cx, y = ly - b.cy, dd = Math.hypot(x, y), t = (Math.atan2(y, x) + TAU) % TAU, idx = Math.round(t / TAU * NB) % NB, gap = Math.abs(dd - b.r[idx]);
+      if (!best || gap < best.gap) best = { name: n, b, idx, d: dd, gap, mir };
+    }
+  }
+  return best;
+}
+const angW = (i, j, sig) => { let k = Math.abs(i - j); k = Math.min(k, NB - k); const a = k / NB * TAU; return Math.exp(-(a * a) / (2 * sig * sig)); };
+const clampR = b => { for (let i = 0; i < NB; i++) b.r[i] = clamp(b.r[i], 22, 420); };
+function relax(b, f) { const o = b.r.slice(); for (let i = 0; i < NB; i++) b.r[i] = o[i] * (1 - f) + (o[(i + NB - 1) % NB] + o[(i + 1) % NB]) / 2 * f; }
+// Một bàn tay (hoặc chuột) tác động lên đất sét
+function scInput(key, x, y, pinch, pointing, palm, now) {
+  const H = sc.hands[key] ||= { pinch: false };
+  const [lx, ly] = toLocal(x, y), d = sc.d;
+  if (pinch && !H.pinch) {
+    H.pinch = true; H.t0 = now; H.x0 = x; H.y0 = y; H.btn = scBtnAt(x, y); H.grab = null; H.scale = null;
+    if (!H.btn && d && ["head", "body", "limbs"].includes(sc.step)) {
+      if (sc.step === "limbs") {
+        const li = d.limbs.findIndex(L => Math.hypot(L.ex - lx, L.ey - ly) < Math.max(40, L.w));
+        if (li >= 0) { snap0(); H.grab = { limb: d.limbs[li] }; }
+        else { const n = nearPart(lx, ly); if (n && n.gap < 70) { snap0(); const t = n.idx / NB * TAU, R = n.b.r[n.idx] * 0.85;
+          const L = { ax: n.b.cx + Math.cos(t) * R, ay: n.b.cy + Math.sin(t) * R, ex: lx, ey: ly, w: Math.max(18, meanR(d.body) * 0.26), color: sc.color };
+          d.limbs.push(L); H.grab = { limb: L }; } }
+      } else {
+        const n = nearPart(lx, ly);
+        if (n && (n.gap < 90 || n.d < n.b.r[n.idx])) { snap0(); H.grab = n; sc.active = n.name; }
+        else if (n) { snap0(); H.scale = { b: n.b, r0: n.b.r.slice() }; }
+      }
+    }
+  } else if (!pinch && H.pinch) {
+    H.pinch = false;
+    if (H.btn && now - H.t0 < 600 && Math.hypot(x - H.x0, y - H.y0) < 30) fire(H.btn, x, y);
+    H.btn = null; H.grab = null; H.scale = null;
+  }
+  if (H.pinch && H.grab) {
+    const g = H.grab;
+    if (g.limb) { g.limb.ex = lx; g.limb.ey = ly; return "grab"; }
+    const b = g.b, px = lx * g.mir - b.cx, py = ly - b.cy, t = (Math.atan2(py, px) + TAU) % TAU, idx = Math.round(t / TAU * NB) % NB, target = clamp(Math.hypot(px, py), 22, 420);
+    for (let j = 0; j < NB; j++) b.r[j] += (target - b.r[j]) * angW(idx, j, 0.3) * 0.35;
+    g.idx = idx; return "grab";
+  }
+  // Hai tay cùng chụm ngoài khối: to/nhỏ cả khối theo khoảng cách hai tay
+  if (H.pinch && H.scale) {
+    const other = Object.entries(sc.hands).find(([k, o]) => k !== key && o.pinch && o.scale && o.scale.b === H.scale.b);
+    if (other) { const o = other[1]; if (!H.scale.d0) H.scale.d0 = Math.hypot(x - o.lastX, y - o.lastY) || 1;
+      const f = clamp(Math.hypot(x - o.lastX, y - o.lastY) / H.scale.d0, 0.4, 2.5); H.scale.b.r = H.scale.r0.map(r => r * f); clampR(H.scale.b); }
+  }
+  H.lastX = x; H.lastY = y;
+  if (!d || !["head", "body"].includes(sc.step) || H.pinch) { H.press = false; return ""; }
+  const n = nearPart(lx, ly); if (!n) return "";
+  if (pointing && n.d < n.b.r[n.idx] - 6) {                  // ấn ngón trỏ: tạo vết lõm
+    if (!H.press) { snap0(); H.press = true; }
+    for (let j = 0; j < NB; j++) n.b.r[j] += (Math.max(22, n.d) - n.b.r[j]) * angW(n.idx, j, 0.22) * 0.12;
+    return "press";
+  }
+  H.press = false;
+  if (palm && n.d < n.b.r[n.idx] + 60) { relax(n.b, 0.18); return "smooth"; }  // xoè tay xoa: làm mịn
+  return "";
+}
+function scBtnAt(x, y) {
+  const e = document.elementFromPoint(x, y)?.closest("#sculpt button"); if (e && !e.disabled) return e;
+  let best = null, bd = 30;
+  for (const b of $("sculpt").querySelectorAll("button")) { if (b.disabled || b.closest(".hidden") || !b.getClientRects().length) continue;
+    const r = b.getBoundingClientRect(), dd = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (dd < bd) { bd = dd; best = b; } }
+  return best;
+}
+// Nhận các bàn tay khi đang nặn (thay cho điều khiển giao diện thông thường)
+const scF = {}, scP = {};
+function sculptHands(hr) {
+  const now = performance.now(), seen = new Set();
+  hr.landmarks.slice(0, 2).forEach((lm, i) => {
+    const key = hr.handedness[i]?.[0]?.categoryName || "h" + i; seen.add(key);
+    const dd = dist(lm[4], lm[8]) / hsize(lm); scP[key] = scP[key] ? dd < 0.45 : dd < 0.3; const pinch = scP[key];
+    const p = pinch ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[8];
+    const [tx, ty] = toScreen(p); scF[key] ||= [oneEuro(), oneEuro()];
+    const x = scF[key][0].f(tx, now), y = scF[key][1].f(ty, now);
+    const palm = hr.gestures[i]?.[0]?.categoryName === "Open_Palm", pointing = isPointing(lm);
+    const act = scInput(key, x, y, pinch, pointing, palm, now);
+    const c = i === 0 ? cur : $("cur2"); c.style.display = "block"; c.style.transform = `translate(${x}px,${y}px)`;
+    c.classList.toggle("pinch", pinch); c.classList.toggle("grab", act === "grab");
+    // chỉ ngón trỏ giữ yên trên nút của chế độ nặn = bấm
+    if (i === 0) { const b = !pinch && pointing ? scBtnAt(x, y) : null; document.querySelectorAll("#sculpt .hot").forEach(e => e.classList.remove("hot")); b?.classList.add("hot"); const f = setDwell(b, now); if (f) fire(f, x, y); }
+  });
+  for (const k in sc.hands) if (k !== "mouse" && !seen.has(k)) { scInput(k, 0, 0, false, false, false, now); delete scF[k]; }
+  if (hr.landmarks.length < 2) $("cur2").style.display = "none";
+  if (!hr.landmarks.length) { cur.style.display = "none"; setDwell(null, now); }
+}
+// Chuột / cảm ứng cũng nặn được
+scv.addEventListener("pointerdown", e => { scv.setPointerCapture(e.pointerId); scInput("mouse", e.clientX, e.clientY, true, false, false, performance.now()); });
+scv.addEventListener("pointermove", e => { if (sc.hands.mouse?.pinch) scInput("mouse", e.clientX, e.clientY, true, false, false, performance.now()); });
+scv.addEventListener("pointerup", e => scInput("mouse", e.clientX, e.clientY, false, false, false, performance.now()));
+function scDraw() {
+  sc.raf = 0; if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw);
+  const dpr = devicePixelRatio || 1; sg.setTransform(dpr, 0, 0, dpr, 0, 0); sg.clearRect(0, 0, innerWidth, innerHeight);
+  const d = sc.d; if (!d) return;
+  for (const n of ["head", "body", "wingR"]) if (d[n]) relax(d[n], 0.015);
+  sg.save(); sg.translate(sc.O.x, sc.O.y); sg.scale(sc.k, sc.k);
+  if (sc.step === "head") { drawBlob(sg, d.head); drawFace(sg, d.head); }
+  else drawPetShape(sg, d, { t: performance.now() / 1000 });
+  // đánh dấu vùng đang được kéo
+  for (const H of Object.values(sc.hands)) if (H.grab?.b) { const b = H.grab.b, t = H.grab.idx / NB * TAU; sg.beginPath(); sg.arc((b.cx + Math.cos(t) * b.r[H.grab.idx]) * H.grab.mir, b.cy + Math.sin(t) * b.r[H.grab.idx], 10, 0, TAU); sg.fillStyle = "rgba(255,255,255,.8)"; sg.fill(); }
+  sg.restore();
+}
+function sculptCmd(t) {
+  if (/tắt chế độ nặn|thoát|đóng/.test(t)) $("sc-exit").click();
+  else if (/tiếp theo|bước tiếp|tiếp tục/.test(t)) $("sc-next").click();
+  else if (/quay lại|bước trước/.test(t)) $("sc-back").click();
+  else if (/hoàn tác|làm lại/.test(t)) $("sc-undo").click();
+  else if (/^(không bay)/.test(t) && sc.step === "type") document.querySelector('[data-fly="0"]').click();
+  else if (/bay được|có cánh/.test(t) && sc.step === "type") document.querySelector('[data-fly="1"]').click();
+  else if (/hoàn thành|xong/.test(t) && sc.step === "skills") $("sc-finish").click();
+  else if (sc.step === "skills" && /^tên (là|nó là)?\s*/.test(t)) $("pet-name").value = cap(t.replace(/^tên (là|nó là)?\s*/, ""));
+}
+
+// ----- Thú cưng sống trên màn hình -----
+const pc = $("petc"), pg = pc.getContext("2d");
+const pet = { data: null, vis: false, x: innerWidth / 2, y: innerHeight * 0.7, rot: 0, perch: null, until: 0, held: false, s: 0.4, foot: 0, h: 160, dir: 1, moving: false, blinkT: 0, raf: 0, last: 0 };
+let lastHandLms = [];
+const petPref = () => { try { return localStorage.getItem("smartcam.petvis") !== "0"; } catch { return true; } };
+const setPetPref = v => { try { localStorage.setItem("smartcam.petvis", v ? "1" : "0"); } catch {} };
+function petLoad() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(PKEY())); } catch {}
+  pet.data = d; if (!d) { petShow(false); return; }
+  // khung bao để tính tỉ lệ và vị trí chân
+  let minY = 1e9, maxY = -1e9;
+  for (const n of ["head", "body"]) { const b = d[n]; if (!b) continue; b.r.forEach((r, i) => { const y = b.cy + r * Math.sin(i / NB * TAU); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }); }
+  (d.limbs || []).forEach(L => { maxY = Math.max(maxY, L.ey + L.w * 0.6); minY = Math.min(minY, L.ey - L.w * 0.6); });
+  pet.foot = maxY; pet.h = maxY - minY; pet.s = Math.min(innerWidth, innerHeight) * 0.2 / pet.h;
+  $("petp-name").textContent = d.name; $("petp-fly").setAttribute("aria-pressed", !!d.skills?.fly); $("petp-climb").setAttribute("aria-pressed", !!d.skills?.climb);
+  pet.perch = null; petShow(petPref());
+}
+function petShow(v) {
+  pet.vis = v && !!pet.data && !sc.on; pc.classList.toggle("hidden", !pet.vis);
+  $("petp-show").textContent = pet.vis ? "Đang hiện" : "Đang ẩn"; $("petp-show").setAttribute("aria-pressed", pet.vis);
+  if (pet.vis && !pet.raf) pet.raf = requestAnimationFrame(petFrame);
+}
+const facePts = () => { const lm = lastFaces[0]; if (!lm || role !== "cam") return null; const S = i => toScreen(lm[i]); return { top: S(10), chin: S(152), a: S(234), b: S(454), ea: S(33), eb: S(263) }; };
+// Các chỗ đậu: trả về { x, y, rot } (vị trí chân) hoặc null nếu không còn
+function resolve(p) {
+  const r = resolve0(p); if (!r) return null;
+  // chỗ đậu ở đầu/vai/tay mà nằm ngoài màn hình thì bỏ qua
+  if (["head", "shoulder", "hand"].includes(p.kind) && (r.x < 10 || r.x > innerWidth - 10 || r.y < pet.h * pet.s * 0.8 || r.y > innerHeight - 6)) return null;
+  return r;
+}
+function resolve0(p) {
+  const W = innerWidth, H = innerHeight;
+  if (p.kind === "air") return { x: p.x, y: p.y, rot: 0 };
+  if (p.kind === "edge") return p.side === "bottom" ? { x: p.u * W, y: H - 4, rot: 0 } : p.side === "top" ? { x: p.u * W, y: 4, rot: Math.PI } : p.side === "left" ? { x: 4, y: p.u * H, rot: Math.PI / 2 } : { x: W - 4, y: p.u * H, rot: -Math.PI / 2 };
+  if (p.kind === "hand") { const lm = lastHandLms[0]; if (!lm) return null; const pts = lm.map(toScreen); const top = pts.reduce((a, b) => (b[1] < a[1] ? b : a)); return { x: pts[9][0], y: top[1] - 2, rot: 0 }; }
+  const f = facePts(); if (!f) return null;
+  const fw = Math.hypot(f.a[0] - f.b[0], f.a[1] - f.b[1]), l = f.ea[0] < f.eb[0] ? f.ea : f.eb, r = l === f.ea ? f.eb : f.ea, roll = Math.atan2(r[1] - l[1], r[0] - l[0]);
+  if (p.kind === "head") return { x: f.top[0] + Math.sin(roll) * fw * 0.12, y: f.top[1] - Math.cos(roll) * fw * 0.12, rot: roll };
+  if (p.kind === "shoulder") { const cx = (f.a[0] + f.b[0]) / 2, y = f.chin[1] + fw * 0.55; if (y > H - 10) return null; return { x: cx + p.side * fw * 1.25, y, rot: 0 }; }
+  return null;
+}
+function choosePerch() {
+  const sk = pet.data.skills || {}, opts = [], R = Math.random;
+  if (sk.climb) {
+    if (facePts()) opts.push([{ kind: "head" }, 3], [{ kind: "shoulder", side: -1 }, 2], [{ kind: "shoulder", side: 1 }, 2]);
+    if (lastHandLms.length) opts.push([{ kind: "hand" }, 3]);
+    opts.push([{ kind: "edge", side: "bottom", u: 0.1 + R() * 0.8 }, 1.2], [{ kind: "edge", side: "left", u: 0.2 + R() * 0.6 }, 1], [{ kind: "edge", side: "right", u: 0.2 + R() * 0.6 }, 1], [{ kind: "edge", side: "top", u: 0.2 + R() * 0.6 }, 0.6]);
+  }
+  if (sk.fly) for (let i = 0; i < 3; i++) opts.push([{ kind: "air", x: innerWidth * (0.1 + R() * 0.8), y: innerHeight * (0.12 + R() * 0.6) }, 1.2]);
+  if (!opts.length) opts.push([{ kind: "edge", side: "bottom", u: 0.5 }, 1]);
+  let s = opts.reduce((a, o) => a + o[1], 0) * R();
+  for (const [p, w] of opts) if ((s -= w) <= 0) return p;
+  return opts[0][0];
+}
+function petCall() {
+  if (!pet.data) return;
+  pet.perch = lastHandLms.length && pet.data.skills?.climb ? { kind: "hand" } : pet.data.skills?.fly ? { kind: "air", x: innerWidth / 2, y: innerHeight * 0.45 } : { kind: "edge", side: "bottom", u: 0.5 };
+  pet.until = performance.now() + 8000; petShow(true);
+}
+function petFrame(now) {
+  pet.raf = 0; if (!pet.vis) return; pet.raf = requestAnimationFrame(petFrame);
+  const dt = Math.min(0.05, (now - (pet.last || now)) / 1000); pet.last = now;
+  const d = pet.data, sk = d.skills || {}, t = now / 1000;
+  if (!pet.held) {
+    let tg = pet.perch && resolve(pet.perch);
+    if (!tg || now > pet.until) { pet.perch = choosePerch(); pet.until = now + 4000 + Math.random() * 5000; tg = resolve(pet.perch); }
+    if (tg) {
+      const dx = tg.x - pet.x, dy = tg.y - pet.y, dd = Math.hypot(dx, dy), flying = sk.fly && (pet.perch.kind === "air" || dd > 160);
+      const sp = (flying ? 260 : 330) * dt;
+      pet.moving = dd > 4; pet.flying = flying || pet.perch.kind === "air";
+      if (dd > sp) { pet.x += dx / dd * sp; pet.y += dy / dd * sp; } else { pet.x = tg.x; pet.y = tg.y; }
+      if (Math.abs(dx) > 3) pet.dir = dx > 0 ? 1 : -1;
+      const tr = pet.flying && pet.moving ? 0 : tg.rot; let dr = tr - pet.rot; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); pet.rot += dr * Math.min(1, dt * 8);
+    }
+  }
+  if (now > pet.blinkT + 3200 + Math.random() * 2000) pet.blinkT = now;
+  const dpr = devicePixelRatio || 1;
+  if (pc.width !== innerWidth * dpr) { pc.width = innerWidth * dpr; pc.height = innerHeight * dpr; }
+  pg.setTransform(dpr, 0, 0, dpr, 0, 0); pg.clearRect(0, 0, innerWidth, innerHeight);
+  const bob = pet.flying && !pet.held ? Math.sin(t * 2.6) * 8 : 0;
+  pg.save(); pg.translate(pet.x, pet.y + bob); pg.rotate(pet.rot); pg.scale(pet.s * pet.dir, pet.s); pg.translate(0, -pet.foot);
+  if (!pet.flying && !pet.held) { pg.save(); pg.scale(1, 0.25); pg.beginPath(); pg.ellipse(0, pet.foot * 4, pet.h * 0.35, pet.h * 0.2, 0, 0, TAU); pg.fillStyle = "rgba(0,0,0,.18)"; pg.fill(); pg.restore(); }
+  drawPetShape(pg, d, { t, soft: true, flap: pet.flying || pet.held, walk: pet.moving && !pet.flying, blink: now - pet.blinkT < 140, look: pet.moving ? 1 : 0 });
+  pg.restore();
+}
+function petHit(x, y) {
+  if (!pet.vis) return false;
+  const cxp = pet.x - Math.sin(pet.rot) * -pet.h * pet.s / 2, cyp = pet.y - Math.cos(pet.rot) * pet.h * pet.s / 2;
+  return Math.hypot(x - cxp, y - cyp) < pet.h * pet.s * 0.6;
+}
+function petGrab(x, y) { pet.held = true; pet.x = x; pet.y = y + pet.h * pet.s * 0.45; pet.rot = 0; }
+function petDrop() {
+  pet.held = false; const sk = pet.data.skills || {};
+  // thả gần đầu / vai / tay thì đậu luôn ở đó
+  const cands = sk.climb ? [{ kind: "head" }, { kind: "shoulder", side: -1 }, { kind: "shoulder", side: 1 }, { kind: "hand" }] : [];
+  let best = null, bd = 140; for (const p of cands) { const r = resolve(p); if (r) { const dd = Math.hypot(r.x - pet.x, r.y - pet.y); if (dd < bd) { bd = dd; best = p; } } }
+  pet.perch = best || (sk.fly ? { kind: "air", x: pet.x, y: pet.y } : { kind: "edge", side: "bottom", u: clamp(pet.x / innerWidth, 0.05, 0.95) });
+  pet.until = performance.now() + 7000;
+}
+// Chuột cũng nhấc được thú cưng
+let mPet = false;
+document.addEventListener("pointerdown", e => { if (!sc.on && petHit(e.clientX, e.clientY) && !e.target.closest("button,input,.card")) { mPet = true; petGrab(e.clientX, e.clientY); e.stopPropagation(); } }, true);
+document.addEventListener("pointermove", e => { if (mPet) petGrab(e.clientX, e.clientY); }, true);
+document.addEventListener("pointerup", () => { if (mPet) { mPet = false; petDrop(); } }, true);
+function openPet() {
+  toggleMenu(false);
+  if (!pet.data) { openSculpt(false); return; }
+  $("petp").classList.remove("hidden");
+}
+$("petp-close").onclick = () => $("petp").classList.add("hidden");
+$("petp-call").onclick = petCall;
+$("petp-show").onclick = () => { const v = !pet.vis; setPetPref(v); petShow(v); };
+const setSkill = (k, v) => { pet.data.skills[k] = v; try { localStorage.setItem(PKEY(), JSON.stringify(pet.data)); } catch {} $("petp-" + (k === "fly" ? "fly" : "climb")).setAttribute("aria-pressed", v); pet.until = 0; };
+$("petp-fly").onclick = () => { const v = !pet.data.skills.fly; if (!v && !pet.data.skills.climb) return toast("Cần ít nhất một kĩ năng"); setSkill("fly", v); };
+$("petp-climb").onclick = () => { const v = !pet.data.skills.climb; if (!v && !pet.data.skills.fly) return toast("Cần ít nhất một kĩ năng"); setSkill("climb", v); };
+$("petp-new").onclick = () => { $("petp").classList.add("hidden"); openSculpt(true); };
+$("petp-edit").onclick = () => { $("petp").classList.add("hidden"); sc.d = JSON.parse(JSON.stringify(pet.data)); sc.undo = []; sc.step = "head"; openSculpt(false); };
+function petCmd(t) {
+  if (/^(nặn|tạo) (thú cưng|con mới)/.test(t)) { openSculpt(!/tiếp/.test(t)); return true; }
+  if (!pet.data) { if (/thú cưng/.test(t)) { openPet(); return true; } return false; }
+  if (/lại đây|gọi thú cưng|đến đây/.test(t)) { petCall(); return true; }
+  if (/ẩn thú cưng|cất thú cưng/.test(t)) { setPetPref(false); petShow(false); return true; }
+  if (/hiện thú cưng/.test(t)) { setPetPref(true); petShow(true); return true; }
+  const go = p => { pet.perch = p; pet.until = performance.now() + 9000; petShow(true); return true; };
+  if (/(leo |trèo )?lên đầu/.test(t)) return go({ kind: "head" });
+  if (/lên vai/.test(t)) return go({ kind: "shoulder", side: /phải/.test(t) ? 1 : -1 });
+  if (/lên tay/.test(t)) return go({ kind: "hand" });
+  if (/bay (đi|lên|lượn)/.test(t) && pet.data.skills?.fly) return go({ kind: "air", x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight * 0.25 });
+  if (/thú cưng/.test(t)) { openPet(); return true; }
+  return false;
+}
 
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
 
