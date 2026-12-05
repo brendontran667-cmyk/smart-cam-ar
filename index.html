@@ -193,6 +193,16 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s}
 #noface{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:none;text-align:center}
 .hidden,.away{display:none!important}
+#bar .grip{display:grid;place-items:center;width:22px;font-size:20px;color:var(--mute);cursor:grab}
+#emo{width:min(250px,60vw)}
+#emo .fhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#emo .fhead .gbtn{min-height:30px;padding:0 12px;font-size:12px}
+#emo.collapsed #emo-body{display:none}
+#emo.collapsed #emo-top{margin-bottom:0}
+#emo #metrics{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;width:auto}
+#zbar{position:fixed;z-index:8;display:flex;gap:6px;padding:5px;border-radius:999px}
+#zbar .gbtn{min-height:40px;width:40px;padding:0;font-size:20px;font-weight:800;display:grid;place-items:center}
+#zbar span{align-self:center;font-size:12px;color:var(--mute);min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
 .detached{z-index:4}.detached.gbtn{min-height:44px;padding:0 14px;font-size:13px;white-space:nowrap}
 /* ===== Liquid Glass (kiểu Apple) ===== */
 :root{--glass:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.08));--gl-bd:rgba(255,255,255,.22);
@@ -298,7 +308,13 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <div id="hud" class="hidden">
  <div class="card" id="stats" data-drag role="button" tabindex="0" title="Ẩn/hiện chỉ số">FPS <b id="fps">0</b> · Mặt <b id="nf">0</b> · Tay <b id="nh">0</b> ▾</div>
- <div class="card" id="metrics" data-drag>
+</div>
+
+<div class="card hidden" id="emo" data-drag aria-live="polite">
+ <div class="fhead"><small>Khuôn mặt · 100 cảm xúc</small><button class="gbtn" id="emo-tg" aria-expanded="true">Ẩn</button></div>
+ <b id="emo-top">…</b>
+ <div id="emo-body"><div id="emo-list"></div><div class="base" id="emo-base"></div>
+ <div id="metrics">
   <div class="m"><span>Cười</span><div class="bar"><i id="b-smile"></i></div><span id="v-smile">0</span></div>
   <div class="m"><span>Há mồm</span><div class="bar"><i id="b-jaw"></i></div><span id="v-jaw">0</span></div>
   <div class="m"><span>Nháy trái</span><div class="bar"><i id="b-bl"></i></div><span id="v-bl">0</span></div>
@@ -306,9 +322,9 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <div class="m"><span>Nhướn</span><div class="bar"><i id="b-brow"></i></div><span id="v-brow">0</span></div>
   <div id="pose">Quay 0° · Gật 0° · Nghiêng 0°</div>
  </div>
-</div>
 
-<div class="card hidden" id="emo" data-drag aria-live="polite"><small>Cảm xúc · 100 trạng thái</small><b id="emo-top">…</b><div id="emo-list"></div><div class="base" id="emo-base"></div></div>
+ </div>
+</div>
 <div class="card" id="noface">Đưa khuôn mặt hoặc bàn tay vào khung hình</div>
 
 <div id="bar" class="hidden" data-drag>
@@ -323,11 +339,12 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button id="pts" aria-pressed="false">Điểm mốc</button>
  </div>
  <div class="row">
-  <button class="icon" data-drag id="flip" aria-label="Đổi camera trước/sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
-  <button class="icon" data-drag id="mic" aria-label="Bật/tắt micro luôn nghe" aria-pressed="false"><i class="lv"></i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button id="shot" data-drag aria-label="Chụp ảnh"></button>
-  <button class="icon gbtn" data-drag id="fxbtn" aria-label="Bộ lọc AR" aria-expanded="false" style="padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
-  <button class="icon" data-drag id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
+  <span class="grip" title="Chụm giữ vào đây (hoặc bất kì nút nào) rồi kéo để di chuyển cả thanh">⠿</span>
+  <button class="icon" id="flip" aria-label="Đổi camera trước/sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
+  <button class="icon" id="mic" aria-label="Bật/tắt micro luôn nghe" aria-pressed="false"><i class="lv"></i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="icon gbtn" id="fxbtn" aria-label="Bộ lọc AR" aria-expanded="false" style="padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
+  <button class="icon" id="lbtn" aria-label="Đặt bố cục về mặc định" title="Bố cục mặc định"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></button>
+  <button class="icon" id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
  </div>
 </div>
 <div id="sub" aria-live="polite"></div>
@@ -337,7 +354,8 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <li><b>Chụm nhanh</b> ngón cái và ngón trỏ rồi nhả: bấm nút</li>
   <li><b>Chỉ ngón trỏ</b> giữ yên 0,6 giây: cũng là bấm</li>
   <li><b>Chụm giữ rồi kéo</b>: di chuyển nút hoặc panel</li>
-  <li><b>Chụm cả hai tay</b> trên một panel/nút, kéo xa hoặc lại gần: phóng to, thu nhỏ</li>
+  <li><b>Phóng to/thu nhỏ panel</b>: chụm nhanh vào nền panel (hoặc kéo nó) để hiện thanh <b>− / +</b>; hoặc chụm cả hai tay rồi kéo xa/lại gần</li>
+  <li>Nút <b>bố cục</b> trên thanh công cụ: đưa mọi thứ về chỗ mặc định</li>
   <li><b>Chữ V</b> giữ 1 giây: chụp ảnh</li>
  </ul>
  <h2 style="margin-top:10px">Lệnh giọng nói (micro luôn nghe)</h2>
@@ -360,7 +378,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <button role="menuitem" data-f="Bố cục"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></b><span>Bố cục mặc định<small>Đưa mọi nút, panel về chỗ cũ</small></span></button>
  <button role="menuitem" data-f="Tài khoản"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Tài khoản của tôi<small>Thông tin, đăng xuất</small></span></button>
 </div>
-<div id="cur"></div><div id="gtip"></div><div class="card hidden" id="mic-pill"><i></i><span>Đang nghe</span></div>
+<div id="cur"></div><div class="card hidden" id="zbar"><button class="gbtn" id="z-out" aria-label="Thu nhỏ">−</button><span id="z-val">100%</span><button class="gbtn" id="z-in" aria-label="Phóng to">+</button><button class="gbtn" id="z-done" aria-label="Xong" style="font-size:14px">✓</button></div><div id="gtip"></div><div class="card hidden" id="mic-pill"><i></i><span>Đang nghe</span></div>
 <div id="fguide" class="hidden"></div>
 <button class="gbtn hidden" id="user" data-drag><img id="user-img" alt=""><span id="user-nick"></span></button>
 <div class="card hidden" id="acct" data-drag role="dialog" aria-label="Tài khoản">
@@ -438,16 +456,16 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <div id="notes"></div>
  <div class="card" id="btools" role="toolbar" aria-label="Công cụ bảng" data-drag>
   <span class="grip" title="Chụm tay vào đây để kéo thanh công cụ">⠿</span>
-  <button class="gbtn" id="b-mic" data-drag aria-pressed="false">Nói lệnh</button>
-  <button class="gbtn" id="b-note" data-drag>+ Ghi chú</button>
-  <button class="gbtn" id="b-sched" data-drag>+ Lịch làm việc</button>
-  <button class="gbtn" id="b-todo" data-drag>+ Việc cần làm</button>
-  <button class="gbtn" id="b-help" data-drag aria-expanded="false">Lệnh?</button>
-  <button class="gbtn ok hidden" id="b-lock" data-drag aria-pressed="false">Điều khiển toàn khung</button>
-  <button class="gbtn no" id="b-clear" data-drag>Xoá hết</button>
-  <button class="gbtn no hidden" id="b-wbclose" data-drag>Đóng bảng</button>
-  <button class="gbtn ok solo" id="b-share" data-drag>Kết nối màn hình 2</button>
-  <button class="gbtn solo" id="b-cam" data-drag>Bật camera</button>
+  <button class="gbtn" id="b-mic" aria-pressed="false">Nói lệnh</button>
+  <button class="gbtn" id="b-note">+ Ghi chú</button>
+  <button class="gbtn" id="b-sched">+ Lịch làm việc</button>
+  <button class="gbtn" id="b-todo">+ Việc cần làm</button>
+  <button class="gbtn" id="b-help" aria-expanded="false">Lệnh?</button>
+  <button class="gbtn ok hidden" id="b-lock" aria-pressed="false">Điều khiển toàn khung</button>
+  <button class="gbtn no" id="b-clear">Xoá hết</button>
+  <button class="gbtn no hidden" id="b-wbclose">Đóng bảng</button>
+  <button class="gbtn ok solo" id="b-share">Kết nối màn hình 2</button>
+  <button class="gbtn solo" id="b-cam">Bật camera</button>
  </div>
 </div>
 <div class="card hidden idle" id="music" data-drag role="dialog" aria-label="Nghe nhạc">
@@ -485,7 +503,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </ul>
  <p>Chụm ngón cái và ngón trỏ lên tiêu đề panel hoặc vào dấu ⠿ để kéo. Chỉ ngón trỏ giữ 0,8 giây để bấm.</p>
 </div>
-<div class="card hidden" id="extbar" data-drag><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-lock" data-drag aria-pressed="false">Điều khiển toàn khung</button><button class="gbtn" id="ext-swap" data-drag>Chuyển camera</button><button class="gbtn no" id="ext-end" data-drag>Ngắt</button></div>
+<div class="card hidden" id="extbar" data-drag><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-lock" aria-pressed="false">Điều khiển toàn khung</button><button class="gbtn" id="ext-swap">Chuyển camera</button><button class="gbtn no" id="ext-end">Ngắt</button></div>
 <div id="pip" class="hidden" data-drag><video id="pip-v" playsinline muted autoplay></video><span id="pip-lbl">Màn hình 2</span></div>
 <div id="rcur"><span id="rcur-lbl">Tay màn hình 2</span></div>
 <div id="flash"></div>
@@ -566,7 +584,14 @@ function setMode(m) {
   mode = m;
   for (const x of $("modes").querySelectorAll("[data-m]")) { x.setAttribute("aria-pressed", x.dataset.m === m); if (x.dataset.m === m) x.scrollIntoView({ inline: "center", block: "nearest" }); }
 }
-const tg = () => $("metrics").classList.toggle("off");
+// Bảng khuôn mặt (cảm xúc + chỉ số): thu gọn / mở rộng, ghi nhớ lựa chọn
+function faceCard(open = $("emo").classList.contains("collapsed")) {
+  $("emo").classList.toggle("collapsed", !open); $("emo-tg").textContent = open ? "Ẩn" : "Hiện"; $("emo-tg").setAttribute("aria-expanded", open);
+  try { localStorage.setItem("smartcam.face", open ? "1" : "0"); } catch {}
+}
+$("emo-tg").onclick = () => faceCard();
+try { if (localStorage.getItem("smartcam.face") === "0") faceCard(false); } catch {}
+const tg = () => faceCard();
 $("stats").onclick = tg; $("stats").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } };
 function toggleFx(open = $("modes").classList.contains("hidden")) {
   $("modes").classList.toggle("hidden", !open); $("fxbtn").setAttribute("aria-expanded", open);
@@ -584,7 +609,6 @@ async function flipCam() {
   if (wb) { $("pip-v").srcObject = stream; $("pip-v").classList.toggle("mirror", facing === "user"); }
 }
 
-$("shot").onclick = snap;
 function snap() {
   const o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height;
   const g = o.getContext("2d");
@@ -704,6 +728,7 @@ function startListening(quiet) {
 }
 function toggleMic() { if (listening) { stopRec(true); toast("Đã tắt micro"); } else startListening(); }
 $("mic").onclick = toggleMic;
+$("lbtn").onclick = () => resetLayout();
 $("hbtn").onclick = () => { const h = $("help"), open = h.classList.toggle("hidden"); $("hbtn").setAttribute("aria-expanded", !open); };
 
 // ---------- Vòng lặp xử lý khung hình (tối ưu: khi đang dùng tay, khuôn mặt chạy cách một khung) ----------
@@ -840,8 +865,8 @@ function drawHands(hr) {
   const lw = Math.max(2, cv.width / 400);
   let victory = false;
   hr.landmarks.forEach((lm, i) => {
-    // MediaPipe coi ảnh đầu vào là ảnh soi gương; video thô từ camera thì không, nên đảo trái/phải
-    const raw = hr.handedness[i]?.[0]?.categoryName, left = raw === "Right";
+    // Nhãn tay của MediaPipe trên video thô khớp với tay thật của người dùng (đã kiểm chứng thực tế)
+    const raw = hr.handedness[i]?.[0]?.categoryName, left = raw === "Left";
     const col = left ? "#5cc8ff" : "#ffb547";
     du.drawConnectors(lm, GestureRecognizer.HAND_CONNECTIONS, { color: col, lineWidth: lw });
     du.drawLandmarks(lm, { color: "#fff", fillColor: col, radius: lw * 1.3, lineWidth: 1 });
@@ -998,7 +1023,7 @@ function handUI(lm, gname) {
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
     if (ext.on) sendCur(-1, 0, false, false);
     if (wb) boardPointer(null, 0, false, false, cur);
-    gEnd(); pt = null; cur.classList.remove("dragm", "snap"); tip("");
+    gEnd("hand"); pt = null; cur.classList.remove("dragm", "snap"); tip("");
     setDwell(null, 0); consumed = null; return;
   }
   const pinch = pinchOf(lm), pointing = isPointing(lm), tnow = performance.now();
@@ -1050,11 +1075,12 @@ function handUI(lm, gname) {
   if (pt) {
     const quick = !pt.mode && now - pt.t <= TAP_MS, tgt = pt.target;
     pt = null; cur.classList.remove("dragm"); tip("");
-    gEnd();
+    gEnd("hand");
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
     if (quick && tgt) { fire(tgt, lx, cy); consumed = tgt; dwellT = tgt; }
+    else if (quick) { const d = dragAt(lx, cy); if (d) showZbar(d); }
   }
-  gEnd();
+  gEnd("hand");
   let target = null;
   if (pointing) target = hit(orb, lx, cy, 14) ? orb : targetAt(lx, cy, 26);
   // Con trỏ hút nhẹ về giữa nút để dễ nhắm
@@ -1075,6 +1101,7 @@ let zoom = null;
 const elScale = el => +(el.dataset.s || 1);
 function setScale(el, sc) {
   sc = clamp(sc, 0.5, 2.5); el.dataset.s = sc.toFixed(3); lastEl = el;
+  if (zb.el === el) $("z-val").textContent = Math.round(sc * 100) + "%";
   const inFlow = getComputedStyle(el).position === "static";
   if (!inFlow && !el.dataset.placed) { const r = el.getBoundingClientRect(); el.dataset.placed = 1; placeAt(el, r.left, r.top); }
   el.style.transformOrigin = inFlow ? "center" : "top left"; el.style.transform = `scale(${sc})`;
@@ -1084,24 +1111,39 @@ function setScale(el, sc) {
     try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch {}
   }
 }
-function zoomTargetAt(x, y) { return [...document.querySelectorAll(ZOOMABLE)].filter(e => !e.closest(".hidden") && e.getClientRects().length).reverse().find(e => hit(e, x, y, 30)) || null; }
+// Thanh phóng to/thu nhỏ nổi cạnh khối đang chọn: bấm − / + bằng tay (chụm nhanh, chỉ ngón trỏ) hoặc chuột
+const zb = { el: null, t: 0 };
+function showZbar(el) {
+  if (!el || el === orb || el.classList.contains("scrolly")) return;
+  zb.el = el; lastEl = el; clearTimeout(zb.t); zb.t = setTimeout(hideZbar, 6000);
+  const z = $("zbar"); z.classList.remove("hidden");
+  const r = el.getBoundingClientRect(), w = z.offsetWidth, h = z.offsetHeight;
+  let y = r.top - h - 8; if (y < 6) y = Math.min(innerHeight - h - 6, r.bottom + 8);
+  z.style.left = clamp(r.right - w, 6, innerWidth - w - 6) + "px"; z.style.top = y + "px";
+  $("z-val").textContent = Math.round(elScale(el) * 100) + "%";
+}
+function hideZbar() { $("zbar").classList.add("hidden"); zb.el?.classList.remove("gsel"); zb.el = null; }
+const zStep = f => { if (!zb.el) return; setScale(zb.el, elScale(zb.el) * f); showZbar(zb.el); };
+$("z-in").onclick = () => zStep(1.15); $("z-out").onclick = () => zStep(1 / 1.15); $("z-done").onclick = hideZbar;
+function zoomTargetAt(x, y) { return [...document.querySelectorAll(ZOOMABLE)].filter(e => e !== orb && !e.closest(".hidden,.away") && e.getClientRects().length).reverse().find(e => hit(e, x, y, 30)) || null; }
 function twoHandZoom(all) {
   if (all.length < 2 || (ext.on && ext.lock)) { if (zoom) endZoom(); return false; }
-  const pts = all.map(lm => (isPinch(lm) || (zoom && dist(lm[4], lm[8]) < hsize(lm) * 0.45)) ? toScreen({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }) : null);
+  const pts = all.map(lm => (dist(lm[4], lm[8]) < hsize(lm) * (zoom ? 0.5 : 0.38)) ? toScreen({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }) : null);
   if (!pts[0] || !pts[1]) { if (zoom) endZoom(); return false; }
   const d = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]), mx = (pts[0][0] + pts[1][0]) / 2, my = (pts[0][1] + pts[1][1]) / 2;
   if (!zoom) {
-    const el = zoomTargetAt(mx, my) || zoomTargetAt(pts[0][0], pts[0][1]) || zoomTargetAt(pts[1][0], pts[1][1]);
+    const vis = e => e && e.isConnected && !e.closest(".hidden,.away");
+    const el = zoomTargetAt(mx, my) || zoomTargetAt(pts[0][0], pts[0][1]) || zoomTargetAt(pts[1][0], pts[1][1]) || (vis(zb.el) ? zb.el : vis(lastEl) ? lastEl : null);
     if (!el) return false;
-    gEnd(); zoom = { el, d0: Math.max(40, d), s0: elScale(el) }; el.classList.add("gdrag"); toast("Kéo hai tay ra xa để phóng to, lại gần để thu nhỏ");
+    gEnd("hand"); zoom = { el, d0: Math.max(40, d), s0: elScale(el) }; el.classList.add("gdrag"); toast("Kéo hai tay ra xa để phóng to, lại gần để thu nhỏ");
   }
   setScale(zoom.el, zoom.s0 * d / zoom.d0);
   return true;
 }
-function endZoom() { zoom?.el.classList.remove("gdrag"); zoom = null; }
+function endZoom() { if (zoom) { zoom.el.classList.remove("gdrag"); showZbar(zoom.el); } zoom = null; }
 function zoomBy(f) {
   const vis = e => e && e.isConnected && !e.closest(".hidden,.away");
-  const el = vis(lastEl) ? lastEl : !$("music").classList.contains("hidden") ? $("music") : selNote || null;
+  const el = vis(zb.el) ? zb.el : vis(lastEl) ? lastEl : !$("music").classList.contains("hidden") ? $("music") : selNote || null;
   if (!el) { toast("Hãy mở hoặc chọn một panel trước"); return; }
   setScale(el, elScale(el) * f);
 }
@@ -1246,6 +1288,9 @@ function boardCmd(raw) {
 // ---------- Kéo thả bố cục (chuột, cảm ứng và cử chỉ chụm tay) ----------
 const LKEY = "smartcam.layout";
 let layout = {}; try { layout = JSON.parse(localStorage.getItem(LKEY)) || {}; } catch {}
+// Bỏ vị trí cũ của những nút nay đã gắn cố định vào thanh công cụ
+for (const id in layout) { const el = document.getElementById(id); if (!el || !el.hasAttribute("data-drag")) delete layout[id]; }
+try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch {}
 // Nút nằm trong một thanh (vd. thanh dưới, thanh công cụ bảng) được tách ra thân trang khi kéo, để đặt tự do;
 // "Bố cục mặc định" trả mọi thứ về chỗ cũ.
 const HOME = new Map();
@@ -1293,17 +1338,17 @@ addEventListener("resize", applyAll);
 let gdrag = null;
 const dragAt = (x, y) => [...document.querySelectorAll(".scrolly")].find(e => !e.closest(".hidden") && hit(e, x, y)) || [...document.querySelectorAll("[data-drag]")].filter(e => e !== orb && !e.closest(".hidden,.away") && e.getClientRects().length).reverse().find(e => hit(e, x, y)) || null;
 // Chụm tay trên danh sách = nắm và lướt (như vuốt trên điện thoại); chụm trên khối khác = kéo khối đó
-function gStart(el, x, y) {
-  if (el.classList.contains("scrolly")) { gdrag = { el, scroll: true, y0: y, s0: el.scrollTop }; return; }
+function gStart(el, x, y, src = "hand") {
+  if (el.classList.contains("scrolly")) { gdrag = { el, scroll: true, y0: y, s0: el.scrollTop, src }; return; }
   detach(el); lastEl = el;
-  const r = el.getBoundingClientRect(); gdrag = { el, dx: x - r.left, dy: y - r.top, moved: false }; el.classList.add("gdrag");
+  const r = el.getBoundingClientRect(); gdrag = { el, dx: x - r.left, dy: y - r.top, moved: false, src }; el.classList.add("gdrag");
 }
 function gMove(x, y) {
   if (!gdrag) return;
   if (gdrag.scroll) { gdrag.el.scrollTop = gdrag.s0 - (y - gdrag.y0) * 1.8; return; }
   gdrag.moved = true; placeAt(gdrag.el, x - gdrag.dx, y - gdrag.dy);
 }
-function gEnd() { if (!gdrag) return; if (!gdrag.scroll) { gdrag.el.classList.remove("gdrag"); if (gdrag.moved) saveLayout(gdrag.el); } gdrag = null; }
+function gEnd(src) { if (!gdrag || (src && gdrag.src !== src)) return; if (!gdrag.scroll) { gdrag.el.classList.remove("gdrag"); if (gdrag.moved) saveLayout(gdrag.el); showZbar(gdrag.el); } gdrag = null; }
 // Chuột/cảm ứng: giữ và kéo phần nền của khối (không phải nút)
 let pdrag = null, swallow = false;
 document.addEventListener("pointerdown", e => {
@@ -1313,10 +1358,10 @@ document.addEventListener("pointerdown", e => {
 });
 document.addEventListener("pointermove", e => {
   if (!pdrag) return;
-  if (!pdrag.on && Math.hypot(e.clientX - pdrag.x, e.clientY - pdrag.y) > 8) { pdrag.on = true; gStart(pdrag.el, pdrag.x, pdrag.y); }
+  if (!pdrag.on && Math.hypot(e.clientX - pdrag.x, e.clientY - pdrag.y) > 8) { pdrag.on = true; gStart(pdrag.el, pdrag.x, pdrag.y, "mouse"); }
   if (pdrag.on) gMove(e.clientX, e.clientY);
 });
-document.addEventListener("pointerup", () => { if (pdrag?.on) { gEnd(); swallow = true; setTimeout(() => swallow = false, 50); } pdrag = null; });
+document.addEventListener("pointerup", e => { if (pdrag && !pdrag.on && !e.target.closest("button,input,select,a")) showZbar(pdrag.el); else if (!pdrag && !e.target.closest("#zbar")) { /* bấm ra ngoài: giữ nguyên */ } if (pdrag?.on) { gEnd(); swallow = true; setTimeout(() => swallow = false, 50); } pdrag = null; });
 document.addEventListener("click", e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
 // Chuột/bàn di chuột: Ctrl + lăn chuột (hoặc chụm hai ngón trên trackpad) trên nút/panel để phóng to, thu nhỏ
 addEventListener("wheel", e => {
@@ -1353,7 +1398,7 @@ function boardPointer(x, y, pinch, pointing, ind = $("rcur")) {
   const fired = setDwell(target, now, ind);
   if (fired) { const r = fired.getBoundingClientRect(); fire(fired, (r.left + r.right) / 2, (r.top + r.bottom) / 2); }
 }
-function endRemotePinch() { gEnd(); if (noteDrag?.id === "hand") { noteDrag.n.classList.remove("drag"); noteDrag = null; } }
+function endRemotePinch() { gEnd("hand"); if (noteDrag?.id === "hand") { noteDrag.n.classList.remove("drag"); noteDrag = null; } }
 
 // ---------- Kết nối màn hình: mở rộng sang màn hình thứ 2 ----------
 // Hai trình duyệt nối trực tiếp với nhau bằng WebRTC (PeerJS); máy chủ PeerJS chỉ dùng để hai bên tìm thấy nhau.
@@ -1773,7 +1818,9 @@ function isEcho(t) {
   const w = norm(t).split(" ").filter(Boolean), said = new Set(norm(lastSaid).split(" "));
   return !w.length || w.filter(x => said.has(x)).length / w.length > 0.6;
 }
+const VOICE_ON = false; // giọng AI đang tắt theo yêu cầu; đổi thành true để bật lại
 async function speak(text) {
+  if (!VOICE_ON) return;
   const id = ++speakId; lastSaid = text;
   try { speechSynthesis?.cancel(); } catch {} TTS.audio?.pause();
   ttsOn(true);
