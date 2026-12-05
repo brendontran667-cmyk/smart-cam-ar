@@ -58,6 +58,14 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 ### Cử chỉ tay (bản cải tiến)
 - Độ chụm đo bằng toạ độ 3D (world landmarks), có độ trễ thời gian khi nhấn/nhả; con trỏ bám khớp gốc ngón trỏ (không trượt khi chụm); 80% giữa khung hình phủ toàn màn hình; giữ thao tác kéo khi mất dấu tay dưới 0,3 giây; không đổi tay giữa chừng.
 
+### Bản cập nhật 5/12/2026 (thanh công cụ trái, click mới, nghe cùng nhau)
+- **Thanh công cụ cố định bên trái**, không kéo đi được; có ảnh đại diện + biệt danh ở trên cùng; mũi tên dưới cùng để thu gọn / bật ra (ghi nhớ lựa chọn, chấm đỏ khi có tin chưa đọc lúc thu gọn).
+- **Click bằng tay như chuột**: con trỏ đi theo đầu ngón trỏ; chụm ngón cái với ngón GIỮA = nhấn, tách ra = nhả. Nhấn rồi nhả tại chỗ = bấm; nhấn giữ rồi di tay = kéo/lướt. Chụm cái + trỏ, trỏ giữ yên không còn là bấm. Áp dụng cả khi nặn thú cưng và trên bảng.
+- Bỏ bảng cảm xúc khuôn mặt và mọi kiểu phóng to/thu nhỏ panel (thanh − / +, hai tay, Ctrl + lăn chuột, lệnh giọng nói).
+- **Điện thoại**: panel thành tấm trượt từ dưới lên, chừa chỗ cho thanh công cụ; nút to hơn; hỗ trợ màn hình ngang; có thể "Thêm vào màn hình chính" (manifest.webmanifest).
+- **Thông báo tin nhắn mới** (nút chuông trong khung trò chuyện): tin nhắn riêng luôn báo; Sảnh chung chỉ báo khi trang đang ở nền; bấm thông báo mở đúng cuộc trò chuyện (sw.js). Giới hạn: trang phải còn mở (tab nền/thu nhỏ được). Muốn báo cả khi đã đóng trang cần Firebase Cloud Messaging + Cloud Functions (gói Blaze) để máy chủ gửi; sw.js đã có sẵn phần nhận "push". Trên iPhone chỉ có thông báo khi đã thêm trang vào màn hình chính (iOS 16.4+).
+- **Nghe nhạc cùng nhau**: nút hai người trong panel nhạc (hoặc nói "nghe cùng"). Tạo phòng jams/{id} trên Firestore và gửi lời mời vào cuộc trò chuyện đang mở (hoặc Sảnh chung); bạn bè bấm "Tham gia nghe cùng". Ai trong phòng cũng chọn bài / dừng / phát được; các máy đọc lại mỗi 2 giây và tự tua khớp theo giờ máy chủ (lệch dưới 1,5 giây). Nói "rời nghe cùng" để ra. Cần dán `firestore.rules` mới.
+
 ## Cách chạy
 Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
 
