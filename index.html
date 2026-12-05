@@ -192,7 +192,88 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .35s}
 #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s}
 #noface{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:none;text-align:center}
-.hidden{display:none!important}
+.hidden,.away{display:none!important}
+.detached{z-index:4}.detached.gbtn{min-height:44px;padding:0 14px;font-size:13px;white-space:nowrap}
+/* ===== Liquid Glass (kiểu Apple) ===== */
+:root{--glass:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.08));--gl-bd:rgba(255,255,255,.22);
+ --gl-sh:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 18px rgba(255,255,255,.05),0 12px 34px rgba(0,0,0,.38);--blur:blur(22px) saturate(180%)}
+.card,.icon,.gbtn,#menu button,#modes button,#user,#help,#bhelp{background:var(--glass),rgba(28,22,18,.42);border:1px solid var(--gl-bd);box-shadow:var(--gl-sh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.card{border-radius:22px}
+#menu button{border-radius:20px}
+.gbtn{transition:transform .18s cubic-bezier(.2,.9,.3,1.4),background .2s,box-shadow .2s}
+.gbtn:hover,.icon:hover,#menu button:hover{background:var(--glass),rgba(60,44,34,.5)}
+.gbtn:active,.icon:active,.tap{transform:scale(.93)}
+.gbtn.ok,#btools [aria-pressed=true],#modes button[aria-pressed=true]{background:var(--grad);color:var(--on);border-color:rgba(255,220,180,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(220,99,48,.45)}
+.gbtn.no{background:var(--glass),rgba(120,24,40,.35)}
+.gbtn.hot,.icon.hot,#shot.hot,#menu button.hot,.mres.hot,#modes button.hot{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 26px rgba(227,177,115,.75);transform:scale(1.06)}
+#bar{left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);bottom:max(16px,env(safe-area-inset-bottom));padding:10px 14px;border-radius:34px;gap:10px;
+ background:var(--glass),rgba(28,22,18,.35);border:1px solid var(--gl-bd);box-shadow:var(--gl-sh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+#bar .row{gap:clamp(10px,3.4vw,20px)}
+#modes{max-width:min(86vw,720px)}
+#shot{background:radial-gradient(circle,#fff 0 52%,transparent 54%),rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 4px rgba(255,255,255,.12),0 8px 22px rgba(0,0,0,.4)}
+#mic[aria-pressed=true]{background:var(--grad);border-color:transparent;color:var(--on);animation:none;box-shadow:0 0 0 3px rgba(227,177,115,.35),0 0 22px rgba(220,99,48,.6)}
+#mic .lv{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(227,177,115,.8);opacity:0;transform:scale(var(--lv,1));transition:transform .12s,opacity .2s;pointer-events:none}
+#mic[aria-pressed=true] .lv{opacity:.8}
+.icon{position:relative}
+#sub{bottom:150px}
+#sub span{background:rgba(20,16,12,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px}
+#cur{border:3px solid rgba(255,255,255,.95);background:conic-gradient(var(--acc2) var(--p,0%),rgba(255,255,255,.12) 0);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 18px rgba(227,177,115,.6);transition:width .12s,height .12s,margin .12s}
+#cur.snap{border-color:var(--acc2)}
+#cur.pinch{background:var(--grad)}
+#cur.dragm{width:46px;height:46px;margin:-23px 0 0 -23px;background:rgba(227,177,115,.25);border-style:dashed}
+.ripple{position:fixed;z-index:9;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid var(--acc2);pointer-events:none;animation:rip .45s ease-out forwards}
+@keyframes rip{to{transform:scale(3.4);opacity:0}}
+#gtip{position:fixed;z-index:9;pointer-events:none;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(20,16,12,.7);color:var(--ink);display:none;white-space:nowrap}
+[data-drag].gdrag{outline:2px solid var(--acc2);outline-offset:3px;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 6px rgba(227,177,115,.18)}
+#orb{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px rgba(220,99,48,.45)}
+#intro .primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px rgba(220,99,48,.45)}
+#toast{border-radius:999px;padding:10px 18px}
+#emo .base{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#emo .base span{font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mute)}
+#emo .base span.on{background:rgba(227,177,115,.25);color:var(--ink)}
+#mic-pill{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:3;font-size:12px;padding:4px 12px;border-radius:999px;display:flex;align-items:center;gap:6px;pointer-events:none}
+#mic-pill i{width:8px;height:8px;border-radius:50%;background:#5be37d;box-shadow:0 0 8px #5be37d}
+#mic-pill.tts i{background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+/* Nghe nhạc (mới) */
+#music{width:min(94vw,560px);border-radius:28px;max-height:min(88vh,900px)}
+#music .mhead{border:0;padding:12px 12px 4px 18px}
+#music .mhead h2{font-size:18px}
+#music .mhead .gbtn{min-height:44px;width:44px;padding:0;display:grid;place-items:center}
+#m-form{padding:6px 12px 10px}
+#m-q{border-radius:999px;padding:8px 18px;background:rgba(255,255,255,.08)}
+#m-mic{width:48px;padding:0;display:grid;place-items:center}
+#m-mic[aria-pressed=true]{background:var(--grad);color:var(--on)}
+#m-now{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 12px 6px}
+#m-player{border-radius:18px;overflow:hidden;width:min(100%,calc(26vh * 16 / 9));margin:0 auto}
+#m-meta{display:flex;align-items:center;gap:10px}
+#m-meta div{flex:1}
+#m-title{font-weight:700;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#m-ch{font-size:12px;color:var(--mute)}
+#m-prog{height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
+#m-prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--grad)}
+#m-time{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:2px}
+#m-ctl{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0 8px}
+#m-ctl .gbtn{width:52px;min-height:52px;padding:0;display:grid;place-items:center;border-radius:50%}
+#m-ctl #m-pp{width:68px;min-height:68px}
+#m-vol{font-size:12px;color:var(--mute);width:34px;text-align:center;font-variant-numeric:tabular-nums}
+#m-st{padding:0 16px 4px}
+#m-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:10px;align-content:start;padding:8px 12px 14px}
+.mres{display:block;padding:6px 6px 8px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);min-height:0;height:auto}
+.mres img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin-bottom:6px;background:linear-gradient(135deg,#3a2a20,#1a1410)}
+.mres>span:last-child{display:block;padding:0 4px}
+.mres .no{position:absolute;left:12px;top:12px;min-width:26px;height:26px;border-radius:13px;background:rgba(0,0,0,.6);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+.mres.on .no{background:var(--grad);color:var(--on)}
+.mres.on{border-color:var(--acc2)}
+#music.mini{width:min(94vw,400px)}
+#music.mini #m-form,#music.mini #m-list,#music.mini #m-st,#music.mini #m-key{display:none}
+#music.mini #m-now{grid-template-columns:132px minmax(0,1fr);align-items:center}
+#music.mini #m-player{border-radius:12px}
+#music.mini #m-player .ph{font-size:10px;padding:4px}
+#music.mini #m-ctl{grid-column:1/-1;padding:0}
+#music.mini #m-ctl .gbtn{width:44px;min-height:44px}#music.mini #m-ctl #m-pp{width:54px;min-height:54px}
+#music.idle #m-player,#music.idle #m-prog,#music.idle #m-time{display:none}
+@media(max-width:600px){#m-list{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-transparency:reduce){.card,.icon,.gbtn,#bar,#menu button{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(28,22,18,.92)}}
 @media(max-width:600px){#hud .card{font-size:11px;padding:7px 9px}#metrics{width:150px}#ext-lbl{display:none}#extbar{padding:6px}}
 </style>
 </head>
@@ -227,10 +308,10 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </div>
 </div>
 
-<div class="card hidden" id="emo" data-drag aria-live="polite"><small>Cảm xúc</small><b id="emo-top">…</b><div id="emo-list"></div></div>
+<div class="card hidden" id="emo" data-drag aria-live="polite"><small>Cảm xúc · 100 trạng thái</small><b id="emo-top">…</b><div id="emo-list"></div><div class="base" id="emo-base"></div></div>
 <div class="card" id="noface">Đưa khuôn mặt hoặc bàn tay vào khung hình</div>
 
-<div id="bar" class="hidden">
+<div id="bar" class="hidden" data-drag>
  <div id="modes" class="hidden" role="group" aria-label="Bộ lọc AR">
   <button id="handbtn" aria-pressed="true">Theo dõi tay</button>
   <button data-m="mesh" aria-pressed="false">Lưới 3D</button>
@@ -242,26 +323,32 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button id="pts" aria-pressed="false">Điểm mốc</button>
  </div>
  <div class="row">
-  <button class="icon" id="flip" aria-label="Đổi camera trước/sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
-  <button class="icon" id="mic" aria-label="Bật/tắt nhận diện giọng nói" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button id="shot" aria-label="Chụp ảnh"></button>
-  <button class="icon gbtn" id="fxbtn" aria-label="Bộ lọc AR" aria-expanded="false" style="padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
-  <button class="icon" id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
+  <button class="icon" data-drag id="flip" aria-label="Đổi camera trước/sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
+  <button class="icon" data-drag id="mic" aria-label="Bật/tắt micro luôn nghe" aria-pressed="false"><i class="lv"></i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button id="shot" data-drag aria-label="Chụp ảnh"></button>
+  <button class="icon gbtn" data-drag id="fxbtn" aria-label="Bộ lọc AR" aria-expanded="false" style="padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
+  <button class="icon" data-drag id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
  </div>
 </div>
 <div id="sub" aria-live="polite"></div>
-<div class="card hidden" id="help">
- <h2>Lệnh giọng nói (bấm micro rồi nói)</h2>
+<div class="card hidden" id="help" data-drag>
+ <h2>Cử chỉ tay</h2>
  <ul>
-  <li><q>chụp ảnh</q> hoặc <q>cheese</q></li>
-  <li><q>kính râm</q>, <q>tai mèo</q>, <q>lưới</q>, <q>đường nét</q>, <q>mặt nạ</q></li>
-  <li><q>tắt hiệu ứng</q>, <q>đổi camera</q></li>
-  <li><q>bật tay</q> / <q>tắt tay</q></li>
-  <li><q>bảng trắng</q> / <q>đóng bảng</q></li>
-  <li><q>nghe nhạc</q>, <q>mở bài</q> Hà Nội mùa thu</li>
-  <li><q>hiện điểm</q> / <q>ẩn điểm</q>, <q>xoá phụ đề</q></li>
+  <li><b>Chụm nhanh</b> ngón cái và ngón trỏ rồi nhả: bấm nút</li>
+  <li><b>Chỉ ngón trỏ</b> giữ yên 0,6 giây: cũng là bấm</li>
+  <li><b>Chụm giữ rồi kéo</b>: di chuyển nút hoặc panel</li>
+  <li><b>Chụm cả hai tay</b> trên một panel/nút, kéo xa hoặc lại gần: phóng to, thu nhỏ</li>
+  <li><b>Chữ V</b> giữ 1 giây: chụp ảnh</li>
  </ul>
- <p id="micnote" style="margin:8px 0 0;color:var(--mute)">Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google trên Chrome, Apple trên Safari) để chuyển thành chữ.</p>
+ <h2 style="margin-top:10px">Lệnh giọng nói (micro luôn nghe)</h2>
+ <ul>
+  <li><q>tìm bài</q> Hà Nội mùa thu, <q>phát bài 2</q>, <q>tạm dừng</q>, <q>bài tiếp</q>, <q>đóng</q></li>
+  <li><q>chụp ảnh</q>, <q>đổi camera</q>, <q>bộ lọc</q>, <q>kính râm</q>, <q>tắt hiệu ứng</q></li>
+  <li><q>bảng trắng</q> / <q>đóng bảng</q>, <q>phóng to</q> / <q>thu nhỏ</q></li>
+  <li><q>bố cục mặc định</q>, <q>cảm xúc của tôi</q>, <q>đăng xuất</q></li>
+  <li><q>tắt micro</q> (bật lại bằng nút micro)</li>
+ </ul>
+ <p id="micnote" style="margin:8px 0 0;color:var(--mute);font-size:12px">Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google trên Chrome, Apple trên Safari) để chuyển thành chữ.</p>
 </div>
 <button id="orb" class="hidden" aria-haspopup="true" aria-expanded="false" aria-label="Mở danh sách tính năng">Menu</button>
 <div id="menu" class="hidden" role="menu">
@@ -270,12 +357,13 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <button role="menuitem" data-f="Nghe nhạc"><b>C</b><span>Nghe nhạc<small>Tìm và phát nhạc YouTube</small></span></button>
  <button role="menuitem" data-f="Bảng trắng"><b>D</b><span>Tạo bảng trắng<small>Vẽ và ghi chú bằng cử chỉ tay</small></span></button>
  <button role="menuitem" data-f="Bộ lọc"><b>E</b><span>Bộ lọc AR<small>Lưới 3D, kính râm, tai mèo…</small></span></button>
+ <button role="menuitem" data-f="Bố cục"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></b><span>Bố cục mặc định<small>Đưa mọi nút, panel về chỗ cũ</small></span></button>
  <button role="menuitem" data-f="Tài khoản"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Tài khoản của tôi<small>Thông tin, đăng xuất</small></span></button>
 </div>
-<div id="cur"></div>
+<div id="cur"></div><div id="gtip"></div><div class="card hidden" id="mic-pill"><i></i><span>Đang nghe</span></div>
 <div id="fguide" class="hidden"></div>
 <button class="gbtn hidden" id="user" data-drag><img id="user-img" alt=""><span id="user-nick"></span></button>
-<div class="card hidden" id="acct" role="dialog" aria-label="Tài khoản">
+<div class="card hidden" id="acct" data-drag role="dialog" aria-label="Tài khoản">
  <div class="steps hidden" id="a-steps"><span data-s="info">1. Thông tin</span><span data-s="scan">2. Quét mặt</span><span data-s="confirm">3. Xác nhận</span><span data-s="consent">4. Đồng ý</span></div>
  <section id="a-load"><h2>Đang chuẩn bị</h2><p id="a-load-st">Đang tải mô hình nhận diện khuôn mặt (~7 MB)…</p></section>
  <section id="a-login" class="hidden">
@@ -327,20 +415,20 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <div class="acts"><button class="gbtn" id="me-close">Đóng</button><button class="gbtn" id="me-out">Đăng xuất</button><button class="gbtn no" id="me-del">Xoá tài khoản</button></div>
  </section>
 </div>
-<div class="card panel hidden" id="share" role="dialog" aria-label="Kết nối màn hình 2">
+<div class="card panel hidden" id="share" data-drag role="dialog" aria-label="Kết nối màn hình 2">
  <h2>Kết nối màn hình 2</h2>
  <p id="share-st">Đang tạo link…</p>
  <div id="share-qr" class="hidden"></div>
  <div id="share-link" class="hidden"></div>
  <div class="acts"><button class="gbtn ok" id="share-copy">Sao chép link</button><button class="gbtn" id="share-close">Đóng</button></div>
 </div>
-<div class="card panel hidden" id="ask" role="alertdialog" aria-label="Xác nhận kết nối">
+<div class="card panel hidden" id="ask" data-drag role="alertdialog" aria-label="Xác nhận kết nối">
  <h2>Có thiết bị muốn kết nối</h2>
  <p><b id="ask-dev"></b> muốn trở thành màn hình 2 của bạn.</p>
  <p>Chỉ ngón trỏ vào nút và giữ, hoặc bấm trực tiếp.</p>
  <div class="acts"><button class="gbtn ok" id="ask-yes">Chấp nhận</button><button class="gbtn no" id="ask-no">Từ chối</button></div>
 </div>
-<div class="card panel hidden" id="wait" role="status">
+<div class="card panel hidden" id="wait" data-drag role="status">
  <h2>Màn hình 2</h2>
  <p id="wait-st">Đang kết nối…</p>
  <div class="acts hidden" id="wait-acts"><button class="gbtn ok" id="wait-cam">Bật camera máy này</button><button class="gbtn" id="wait-close">Đóng</button></div>
@@ -350,28 +438,41 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <div id="notes"></div>
  <div class="card" id="btools" role="toolbar" aria-label="Công cụ bảng" data-drag>
   <span class="grip" title="Chụm tay vào đây để kéo thanh công cụ">⠿</span>
-  <button class="gbtn" id="b-mic" aria-pressed="false">Nói lệnh</button>
-  <button class="gbtn" id="b-note">+ Ghi chú</button>
-  <button class="gbtn" id="b-sched">+ Lịch làm việc</button>
-  <button class="gbtn" id="b-todo">+ Việc cần làm</button>
-  <button class="gbtn" id="b-help" aria-expanded="false">Lệnh?</button>
-  <button class="gbtn ok hidden" id="b-lock" aria-pressed="false">Điều khiển toàn khung</button>
-  <button class="gbtn no" id="b-clear">Xoá hết</button>
-  <button class="gbtn no hidden" id="b-wbclose">Đóng bảng</button>
-  <button class="gbtn ok solo" id="b-share">Kết nối màn hình 2</button>
-  <button class="gbtn solo" id="b-cam">Bật camera</button>
+  <button class="gbtn" id="b-mic" data-drag aria-pressed="false">Nói lệnh</button>
+  <button class="gbtn" id="b-note" data-drag>+ Ghi chú</button>
+  <button class="gbtn" id="b-sched" data-drag>+ Lịch làm việc</button>
+  <button class="gbtn" id="b-todo" data-drag>+ Việc cần làm</button>
+  <button class="gbtn" id="b-help" data-drag aria-expanded="false">Lệnh?</button>
+  <button class="gbtn ok hidden" id="b-lock" data-drag aria-pressed="false">Điều khiển toàn khung</button>
+  <button class="gbtn no" id="b-clear" data-drag>Xoá hết</button>
+  <button class="gbtn no hidden" id="b-wbclose" data-drag>Đóng bảng</button>
+  <button class="gbtn ok solo" id="b-share" data-drag>Kết nối màn hình 2</button>
+  <button class="gbtn solo" id="b-cam" data-drag>Bật camera</button>
  </div>
 </div>
-<div class="card hidden" id="music" data-drag role="dialog" aria-label="Nghe nhạc">
- <div class="mhead"><h2>Nghe nhạc</h2><button class="gbtn no" id="m-close">Đóng</button></div>
- <form id="m-form"><input id="m-q" placeholder="Tìm bài hát, ca sĩ…" enterkeyhint="search" autocomplete="off"><button type="button" class="gbtn" id="m-mic" aria-label="Tìm bằng giọng nói"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="gbtn ok" id="m-go">Tìm</button></form>
- <div id="m-player"><div class="ph">Tìm một bài rồi chỉ ngón trỏ vào kết quả (giữ 0,8 giây) để phát.</div></div>
- <div id="m-ctl"><button class="gbtn" id="m-prev">Bài trước</button><button class="gbtn" id="m-pp">Tạm dừng</button><button class="gbtn" id="m-next">Bài tiếp</button><button class="gbtn" id="m-vdn">Nhỏ</button><button class="gbtn" id="m-vup">To</button></div>
+<div class="card hidden idle" id="music" data-drag role="dialog" aria-label="Nghe nhạc">
+ <div class="mhead"><h2>Nghe nhạc</h2><button class="gbtn" id="m-mini" aria-label="Thu gọn" title="Thu gọn / mở rộng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button><button class="gbtn no" id="m-close" aria-label="Đóng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <form id="m-form"><input id="m-q" placeholder="Nói “tìm bài …” hoặc gõ tên bài" enterkeyhint="search" autocomplete="off"><button type="button" class="gbtn" id="m-mic" aria-pressed="false" aria-label="Micro luôn nghe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="gbtn ok" id="m-go">Tìm</button></form>
+ <div id="m-now">
+  <div id="m-player"><div class="ph">Chọn một bài bên dưới: chụm nhanh hoặc chỉ ngón trỏ vào bài.</div></div>
+  <div>
+   <div id="m-meta"><div><div id="m-title">Chưa phát bài nào</div><div id="m-ch">Nói “tìm bài …” để bắt đầu</div></div></div>
+   <div id="m-prog" style="margin-top:8px"><i></i></div><div id="m-time"><span id="m-cur">0:00</span><span id="m-dur">0:00</span></div>
+  </div>
+  <div id="m-ctl">
+   <button class="gbtn" id="m-vdn" aria-label="Nhỏ tiếng"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 12h4"/></svg></button>
+   <button class="gbtn" id="m-prev" aria-label="Bài trước"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+   <button class="gbtn ok" id="m-pp" aria-label="Phát"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+   <button class="gbtn" id="m-next" aria-label="Bài tiếp"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+   <button class="gbtn" id="m-vup" aria-label="To tiếng"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 12h4M19 10v4"/></svg></button>
+   <span id="m-vol">70</span>
+  </div>
+ </div>
  <div id="m-st" role="status"></div>
  <div id="m-key" class="hidden"><input id="m-keyin" placeholder="Dán YouTube API key khác" style="flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ink)"><button type="button" class="gbtn" id="m-keysave">Lưu</button></div>
  <div id="m-list" class="scrolly"></div>
 </div>
-<div class="card hidden" id="bhelp">
+<div class="card hidden" id="bhelp" data-drag>
  <h2>Lệnh giọng nói trên bảng</h2>
  <ul>
   <li><q>thêm ghi chú</q> mua sữa cho mẹ</li>
@@ -384,7 +485,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </ul>
  <p>Chụm ngón cái và ngón trỏ lên tiêu đề panel hoặc vào dấu ⠿ để kéo. Chỉ ngón trỏ giữ 0,8 giây để bấm.</p>
 </div>
-<div class="card hidden" id="extbar" data-drag><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-lock" aria-pressed="false">Điều khiển toàn khung</button><button class="gbtn" id="ext-swap">Chuyển camera</button><button class="gbtn no" id="ext-end">Ngắt</button></div>
+<div class="card hidden" id="extbar" data-drag><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-lock" data-drag aria-pressed="false">Điều khiển toàn khung</button><button class="gbtn" id="ext-swap" data-drag>Chuyển camera</button><button class="gbtn no" id="ext-end" data-drag>Ngắt</button></div>
 <div id="pip" class="hidden" data-drag><video id="pip-v" playsinline muted autoplay></video><span id="pip-lbl">Màn hình 2</span></div>
 <div id="rcur"><span id="rcur-lbl">Tay màn hình 2</span></div>
 <div id="flash"></div>
@@ -445,6 +546,7 @@ function becomeBoard() {
   $("noface").style.display = "none";
   $("board").classList.remove("hidden"); boardResize();
   roleChanged();
+  if (micPref()) startListening(true);
 }
 $("start").onclick = async () => {
   const btn = $("start"), err = $("err");
@@ -499,16 +601,25 @@ function snap() {
 let toastT;
 function toast(t) { $("toast").textContent = t; $("toast").style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => $("toast").style.opacity = 0, 1500); }
 
-// ---------- Nhận diện giọng nói (Web Speech API) ----------
+// ---------- Nhận diện giọng nói (Web Speech API): một micro chung, luôn nghe ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec, listening = false, finals = [], subT;
-const norm = t => t.toLowerCase().normalize("NFC").replace(/[.,!?]/g, " ");
+let rec, listening = false, finals = [], subT, capture = null, ttsBusy = false, recT = 0, recFast = 0;
+const MICKEY = "smartcam.mic";
+const micPref = () => { try { return localStorage.getItem(MICKEY) !== "0"; } catch { return true; } };
+const setMicPref = v => { try { localStorage.setItem(MICKEY, v ? "1" : "0"); } catch {} };
+function setMicUI(on) {
+  ["mic", "b-mic", "m-mic"].forEach(i => $(i)?.setAttribute("aria-pressed", on));
+  $("mic-pill").classList.toggle("hidden", !on);
+}
+const norm = t => t.toLowerCase().normalize("NFC").replace(/[.,!?]/g, " ").replace(/\s+/g, " ").trim();
 const CMDS = [
+  [/^(tắt|dừng|ngừng) (micro|mic|nghe)/, () => { stopRec(true); toast("Đã tắt micro. Bấm nút micro để bật lại"); }],
   [/^đăng xuất|^thoát tài khoản/, () => doLogout()],
   [/^đăng nhập/, () => { if (!acct.me && acct.step === "login") startLogin(true); }],
+  [/bố cục mặc định|đặt lại bố cục|sắp xếp lại|về bố cục/, () => resetLayout()],
   [/^phóng to|^to hơn/, () => zoomBy(1.2)],
   [/^thu nhỏ|^nhỏ hơn/, () => zoomBy(1 / 1.2)],
-  [/cảm xúc (của tôi|thế nào|gì)|tôi đang (vui|buồn|thế nào)/, () => { const e = emo.top; speak(e ? "Bạn đang " + e.toLowerCase() : "Tôi chưa thấy rõ khuôn mặt của bạn"); }],
+  [/cảm xúc (của tôi|thế nào|gì)|tôi đang (vui|buồn|thế nào)|trông tôi (thế nào|ra sao)/, () => sayEmotion()],
   [/chụp|cheese|chi(i|z)/, () => { toast("Chụp ảnh"); setTimeout(snap, 300); }],
   [/kính/, () => setMode("glasses")],
   [/tai mèo|con mèo|\bmèo\b/, () => setMode("cat")],
@@ -520,19 +631,24 @@ const CMDS = [
   [/tắt (theo dõi )?tay|ẩn tay/, () => setHands(false)],
   [/(bật|hiện) (theo dõi )?tay|theo dõi tay/, () => setHands(true)],
   [/đóng bảng|tắt bảng/, () => closeWB()],
-  [/nghe nhạc|mở nhạc|bật nhạc/, () => openMusic()],
+  [/nghe nhạc|mở nhạc|bật nhạc|trình phát nhạc/, () => openMusic()],
   [/bảng trắng|mở bảng|tạo bảng/, () => openWB()],
   [/bộ lọc|hiệu ứng/, () => toggleFx(true)],
   [/hiện điểm|bật điểm/, () => setPts(true)],
   [/ẩn điểm|tắt điểm/, () => setPts(false)],
   [/xoá phụ đề|xóa phụ đề/, () => { finals = []; }],
+  [/^(trợ giúp|hướng dẫn|lệnh gì|có lệnh gì)/, () => $("hbtn").click()],
 ];
 const NAMES = { glasses: "Kính râm", cat: "Tai mèo", mask: "Mặt nạ neon", contour: "Đường nét", mesh: "Lưới 3D", none: "Không hiệu ứng" };
+// Lệnh tìm/phát nhạc nói ở bất cứ đâu: "tìm bài X", "mở bài X", "nghe nhạc Sơn Tùng", "phát bài hát X"
+const MUSIC_RE = /^(?:hãy\s+|cho (?:tôi|mình|em) )?(tìm|kiếm|tìm kiếm|mở|phát|nghe|bật)\s+(?:bài hát|ca khúc|bài|nhạc(?: của)?)\s+(.+)$/i;
 function runCmd(text) {
+  text = text.trim().replace(/[.!?]+$/, "");
+  const t = norm(text);
+  if (CMDS[0][0].test(t)) return CMDS[0][1]();
   if (!$("music").classList.contains("hidden") && musicCmd(text)) return;
   if (!$("board").classList.contains("hidden") && boardCmd(text)) return;
-  { const m = text.trim().match(/^(?:mở|phát|nghe|bật)\s+(?:bài|nhạc|bài hát)\s+(.+)$/i); if (m) { openMusic(); musicSearch(m[1], true); return; } }
-  const t = norm(text);
+  { const m = text.match(MUSIC_RE); if (m) { openMusic(); musicSearch(m[2], !/^(tìm|kiếm)/i.test(m[1])); return; } }
   for (const [re, fn] of CMDS) if (re.test(t)) { const before = mode; fn(); if (mode !== before) toast("Hiệu ứng: " + NAMES[mode]); return; }
 }
 function renderSub(interim) {
@@ -542,56 +658,85 @@ function renderSub(interim) {
   const sp = document.createElement("span"); sp.textContent = last + (last && interim ? " " : "");
   if (interim) { const i = document.createElement("i"); i.textContent = interim; sp.append(i); }
   box.append(sp);
-  clearTimeout(subT); subT = setTimeout(() => { finals = []; box.textContent = ""; }, 6000);
+  clearTimeout(subT); subT = setTimeout(() => { finals = []; box.textContent = ""; }, 5000);
 }
 function startRec() {
-  rec = new SR(); rec.lang = "vi-VN"; rec.continuous = true; rec.interimResults = true;
+  rec = new SR(); rec.lang = "vi-VN"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
   rec.onresult = e => {
+    // Khi máy đang nói: bỏ qua những gì giống câu máy vừa đọc (tiếng vọng), vẫn nhận lệnh khác của người dùng
+    if (ttsBusy) { const last = e.results[e.results.length - 1][0].transcript; if (isEcho(last)) return; }
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i], t = r[0].transcript.trim();
-      if (r.isFinal) { if (t) { finals.push(t); runCmd(t); } } else interim += t + " ";
+      if (r.isFinal) {
+        if (!t) continue;
+        if (capture) { const c = capture; capture = null; c.ok(t); continue; }
+        finals.push(t); runCmd(t);
+      } else interim += t + " ";
     }
+    $("mic").style.setProperty("--lv", interim ? 1.25 : 1);
+    if (capture && interim) $("a-info-st").textContent = "… " + interim;
     renderSub(interim.trim());
   };
   rec.onerror = e => {
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") { stopRec(); toast("Chưa có quyền micro"); }
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") { stopRec(); toast("Chưa có quyền micro. Hãy cho phép micro rồi bấm nút micro"); }
     else if (e.error === "network") { stopRec(); toast("Nhận diện giọng nói cần mạng"); }
   };
-  // Chrome tự dừng sau một lúc im lặng: khởi động lại nếu người dùng vẫn đang bật
-  rec.onend = () => { if (listening) try { rec.start(); } catch {} };
-  rec.start();
+  // Chrome tự dừng sau một lúc im lặng: khởi động lại ngay nếu micro vẫn bật
+  rec.onend = () => {
+    if (!listening) return;
+    const now = Date.now(); recFast = now - recT < 1500 ? recFast + 1 : 0; recT = now;
+    setTimeout(() => { if (listening) try { rec.start(); } catch {} }, recFast > 3 ? 3000 : 150);
+  };
+  recT = Date.now(); rec.start();
 }
-function stopRec() { listening = false; $("mic").setAttribute("aria-pressed", false); $("b-mic").setAttribute("aria-pressed", false); try { rec?.stop(); } catch {} }
-function toggleMic() {
-  if (!SR) { toast("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari."); return; }
-  if (listening) { stopRec(); toast("Đã tắt micro"); return; }
-  listening = true; $("mic").setAttribute("aria-pressed", true); $("b-mic").setAttribute("aria-pressed", true); toast("Đang nghe… hãy nói");
-  try { startRec(); } catch (e) { stopRec(); toast("Không bật được micro"); }
+function stopRec(savePref) {
+  listening = false; setMicUI(false); if (savePref) setMicPref(false);
+  try { rec?.stop(); } catch {}
+  if (capture) { capture.no(new Error("Micro đã tắt.")); capture = null; }
 }
+function startListening(quiet) {
+  if (!SR) { if (!quiet) toast("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome, Edge hoặc Safari."); return; }
+  if (listening) return;
+  listening = true; setMicUI(true); setMicPref(true);
+  if (!quiet) toast("Micro luôn nghe: cứ nói lệnh bất cứ lúc nào");
+  try { startRec(); } catch { stopRec(); if (!quiet) toast("Không bật được micro"); }
+}
+function toggleMic() { if (listening) { stopRec(true); toast("Đã tắt micro"); } else startListening(); }
 $("mic").onclick = toggleMic;
 $("hbtn").onclick = () => { const h = $("help"), open = h.classList.toggle("hidden"); $("hbtn").setAttribute("aria-expanded", !open); };
 
+// ---------- Vòng lặp xử lý khung hình (tối ưu: khi đang dùng tay, khuôn mặt chạy cách một khung) ----------
+let fi = 0, lastFaces = [], lastBs = null, lastMx = null, handSeen = false, uiT = 0;
 function loop() {
   requestAnimationFrame(loop);
   if (role !== "cam") return;
   if (video.readyState < 2 || video.currentTime === lastTime) return;
   lastTime = video.currentTime;
   if (cv.width !== video.videoWidth) { cv.width = video.videoWidth; cv.height = video.videoHeight; }
-  const res = landmarker.detectForVideo(video, performance.now());
+  fi++;
+  const now = performance.now();
+  if (!handSeen || fi % 2 === 0) {
+    const res = landmarker.detectForVideo(video, now);
+    lastFaces = res.faceLandmarks || []; lastBs = res.faceBlendshapes?.[0]; lastMx = res.facialTransformationMatrixes?.[0];
+  }
   ctx.clearRect(0, 0, cv.width, cv.height);
-  const faces = res.faceLandmarks || [];
-  faces.forEach(lm => draw(lm));
+  lastFaces.forEach(lm => draw(lm));
   let nh = 0;
   if (handsOn) { const hr = hands.recognizeForVideo(video, performance.now()); nh = hr.landmarks.length; drawHands(hr); }
   else handUI(null);
-  $("nf").textContent = faces.length; $("nh").textContent = nh;
-  $("noface").style.display = faces.length || nh || ext.on || wb ? "none" : "block";
-  if (faces.length) hud(res.faceBlendshapes?.[0], res.facialTransformationMatrixes?.[0]);
+  handSeen = nh > 0;
   if (ext.on && ext.lock) drawRegionBox();
   if (ext.on) drawComp();
   frames++;
-  const now = performance.now();
+  // Cập nhật chữ trên màn hình khoảng 10 lần/giây thay vì mỗi khung hình
+  if (now - uiT > 100) {
+    uiT = now;
+    $("nf").textContent = lastFaces.length; $("nh").textContent = nh;
+    $("noface").style.display = lastFaces.length || nh || ext.on || wb ? "none" : "block";
+    if (lastFaces.length) hud(lastBs, lastMx);
+    exprTick();
+  }
   if (now - fpsT > 500) { $("fps").textContent = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
 }
 
@@ -718,7 +863,7 @@ function drawHands(hr) {
 
 // ---------- Nút nổi điều khiển bằng cử chỉ ----------
 const orb = $("orb"), menu = $("menu"), cur = $("cur");
-const DWELL = 800;
+const DWELL = 650, TAP_MS = 420, TAP_MOVE = 24;
 let orbX, orbY, cx = -1, cy = -1, dragging = false, dragOff = [0, 0], dwellT = null, dwellStart = 0, consumed = null;
 function placeOrb(x, y) {
   const r = 38;
@@ -762,7 +907,7 @@ orb.addEventListener("pointermove", e => {
 orb.addEventListener("pointerup", () => { if (pd && !pd.moved) toggleMenu(); if (pd?.moved) savePos(); pd = null; orb.classList.remove("drag"); });
 orb.addEventListener("keydown", e => { if (e.key === "Escape") toggleMenu(false); });
 orb.onclick = e => { if (e.detail === 0) toggleMenu(); }; // bàn phím (Enter/Space)
-menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Nghe nhạc") { toggleMenu(false); openMusic(); } else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else feature(b); });
+menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Nghe nhạc") { toggleMenu(false); openMusic(); } else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else if (b.dataset.f === "Bố cục") { toggleMenu(false); resetLayout(); } else feature(b); });
 
 // Đổi toạ độ chuẩn hoá của video sang toạ độ màn hình (video đang object-fit: cover, có thể bị lật)
 function toScreen(p) {
@@ -814,7 +959,38 @@ function setDwell(target, now, ind = cur) {
   if (f >= 1) { consumed = target; target.style.removeProperty("--p"); return target; }
   return null;
 }
-const gTargets = () => [...document.querySelectorAll(".gbtn, #menu button, .mres")].filter(e => !e.closest(".hidden") && e.getClientRects().length);
+// Mọi nút trên trang đều bấm được bằng tay. Danh sách được làm mới 4 lần/giây để đỡ tốn tài nguyên.
+const TSEL = "button, .mres, input[type=checkbox], select";
+let tcache = { t: -1e9, list: [] };
+function gTargets() {
+  const now = performance.now();
+  if (now - tcache.t > 250) tcache = { t: now, list: [...document.querySelectorAll(TSEL)].filter(e => e !== orb && !e.disabled && !e.closest(".hidden,.away") && e.getClientRects().length) };
+  return tcache.list;
+}
+// Nút dưới con trỏ, hoặc nút gần nhất trong bán kính "nam châm"
+function targetAt(x, y, mag = 30) {
+  const e = document.elementFromPoint(x, y)?.closest(TSEL);
+  if (e && e !== orb && !e.disabled) return e;
+  let best = null, bd = mag;
+  for (const b of gTargets()) {
+    const r = b.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+// Phản hồi khi bấm: gợn sóng tại điểm bấm, nút nhún nhẹ, rung nhẹ trên điện thoại
+function fire(el, x, y) {
+  const r = document.createElement("div"); r.className = "ripple"; r.style.left = x + "px"; r.style.top = y + "px";
+  document.body.append(r); setTimeout(() => r.remove(), 500);
+  navigator.vibrate?.(12);
+  if (el === orb) { toggleMenu(); return; }
+  el.classList.add("tap"); setTimeout(() => el.classList.remove("tap"), 160);
+  if (el.tagName === "SELECT") { el.focus(); return; }
+  el.click();
+}
+const gtip = $("gtip");
+function tip(text, x, y) { if (!text) { gtip.style.display = "none"; return; } gtip.textContent = text; gtip.style.display = "block"; gtip.style.transform = `translate(${x + 26}px,${y + 14}px)`; }
+let pt = null; // trạng thái một lần chụm: { x, y, t, target, mode: null | "orb" | "drag" | "none" }
 function handUI(lm, gname) {
   document.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
   if (!lm || !handsOn) {
@@ -822,7 +998,7 @@ function handUI(lm, gname) {
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
     if (ext.on) sendCur(-1, 0, false, false);
     if (wb) boardPointer(null, 0, false, false, cur);
-    gEnd();
+    gEnd(); pt = null; cur.classList.remove("dragm", "snap"); tip("");
     setDwell(null, 0); consumed = null; return;
   }
   const pinch = pinchOf(lm), pointing = isPointing(lm), tnow = performance.now();
@@ -855,37 +1031,58 @@ function handUI(lm, gname) {
   const now = performance.now();
   if (!onLocal) { setDwell(null, now); if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); } return; }
   if (wb) { boardPointer(lx, cy, pinch, pointing, cur); return; }
+  // Chụm: nhả nhanh (dưới 0,42 giây, gần như không di chuyển) = bấm; chụm giữ hoặc kéo đi = di chuyển nút/panel
   if (pinch) {
     setDwell(null, now);
-    if (!dragging && !gdrag) {
-      if (hit(orb, lx, cy, 30)) { dragging = true; dragOff = [orbX - lx, orbY - cy]; orb.classList.add("drag"); }
-      else { const d = dragAt(lx, cy); if (d) gStart(d, lx, cy); }
+    if (!pt) pt = { x: lx, y: cy, t: now, target: hit(orb, lx, cy, 24) ? orb : targetAt(lx, cy), mode: null };
+    const moved = Math.hypot(lx - pt.x, cy - pt.y);
+    if (!pt.mode && (moved > TAP_MOVE || now - pt.t > TAP_MS)) {
+      if (hit(orb, pt.x, pt.y, 30)) { pt.mode = "orb"; dragging = true; dragOff = [orbX - pt.x, orbY - pt.y]; orb.classList.add("drag"); }
+      else { const d = dragAt(pt.x, pt.y); if (d) { gStart(d, pt.x, pt.y); pt.mode = "drag"; } else pt.mode = "none"; }
     }
-    if (dragging) placeOrb(lx + dragOff[0], cy + dragOff[1]); else gMove(lx, cy);
+    if (pt.mode === "orb") placeOrb(lx + dragOff[0], cy + dragOff[1]); else if (pt.mode === "drag") gMove(lx, cy);
+    const dm = pt.mode === "drag" || pt.mode === "orb";
+    cur.classList.toggle("dragm", dm);
+    if (!pt.mode && pt.target) pt.target.classList.add("hot");
+    tip(dm ? (gdrag?.scroll ? "Đang lướt" : "Đang kéo · hai tay để phóng to") : !pt.mode ? "Nhả để bấm, giữ để kéo" : "", lx, cy);
     return;
   }
-  gEnd();
-  if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); consumed = orb; dwellT = orb; }
-  let target = null;
-  if (pointing) {
-    if (hit(orb, lx, cy, 12)) target = orb;
-    else for (const b of gTargets()) if (hit(b, lx, cy, 4)) { target = b; break; }
+  if (pt) {
+    const quick = !pt.mode && now - pt.t <= TAP_MS, tgt = pt.target;
+    pt = null; cur.classList.remove("dragm"); tip("");
+    gEnd();
+    if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
+    if (quick && tgt) { fire(tgt, lx, cy); consumed = tgt; dwellT = tgt; }
   }
-  if (target) target.classList.add("hot");
+  gEnd();
+  let target = null;
+  if (pointing) target = hit(orb, lx, cy, 14) ? orb : targetAt(lx, cy, 26);
+  // Con trỏ hút nhẹ về giữa nút để dễ nhắm
+  if (target && target !== orb) {
+    const r = target.getBoundingClientRect(), mx = lx + ((r.left + r.right) / 2 - lx) * 0.35, my = cy + ((r.top + r.bottom) / 2 - cy) * 0.35;
+    cur.style.transform = `translate(${mx}px,${my}px)`; target.classList.add("hot");
+  }
+  cur.classList.toggle("snap", !!target);
   const fired = setDwell(target, now);
-  if (fired === orb) toggleMenu(); else if (fired) fired.click();
+  if (fired) { const r = fired.getBoundingClientRect(); fire(fired, (r.left + r.right) / 2, (r.top + r.bottom) / 2); }
 }
 
 // ---------- Phóng to / thu nhỏ panel bằng hai tay ----------
 // Chụm cả hai tay trên một panel rồi kéo hai tay ra xa (phóng to) hoặc lại gần (thu nhỏ)
-const ZOOMABLE = "#music, .note, #bhelp, #help, #pip, #acct, #metrics, #emo";
+const ZOOMABLE = "[data-drag], .note";
+let lastEl = null; // khối vừa được kéo/phóng to gần nhất: lệnh "phóng to" bằng giọng nói áp dụng cho khối này
 let zoom = null;
 const elScale = el => +(el.dataset.s || 1);
 function setScale(el, sc) {
-  sc = clamp(sc, 0.6, 2.2); el.dataset.s = sc.toFixed(3);
-  if (getComputedStyle(el).position === "fixed" && !el.dataset.placed) { const r = el.getBoundingClientRect(); el.dataset.placed = 1; placeAt(el, r.left, r.top); }
-  el.style.transformOrigin = "top left"; el.style.transform = `scale(${sc})`;
-  if (el.id) { layout[el.id] = layout[el.id] || [el.getBoundingClientRect().left / innerWidth, el.getBoundingClientRect().top / innerHeight]; layout[el.id][2] = sc; try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch {} }
+  sc = clamp(sc, 0.5, 2.5); el.dataset.s = sc.toFixed(3); lastEl = el;
+  const inFlow = getComputedStyle(el).position === "static";
+  if (!inFlow && !el.dataset.placed) { const r = el.getBoundingClientRect(); el.dataset.placed = 1; placeAt(el, r.left, r.top); }
+  el.style.transformOrigin = inFlow ? "center" : "top left"; el.style.transform = `scale(${sc})`;
+  if (el.id) {
+    const r = el.getBoundingClientRect();
+    layout[el.id] = inFlow ? [null, null, sc] : [layout[el.id]?.[0] ?? r.left / innerWidth, layout[el.id]?.[1] ?? r.top / innerHeight, sc];
+    try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch {}
+  }
 }
 function zoomTargetAt(x, y) { return [...document.querySelectorAll(ZOOMABLE)].filter(e => !e.closest(".hidden") && e.getClientRects().length).reverse().find(e => hit(e, x, y, 30)) || null; }
 function twoHandZoom(all) {
@@ -903,7 +1100,8 @@ function twoHandZoom(all) {
 }
 function endZoom() { zoom?.el.classList.remove("gdrag"); zoom = null; }
 function zoomBy(f) {
-  const el = !$("music").classList.contains("hidden") ? $("music") : selNote || null;
+  const vis = e => e && e.isConnected && !e.closest(".hidden,.away");
+  const el = vis(lastEl) ? lastEl : !$("music").classList.contains("hidden") ? $("music") : selNote || null;
   if (!el) { toast("Hãy mở hoặc chọn một panel trước"); return; }
   setScale(el, elScale(el) * f);
 }
@@ -1048,28 +1246,56 @@ function boardCmd(raw) {
 // ---------- Kéo thả bố cục (chuột, cảm ứng và cử chỉ chụm tay) ----------
 const LKEY = "smartcam.layout";
 let layout = {}; try { layout = JSON.parse(localStorage.getItem(LKEY)) || {}; } catch {}
+// Nút nằm trong một thanh (vd. thanh dưới, thanh công cụ bảng) được tách ra thân trang khi kéo, để đặt tự do;
+// "Bố cục mặc định" trả mọi thứ về chỗ cũ.
+const HOME = new Map();
+document.querySelectorAll("[data-drag]").forEach(el => HOME.set(el, [el.parentNode, el.nextElementSibling]));
+function detach(el) {
+  if (el.parentNode === document.body || !el.parentElement.closest("[data-drag]")) return;
+  const r = el.getBoundingClientRect(); document.body.append(el); el.classList.add("detached");
+  el.style.position = "fixed"; el.style.left = r.left + "px"; el.style.top = r.top + "px"; syncAway();
+}
+// Nút đã tách vẫn ẩn/hiện theo thanh gốc của nó
+function syncAway() { for (const [el, [par]] of HOME) if (el.classList.contains("detached")) el.classList.toggle("away", !!par.closest(".hidden")); }
+function resetLayout() {
+  layout = {}; try { localStorage.removeItem(LKEY); localStorage.removeItem("orbPos"); } catch {}
+  for (const [el, [par, next]] of [...HOME].reverse()) {
+    ["position", "left", "top", "right", "bottom", "transform", "transformOrigin", "zIndex"].forEach(k => el.style[k] = "");
+    delete el.dataset.s; delete el.dataset.placed; el.classList.remove("detached", "away", "gdrag");
+    if (el.parentNode !== par) par.insertBefore(el, next && next.parentNode === par ? next : null);
+  }
+  document.querySelectorAll(".note").forEach(n => { delete n.dataset.s; n.style.transform = ""; });
+  placeOrb(innerWidth - 60, innerHeight * 0.42); lastEl = null; tcache.t = -1e9;
+  toast("Đã đưa bố cục về mặc định");
+}
 function placeAt(el, x, y) {
   el.style.position = "fixed"; el.style.right = "auto"; el.style.bottom = "auto";
   const sc = elScale(el); el.style.transform = sc !== 1 ? `scale(${sc})` : "none"; el.style.transformOrigin = "top left"; el.dataset.placed = 1;
   el.style.left = clamp(x, 0, Math.max(0, innerWidth - el.offsetWidth)) + "px"; el.style.top = clamp(y, 0, Math.max(0, innerHeight - el.offsetHeight)) + "px";
 }
 function saveLayout(el) {
-  const r = el.getBoundingClientRect(); layout[el.id] = [r.left / innerWidth, r.top / innerHeight, elScale(el)];
+  const r = el.getBoundingClientRect(); layout[el.id] = [r.left / innerWidth, r.top / innerHeight, elScale(el), el.classList.contains("detached") ? 1 : 0];
   try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch {}
 }
-function applyLayout(el) { const p = layout[el.id]; if (!p || !el.offsetWidth) return; if (p[2]) el.dataset.s = p[2]; placeAt(el, p[0] * innerWidth, p[1] * innerHeight); }
-function applyAll() { for (const id in layout) { const el = $(id); if (el && el !== gdrag?.el && !el.closest(".hidden")) applyLayout(el); } }
+function applyLayout(el) {
+  const p = layout[el.id]; if (!p) return;
+  if (p[0] === null) { if (p[2]) { el.dataset.s = p[2]; el.style.transformOrigin = "center"; el.style.transform = `scale(${p[2]})`; } return; }
+  if (p[3]) detach(el);
+  if (!el.offsetWidth) return; if (p[2]) el.dataset.s = p[2]; placeAt(el, p[0] * innerWidth, p[1] * innerHeight);
+}
+function applyAll() { syncAway(); for (const id in layout) { const el = $(id); if (el && el !== gdrag?.el && !el.closest(".hidden,.away")) applyLayout(el); } }
 let layT = 0;
 new MutationObserver(ms => {
   if (layT || !ms.some(m => m.target.id && (m.target.id in layout || /hidden/.test(m.oldValue || "") !== m.target.classList.contains("hidden")))) return;
-  layT = requestAnimationFrame(() => { layT = 0; applyAll(); });
+  layT = requestAnimationFrame(() => { layT = 0; tcache.t = -1e9; applyAll(); });
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
 addEventListener("resize", applyAll);
 let gdrag = null;
-const dragAt = (x, y) => [...document.querySelectorAll(".scrolly")].find(e => !e.closest(".hidden") && hit(e, x, y)) || [...document.querySelectorAll("[data-drag]")].filter(e => !e.closest(".hidden") && e.getClientRects().length).reverse().find(e => hit(e, x, y)) || null;
+const dragAt = (x, y) => [...document.querySelectorAll(".scrolly")].find(e => !e.closest(".hidden") && hit(e, x, y)) || [...document.querySelectorAll("[data-drag]")].filter(e => e !== orb && !e.closest(".hidden,.away") && e.getClientRects().length).reverse().find(e => hit(e, x, y)) || null;
 // Chụm tay trên danh sách = nắm và lướt (như vuốt trên điện thoại); chụm trên khối khác = kéo khối đó
 function gStart(el, x, y) {
   if (el.classList.contains("scrolly")) { gdrag = { el, scroll: true, y0: y, s0: el.scrollTop }; return; }
+  detach(el); lastEl = el;
   const r = el.getBoundingClientRect(); gdrag = { el, dx: x - r.left, dy: y - r.top, moved: false }; el.classList.add("gdrag");
 }
 function gMove(x, y) {
@@ -1082,7 +1308,7 @@ function gEnd() { if (!gdrag) return; if (!gdrag.scroll) { gdrag.el.classList.re
 let pdrag = null, swallow = false;
 document.addEventListener("pointerdown", e => {
   const el = e.target.closest("[data-drag]");
-  if (!el || el === orb || e.target.closest("input,select,textarea,[contenteditable],#btools button,#extbar button,.scrolly,#m-player,#music button")) return;
+  if (!el || el === orb || e.target.closest("input,select,textarea,[contenteditable],.scrolly,#m-player,.mhead button,#m-ctl button,#m-form button,#acct button,.panel button")) return;
   pdrag = { el, x: e.clientX, y: e.clientY, on: false };
 });
 document.addEventListener("pointermove", e => {
@@ -1092,17 +1318,22 @@ document.addEventListener("pointermove", e => {
 });
 document.addEventListener("pointerup", () => { if (pdrag?.on) { gEnd(); swallow = true; setTimeout(() => swallow = false, 50); } pdrag = null; });
 document.addEventListener("click", e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+// Chuột/bàn di chuột: Ctrl + lăn chuột (hoặc chụm hai ngón trên trackpad) trên nút/panel để phóng to, thu nhỏ
+addEventListener("wheel", e => {
+  if (!e.ctrlKey) return; const el = e.target.closest("[data-drag], .note"); if (!el || el === orb) return;
+  e.preventDefault(); setScale(el, elScale(el) * (e.deltaY < 0 ? 1.06 : 1 / 1.06));
+}, { passive: false });
 
 // Con trỏ tay trên bảng (của máy kia, hoặc của chính máy này ở chế độ D): chụm để kéo panel/thanh công cụ, chỉ ngón trỏ để bấm nút
-let rPinch = false;
+let rPinch = false, rTap = null;
 function boardPointer(x, y, pinch, pointing, ind = $("rcur")) {
-  document.querySelectorAll("#board .hot, #extbar .hot, .panel .hot").forEach(e => e.classList.remove("hot"));
+  document.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
   const now = performance.now();
-  if (x === null) { if (rPinch) endRemotePinch(); rPinch = false; setDwell(null, now, ind); return; }
+  if (x === null) { if (rPinch) endRemotePinch(); rPinch = false; rTap = null; setDwell(null, now, ind); return; }
   if (pinch) {
     setDwell(null, now, ind);
     if (!rPinch) {
-      rPinch = true;
+      rPinch = true; rTap = { x, y, t: now, target: targetAt(x, y) };
       const el = document.elementFromPoint(x, y), n = el?.closest(".note");
       if (n && !el.closest("button")) { const r = n.getBoundingClientRect(); noteDrag = { n, dx: x - r.left, dy: y - r.top, id: "hand" }; n.classList.add("drag"); notesEl.append(n); selectNote(n); }
       else { const d = dragAt(x, y); if (d) gStart(d, x, y); }
@@ -1110,12 +1341,17 @@ function boardPointer(x, y, pinch, pointing, ind = $("rcur")) {
     else gMove(x, y);
     return;
   }
-  if (rPinch) { endRemotePinch(); rPinch = false; }
+  if (rPinch) {
+    endRemotePinch(); rPinch = false;
+    // chụm rồi nhả nhanh tại chỗ = bấm
+    if (rTap?.target && now - rTap.t <= TAP_MS && Math.hypot(x - rTap.x, y - rTap.y) < TAP_MOVE) { fire(rTap.target, x, y); consumed = rTap.target; dwellT = rTap.target; }
+    rTap = null;
+  }
   let target = null;
-  if (pointing) for (const b of gTargets()) if (hit(b, x, y, 4)) { target = b; break; }
+  if (pointing) target = targetAt(x, y, 26);
   if (target) target.classList.add("hot");
   const fired = setDwell(target, now, ind);
-  if (fired) fired.click();
+  if (fired) { const r = fired.getBoundingClientRect(); fire(fired, (r.left + r.right) / 2, (r.top + r.bottom) / 2); }
 }
 function endRemotePinch() { gEnd(); if (noteDrag?.id === "hand") { noteDrag.n.classList.remove("drag"); noteDrag = null; } }
 
@@ -1155,7 +1391,7 @@ function openWB() {
   wb = true; showPanel(null);
   $("board").classList.remove("hidden"); boardResize();
   ["hud", "bar", "orb", "emo"].forEach(i => $(i).classList.add("hidden"));
-  document.querySelectorAll("#btools .solo").forEach(b => b.classList.add("hidden"));
+  document.querySelectorAll(".solo").forEach(b => b.classList.add("hidden"));
   $("b-wbclose").classList.remove("hidden");
   const v = $("pip-v"); v.srcObject = stream; v.classList.toggle("mirror", facing === "user"); v.play().catch(() => {});
   $("pip-lbl").textContent = "Camera"; $("pip").classList.remove("hidden");
@@ -1166,7 +1402,7 @@ function closeWB() {
   wb = false; boardPointer(null, 0, false, false, cur);
   $("board").classList.add("hidden"); $("b-wbclose").classList.add("hidden");
   if (role === "cam") ["hud", "bar", "orb", "emo"].forEach(i => $(i).classList.remove("hidden"));
-  document.querySelectorAll("#btools .solo").forEach(b => b.classList.toggle("hidden", ext.on));
+  document.querySelectorAll(".solo").forEach(b => b.classList.toggle("hidden", ext.on));
   if (!ext.on) { $("pip").classList.add("hidden"); $("pip-v").srcObject = null; }
   $("pip-v").classList.remove("mirror");
 }
@@ -1273,7 +1509,7 @@ async function claimCam(asked) {
 $("ext-swap").onclick = () => { if (role === "cam") { send({ t: "want-cam" }); toast("Đang chuyển camera sang máy kia…"); } else claimCam(false); };
 
 function roleChanged() {
-  document.querySelectorAll("#btools .solo").forEach(b => b.classList.toggle("hidden", ext.on));
+  document.querySelectorAll(".solo").forEach(b => b.classList.toggle("hidden", ext.on));
   $("b-lock").classList.toggle("hidden", !ext.on); $("ext-lock").classList.toggle("hidden", role !== "cam");
   if (ext.lock) setLock(false);
   sendAspect();
@@ -1390,33 +1626,41 @@ if (joinId) {
 // ---------- C. Nghe nhạc (YouTube) ----------
 // Tìm kiếm dùng YouTube Data API v3. Mặc định dùng API key của project Firebase; có thể dán key khác.
 const YT_KEY = () => { try { return localStorage.getItem("smartcam.ytkey") || FB.apiKey; } catch { return FB.apiKey; } };
-const mus = { items: [], idx: -1, playing: false, vol: 70 };
+const mus = { items: [], idx: -1, playing: false, vol: 70, cur: 0, dur: 0 };
 const decodeHtml = t => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
+const SVG_PLAY = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const SVG_PAUSE = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 function openMusic() {
   toggleMenu(false); $("music").classList.remove("hidden");
-  if (!mus.items.length) $("m-st").textContent = "Gõ hoặc bấm micro để tìm. Chụm tay trên danh sách để lướt, chỉ ngón trỏ giữ để chọn.";
+  if (!mus.items.length) $("m-st").textContent = listening ? "Micro đang nghe: nói “tìm bài …” rồi “phát bài 1”." : "Gõ tên bài, hoặc bật micro rồi nói “tìm bài …”.";
 }
-function closeMusic() { ytCmd("pauseVideo"); $("music").classList.add("hidden"); }
+function closeMusic() { ytCmd("pauseVideo"); mus.playing = false; setPP(); $("music").classList.add("hidden"); }
+function setMini(on = !$("music").classList.contains("mini")) {
+  $("music").classList.toggle("mini", on);
+  $("m-mini").firstElementChild.style.transform = on ? "rotate(180deg)" : "";
+  $("m-mini").setAttribute("aria-label", on ? "Mở rộng" : "Thu gọn");
+}
+const setPP = () => { $("m-pp").innerHTML = mus.playing ? SVG_PAUSE : SVG_PLAY; $("m-pp").setAttribute("aria-label", mus.playing ? "Tạm dừng" : "Phát"); };
 $("m-close").onclick = closeMusic;
+$("m-mini").onclick = () => setMini();
 $("m-form").onsubmit = e => { e.preventDefault(); musicSearch($("m-q").value); };
 $("m-go").onclick = e => { e.preventDefault(); musicSearch($("m-q").value); };
-$("m-mic").onclick = async () => {
-  $("m-mic").classList.add("rec"); $("m-st").textContent = "Hãy nói tên bài hát hoặc ca sĩ…";
-  try { const t = await listenOnce(); $("m-q").value = t; musicSearch(t); } catch (e) { $("m-st").textContent = e.message; }
-  finally { $("m-mic").classList.remove("rec"); }
-};
+// Nút micro trong panel nhạc chính là micro chung của cả trang
+$("m-mic").onclick = () => { toggleMic(); if (listening) $("m-st").textContent = "Đang nghe: nói “tìm bài …”, “phát bài 2”, “bài tiếp”, “thu gọn”…"; };
 $("m-keysave").onclick = () => { const k = $("m-keyin").value.trim(); if (!k) return; try { localStorage.setItem("smartcam.ytkey", k); } catch {} $("m-key").classList.add("hidden"); musicSearch($("m-q").value); };
 async function musicSearch(q, autoplay) {
   q = (q || "").trim(); if (!q) { $("m-q").focus(); return; }
+  setMini(false);
   $("m-q").value = q; $("m-st").textContent = "Đang tìm “" + q + "”…";
   try {
-    const u = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&regionCode=VN&relevanceLanguage=vi&q=" + encodeURIComponent(q) + "&key=" + YT_KEY();
+    const u = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=12&regionCode=VN&relevanceLanguage=vi&q=" + encodeURIComponent(q) + "&key=" + YT_KEY();
     const r = await fetch(u), j = await r.json();
     if (!r.ok) throw Object.assign(new Error(j.error?.message || "HTTP " + r.status), { status: r.status, reason: j.error?.errors?.[0]?.reason });
     mus.items = (j.items || []).filter(it => it.id?.videoId).map(it => ({ id: it.id.videoId, title: decodeHtml(it.snippet.title), ch: decodeHtml(it.snippet.channelTitle), th: it.snippet.thumbnails?.medium?.url || "" }));
-    mus.idx = -1; renderResults();
-    $("m-st").textContent = mus.items.length ? mus.items.length + " kết quả. Chỉ ngón trỏ vào bài (giữ 0,8 giây) để phát." : "Không tìm thấy bài nào.";
-    if (autoplay && mus.items.length) playAt(0);
+    renderResults();
+    $("m-st").textContent = mus.items.length ? mus.items.length + " kết quả. Chụm nhanh vào bài, hoặc nói “phát bài 1”." : "Không tìm thấy bài nào.";
+    if (autoplay && mus.items.length) playAt(0, true);
   } catch (e) {
     const st = $("m-st"); st.textContent = "";
     if (e.status === 403 || e.status === 400) {
@@ -1428,65 +1672,143 @@ async function musicSearch(q, autoplay) {
 }
 function renderResults() {
   const L = $("m-list"); L.textContent = ""; L.scrollTop = 0;
+  const playingId = mus.items === mus.queue ? null : mus.queue?.[mus.idx]?.id;
   mus.items.forEach((it, i) => {
     const b = document.createElement("button"); b.className = "mres"; b.type = "button"; b.dataset.i = i;
     const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.src = it.th;
+    const no = document.createElement("span"); no.className = "no"; no.textContent = i + 1;
     const tx = document.createElement("span"), t = document.createElement("b"), c = document.createElement("small");
-    t.textContent = it.title; c.textContent = it.ch; tx.append(t, c); b.append(img, tx);
-    b.onclick = () => playAt(i); L.append(b);
+    t.textContent = it.title; c.textContent = it.ch; tx.append(t, c); b.append(img, no, tx);
+    if (it.id === playingId) b.classList.add("on");
+    b.onclick = () => playAt(i, true); L.append(b);
   });
 }
-function playAt(i) {
-  if (i < 0 || i >= mus.items.length) return;
-  mus.idx = i; const it = mus.items[i];
+// queue: danh sách đang phát (giữ nguyên khi tìm bài khác, để "bài tiếp" vẫn đúng)
+function playAt(i, fromResults) {
+  if (fromResults || !mus.queue) mus.queue = mus.items;
+  const Q = mus.queue;
+  if (!Q || i < 0 || i >= Q.length) return;
+  mus.idx = i; const it = Q[i];
   const f = document.createElement("iframe");
   f.allow = "autoplay; encrypted-media; picture-in-picture"; f.title = it.title; f.referrerPolicy = "strict-origin-when-cross-origin";
-  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.id)}?autoplay=1&enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
-  f.onload = () => ytCmd("setVolume", [mus.vol]);
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.id)}?autoplay=1&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}`;
+  f.onload = () => { ytListen(); ytCmd("setVolume", [mus.vol]); };
   $("m-player").textContent = ""; $("m-player").append(f);
-  mus.playing = true; $("m-pp").textContent = "Tạm dừng";
-  document.querySelectorAll(".mres").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
-  $("m-st").textContent = "Đang phát: " + it.title;
+  $("music").classList.remove("idle");
+  mus.playing = true; mus.cur = 0; mus.dur = 0; setPP(); progress();
+  $("m-title").textContent = it.title; $("m-ch").textContent = it.ch;
+  document.querySelectorAll(".mres").forEach(b => b.classList.toggle("on", Q === mus.items && +b.dataset.i === i));
+  $("m-st").textContent = "Đang phát bài " + (i + 1) + "/" + Q.length;
 }
 function ytCmd(func, args = []) { const f = $("m-player").querySelector("iframe"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"); }
-function playPause(force) {
-  if (mus.idx < 0) { if (mus.items.length) playAt(0); return; }
-  mus.playing = force ?? !mus.playing; ytCmd(mus.playing ? "playVideo" : "pauseVideo"); $("m-pp").textContent = mus.playing ? "Tạm dừng" : "Phát";
+// Nhận trạng thái từ trình phát YouTube (thời gian, đã hết bài…) qua postMessage
+function ytListen() { const f = $("m-player").querySelector("iframe"); f?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); }
+function progress() {
+  $("m-prog").firstElementChild.style.width = (mus.dur ? Math.min(100, mus.cur / mus.dur * 100) : 0) + "%";
+  $("m-cur").textContent = fmt(mus.cur); $("m-dur").textContent = fmt(mus.dur);
 }
-const setVol = d => { mus.vol = clamp(mus.vol + d, 0, 100); ytCmd("setVolume", [mus.vol]); ytCmd("unMute"); toast("Âm lượng " + mus.vol); };
+addEventListener("message", e => {
+  if (!/youtube(-nocookie)?\.com$/.test(new URL(e.origin || "http://x").hostname)) return;
+  let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
+  const info = d?.info; let st = d?.event === "onStateChange" ? info : info?.playerState;
+  if (info && typeof info === "object") { if (info.currentTime != null) mus.cur = info.currentTime; if (info.duration) mus.dur = info.duration; progress(); }
+  if (st === 0) $("m-next").click();                       // hết bài: tự chuyển bài tiếp
+  else if (st === 1 && !mus.playing) { mus.playing = true; setPP(); }
+  else if (st === 2 && mus.playing) { mus.playing = false; setPP(); }
+});
+function playPause(force) {
+  if (mus.idx < 0) { if (mus.items.length) playAt(0, true); return; }
+  mus.playing = force ?? !mus.playing; ytCmd(mus.playing ? "playVideo" : "pauseVideo"); setPP();
+}
+const setVol = d => { mus.vol = clamp(mus.vol + d, 0, 100); ytCmd("setVolume", [mus.vol]); ytCmd("unMute"); $("m-vol").textContent = mus.vol; };
 $("m-pp").onclick = () => playPause();
-$("m-next").onclick = () => playAt(mus.idx + 1 < mus.items.length ? mus.idx + 1 : 0);
-$("m-prev").onclick = () => playAt(Math.max(0, mus.idx - 1));
-$("m-vup").onclick = () => setVol(15);
-$("m-vdn").onclick = () => setVol(-15);
+$("m-next").onclick = () => { const n = mus.queue?.length || 0; if (n) playAt((mus.idx + 1) % n); };
+$("m-prev").onclick = () => { if (mus.cur > 5 && mus.idx >= 0) { ytCmd("seekTo", [0, true]); return; } if (mus.queue?.length) playAt(Math.max(0, mus.idx - 1)); };
+$("m-vup").onclick = () => setVol(10);
+$("m-vdn").onclick = () => setVol(-10);
 function musicCmd(raw) {
   const t = raw.trim().replace(/[.!?]+$/, ""), l = t.toLowerCase(); let m;
-  if ((m = l.match(/^(?:tìm|tìm kiếm|kiếm)\s+(?:bài\s+|bài hát\s+)?(.+)$/))) { musicSearch(t.slice(t.length - m[1].length)); return true; }
-  if ((m = l.match(/^(?:mở|phát|nghe|bật)\s+(?:bài|bài hát|nhạc)\s+(.+)$/))) { musicSearch(t.slice(t.length - m[1].length), true); return true; }
-  if ((m = l.match(/^(?:phát|chọn|mở)\s+(?:bài\s+)?(?:số\s+)?(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)$/))) { playAt(numOf(m[1]) - 1); return true; }
-  if (/^(tạm dừng|dừng|dừng lại|pause)$/.test(l)) { playPause(false); return true; }
-  if (/^(phát|tiếp tục|phát tiếp|play)$/.test(l)) { playPause(true); return true; }
-  if (/^(bài tiếp|bài tiếp theo|chuyển bài|bài sau|tiếp theo)$/.test(l)) { $("m-next").click(); return true; }
-  if (/^(bài trước|quay lại)$/.test(l)) { $("m-prev").click(); return true; }
-  if (/^(to lên|tăng âm lượng|lớn lên)/.test(l)) { setVol(15); return true; }
-  if (/^(nhỏ xuống|giảm âm lượng|bé lại)/.test(l)) { setVol(-15); return true; }
-  if (/^(lướt|cuộn)\s+(xuống|tiếp)/.test(l)) { $("m-list").scrollBy({ top: 240, behavior: "smooth" }); return true; }
-  if (/^(lướt|cuộn)\s+lên/.test(l)) { $("m-list").scrollBy({ top: -240, behavior: "smooth" }); return true; }
+  if ((m = l.match(/^(?:tìm|tìm kiếm|kiếm)\s+(?:bài hát\s+|bài\s+|nhạc\s+)?(.+)$/))) { musicSearch(t.slice(t.length - m[1].length)); return true; }
+  if ((m = l.match(/^(?:phát|chọn|mở|nghe|bật)\s+(?:bài\s+)?(?:số\s+)?(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)$/))) { playAt(numOf(m[1]) - 1, true); return true; }
+  if ((m = l.match(/^(?:mở|phát|nghe|bật)\s+(?:bài hát|bài|nhạc)\s+(.+)$/))) { musicSearch(t.slice(t.length - m[1].length), true); return true; }
+  if (/^(tạm dừng|dừng|dừng lại|dừng nhạc|pause)$/.test(l)) { playPause(false); return true; }
+  if (/^(phát|tiếp tục|phát tiếp|phát nhạc|play)$/.test(l)) { playPause(true); return true; }
+  if (/^(bài tiếp|bài tiếp theo|chuyển bài|bài sau|tiếp theo|qua bài)$/.test(l)) { $("m-next").click(); return true; }
+  if (/^(bài trước|quay lại|phát lại)$/.test(l)) { $("m-prev").click(); return true; }
+  if (/^(to lên|tăng âm lượng|lớn lên|to hơn)/.test(l)) { setVol(15); return true; }
+  if (/^(nhỏ xuống|giảm âm lượng|bé lại|nhỏ lại)/.test(l)) { setVol(-15); return true; }
+  if (/^(thu gọn|thu nhỏ trình phát|ẩn danh sách)/.test(l)) { setMini(true); return true; }
+  if (/^(mở rộng|hiện danh sách|xem danh sách)/.test(l)) { setMini(false); return true; }
+  if (/^(lướt|cuộn)\s+(xuống|tiếp)/.test(l)) { $("m-list").scrollBy({ top: 260, behavior: "smooth" }); return true; }
+  if (/^(lướt|cuộn)\s+lên/.test(l)) { $("m-list").scrollBy({ top: -260, behavior: "smooth" }); return true; }
   if (/^(đóng|tắt|thoát)(\s+(nhạc|trình phát|lại|panel))?$/.test(l)) { closeMusic(); return true; }
   return false;
 }
 
-// Đọc thành tiếng (giọng tiếng Việt của máy nếu có)
-function speak(text) {
-  try {
-    if (!("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = "vi-VN"; u.rate = 1;
-    const v = speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); if (v) u.voice = v;
-    speechSynthesis.speak(u);
-  } catch {}
+// ---------- Giọng nói của AI ----------
+// 1) Nếu project Google Cloud đã bật Cloud Text-to-Speech: dùng giọng thần kinh Chirp 3 HD / Neural2 (rất tự nhiên).
+// 2) Nếu không: chọn giọng tiếng Việt tốt nhất có trên máy (giọng "Natural/Online" của Edge, giọng Google của Chrome, giọng nâng cao của Apple).
+const TTS = { cloud: null, audio: null, voice: null };
+try { if (sessionStorage.getItem("smartcam.cloudtts") === "off") TTS.cloud = false; } catch {}
+const CLOUD_VOICES = ["vi-VN-Chirp3-HD-Aoede", "vi-VN-Neural2-A", "vi-VN-Wavenet-A"];
+function bestVoice() {
+  const vs = ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).filter(v => /^vi/i.test(v.lang));
+  const sc = v => (/natural|neural/i.test(v.name) ? 10 : 0) + (/online/i.test(v.name) ? 4 : 0) + (/premium|enhanced|siri/i.test(v.name) ? 7 : 0)
+    + (/google/i.test(v.name) ? 5 : 0) + (/hoaimy|namminh|linh/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+  return vs.sort((a, b) => sc(b) - sc(a))[0] || null;
 }
-if ("speechSynthesis" in window) speechSynthesis.getVoices();
+if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { TTS.voice = bestVoice(); }; }
+function ttsOn(on) { ttsBusy = on; $("mic-pill").classList.toggle("tts", on); $("mic-pill").lastElementChild.textContent = on ? "Đang nói" : "Đang nghe"; }
+async function cloudTTS(text) {
+  for (const name of CLOUD_VOICES) {
+    const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + FB.apiKey, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input: { text }, voice: { languageCode: "vi-VN", name }, audioConfig: { audioEncoding: "MP3", speakingRate: 1.02 } }) });
+    if (r.ok) return "data:audio/mp3;base64," + (await r.json()).audioContent;
+    if (r.status === 403 || r.status === 401 || r.status === 429) throw Object.assign(new Error("cloud off"), { off: true });
+  }
+  throw new Error("no voice");
+}
+let speakId = 0, lastSaid = "";
+function isEcho(t) {
+  const w = norm(t).split(" ").filter(Boolean), said = new Set(norm(lastSaid).split(" "));
+  return !w.length || w.filter(x => said.has(x)).length / w.length > 0.6;
+}
+async function speak(text) {
+  const id = ++speakId; lastSaid = text;
+  try { speechSynthesis?.cancel(); } catch {} TTS.audio?.pause();
+  ttsOn(true);
+  const done = () => { if (id === speakId) setTimeout(() => ttsOn(false), 250); };
+  if (TTS.cloud !== false) {
+    try {
+      const src = await cloudTTS(text); if (id !== speakId) return;
+      const a = new Audio(src); TTS.audio = a; a.onended = a.onerror = done; await a.play(); TTS.cloud = true; return;
+    } catch (e) { if (e.off || TTS.cloud === null) { TTS.cloud = false; try { sessionStorage.setItem("smartcam.cloudtts", "off"); } catch {} } }
+  }
+  if (!("speechSynthesis" in window)) return done();
+  // Tách theo câu, đọc chậm và ngắt nghỉ tự nhiên hơn
+  const parts = text.match(/[^.!?…,]+[.!?…,]?/g) || [text], v = TTS.voice || (TTS.voice = bestVoice());
+  parts.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "vi-VN"; if (v) u.voice = v;
+    u.rate = v && /natural|neural|online|google/i.test(v.name) ? 1.0 : 0.95; u.pitch = 1.05; u.volume = 1;
+    if (i === parts.length - 1) { u.onend = done; u.onerror = done; }
+    speechSynthesis.speak(u);
+  });
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function greet(nick) {
+  const h = new Date().getHours();
+  const tail = h >= 5 && h < 11 ? pick(["Chúc bạn một buổi sáng thật nhiều năng lượng nhé.", "Sáng nay bạn thấy thế nào?"])
+    : h < 14 ? pick(["Trưa rồi, nhớ nghỉ ngơi một chút nha.", "Bạn ăn trưa chưa?"])
+    : h < 18 ? pick(["Chiều nay mình cùng làm gì nào?", "Chúc bạn buổi chiều thật hiệu quả."])
+    : h < 23 ? pick(["Tối nay bạn muốn nghe nhạc không?", "Một ngày dài rồi, thư giãn chút nhé."])
+    : "Khuya rồi đó, đừng thức muộn quá nha.";
+  speak("Xin chào " + nick + "! " + tail);
+}
+function sayEmotion() {
+  const e = emo.top;
+  if (!e) return speak("Mình chưa thấy rõ khuôn mặt của bạn. Bạn nhìn vào camera giúp mình nhé.");
+  speak(pick(["Trông bạn đang ", "Mình thấy bạn có vẻ ", "Hình như bạn đang "]) + e.toLowerCase() + ".");
+}
 
 // ---------- Tài khoản: đăng kí và đăng nhập bằng khuôn mặt ----------
 // Dùng face-api (bản @vladmandic) để lấy "mẫu khuôn mặt" 128 số; so khớp bằng khoảng cách Euclid.
@@ -1519,7 +1841,7 @@ async function accountGate() {
       await loadScript(FACEAPI_JS);
       $("a-load-st").textContent = "Đang tải mô hình nhận diện khuôn mặt (~7 MB)…";
       await faceapi.tf.setBackend("webgl").catch(() => {}); await faceapi.tf.ready();
-      await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FACEAPI_MODELS), faceapi.nets.faceLandmark68Net.loadFromUri(FACEAPI_MODELS), faceapi.nets.faceRecognitionNet.loadFromUri(FACEAPI_MODELS)]);
+      await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FACEAPI_MODELS), faceapi.nets.faceLandmark68Net.loadFromUri(FACEAPI_MODELS), faceapi.nets.faceRecognitionNet.loadFromUri(FACEAPI_MODELS), faceapi.nets.faceExpressionNet.loadFromUri(FACEAPI_MODELS)]);
       acct.ready = true;
     }
   } catch (e) { $("a-load-st").textContent = "Không tải được mô hình nhận diện khuôn mặt. Hãy kiểm tra mạng rồi tải lại trang."; return; }
@@ -1605,7 +1927,8 @@ function login(a) {
   acct.me = a; try { sessionStorage.setItem("smartcam.me", a.id); } catch {}
   aStep(null); mainUI(true);
   $("user-img").src = a.thumb; $("user-nick").textContent = a.nick;
-  toast("Xin chào, " + a.nick + "!"); speak("Xin chào " + a.nick);
+  toast("Xin chào, " + a.nick + "!"); greet(a.nick);
+  if (micPref()) startListening(true);
 }
 $("a-relogin").onclick = () => startLogin(true);
 $("a-new").onclick = () => { clearTimeout(acct.scanT); startRegister(); };
@@ -1635,7 +1958,13 @@ function fillField(id, text) {
 function listenOnce() {
   return new Promise((ok, no) => {
     if (!SR) return no(new Error("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari, hoặc nhập bằng bàn phím."));
-    if (listening) stopRec();
+    // Micro chung đang bật: lấy câu nói tiếp theo của nó thay vì mở micro thứ hai
+    if (listening) {
+      capture?.no(new Error("Đã huỷ")); 
+      const c = { ok: t => { clearTimeout(c.t); ok(t); }, no: e => { clearTimeout(c.t); no(e); } };
+      c.t = setTimeout(() => { if (capture === c) { capture = null; no(new Error("Không nghe thấy gì, hãy thử lại.")); } }, 9000);
+      capture = c; return;
+    }
     const r = new SR(); r.lang = "vi-VN"; r.interimResults = false; r.maxAlternatives = 1;
     let got = "";
     r.onresult = e => { got = e.results[0][0].transcript; };
@@ -1743,8 +2072,8 @@ $("user").onclick = openMe;
 $("me-close").onclick = () => { aStep(null); mainUI(true); };
 function doLogout() {
   if (!acct.me) { toast("Bạn chưa đăng nhập"); return; }
-  closeMusic(); closeWB(); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
-  toast("Đã đăng xuất"); speak("Tạm biệt"); mainUI(false); startLogin(false);
+  const gone0 = acct.me; closeMusic(); closeWB(); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
+  toast("Đã đăng xuất"); speak("Tạm biệt " + gone0.nick + ", hẹn gặp lại nhé!"); mainUI(false); startLogin(false);
 }
 $("me-out").onclick = doLogout;
 let delArm = 0;
@@ -1758,57 +2087,130 @@ $("me-del").onclick = () => {
 
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
 
-// ---------- Nhận biết nét mặt: 30 trạng thái cảm xúc ----------
-// Ước lượng theo luật từ 52 chỉ số nét mặt (blendshape) của MediaPipe và tư thế đầu; không phải mô hình được huấn luyện riêng cho cảm xúc.
-const emo = { ema: {}, top: "", pose: { yaw: 0, pitch: 0, roll: 0 }, t: 0 };
-function emoScores(m) {
-  const g = k => m[k] || 0, A = (a, b) => (g(a) + g(b)) / 2, D = (a, b) => Math.abs(g(a) - g(b)), c = x => Math.max(0, Math.min(1, x));
-  const sm = A("mouthSmileLeft", "mouthSmileRight"), fr = A("mouthFrownLeft", "mouthFrownRight"), bd = A("browDownLeft", "browDownRight");
-  const bu = g("browInnerUp"), bo = A("browOuterUpLeft", "browOuterUpRight"), ew = A("eyeWideLeft", "eyeWideRight"), es = A("eyeSquintLeft", "eyeSquintRight");
-  const eb = A("eyeBlinkLeft", "eyeBlinkRight"), jo = g("jawOpen"), pk = g("mouthPucker"), fu = g("mouthFunnel"), sn = A("noseSneerLeft", "noseSneerRight");
-  const uu = A("mouthUpperUpLeft", "mouthUpperUpRight"), pr = A("mouthPressLeft", "mouthPressRight"), st = A("mouthStretchLeft", "mouthStretchRight");
-  const dm = A("mouthDimpleLeft", "mouthDimpleRight"), cp = g("cheekPuff"), ld = A("eyeLookDownLeft", "eyeLookDownRight"), lu = A("eyeLookUpLeft", "eyeLookUpRight");
-  const ss = g("mouthShrugLower"), su = g("mouthShrugUpper"), rl = (g("mouthRollLower") + g("mouthRollUpper")) / 2, side = Math.max(g("mouthLeft"), g("mouthRight"));
-  const smA = D("mouthSmileLeft", "mouthSmileRight"), wink = D("eyeBlinkLeft", "eyeBlinkRight"), brA = D("browOuterUpLeft", "browOuterUpRight"), upA = D("mouthUpperUpLeft", "mouthUpperUpRight");
-  const P = emo.pose, down = c(P.pitch / 25), tilt = c(Math.abs(P.roll) / 20), look = c((Math.abs(P.yaw) - 10) / 25);
-  const exp = Math.max(sm, fr, bd, bu, bo, ew, jo, pk, sn, uu, pr, st, wink, cp);
-  return {
-    "Bình thản": c(0.75 - exp * 1.4),
-    "Mỉm cười": c(sm * 1.6 * (sm < 0.55 ? 1 : 0.5) * (1 - jo * 2)),
-    "Vui vẻ": c((sm - 0.35) * 1.6 + es * 0.2) * (1 - c(jo * 1.5)),
-    "Hạnh phúc": c(sm * 0.8 + jo * 0.6 - 0.25) * (sm > 0.5 ? 1 : 0.3),
-    "Phấn khích": c(sm * 0.6 + jo * 0.4 + ew * 0.4 + bu * 0.3 - 0.35),
-    "Thích thú": c(sm * 0.7 + es * 0.5 + smA * 0.4 - 0.3),
-    "Hài lòng": c(sm * 0.9 + eb * 0.4 - 0.3) * (1 - c(jo * 2)),
-    "Tự tin": c(smA * 1.6 + sm * 0.3 + c(-P.pitch / 20) * 0.3 - 0.15),
-    "Ngạc nhiên": c(bu * 0.5 + bo * 0.6 + jo * 0.5 + ew * 0.3 - 0.3) * (1 - sm),
-    "Sốc": c(jo * 0.8 + ew * 0.8 + bo * 0.4 - 0.6),
-    "Sợ hãi": c(ew * 0.6 + bu * 0.5 + st * 0.8 - 0.35),
-    "Lo lắng": c(bu * 0.8 + pr * 0.4 + fr * 0.4 + ld * 0.2 - 0.25) * (1 - sm),
-    "Căng thẳng": c(pr * 0.7 + bd * 0.5 + st * 0.5 + rl * 0.3 - 0.3),
-    "Buồn": c(fr * 0.9 + bu * 0.5 + ld * 0.3 + down * 0.2 - 0.25) * (1 - sm),
-    "Thất vọng": c(fr * 0.8 + ss * 0.6 + ld * 0.3 - 0.3) * (1 - sm),
-    "Chán nản": c(ld * 0.4 + c(eb - 0.2) * 0.6 + fr * 0.3 + down * 0.3 - 0.25) * (1 - sm),
-    "Tức giận": c(bd * 0.9 + sn * 0.4 + pr * 0.3 + es * 0.3 - 0.3) * (1 - sm),
-    "Khó chịu": c(bd * 0.6 + side * 0.5 + pr * 0.4 - 0.3),
-    "Ghê tởm": c(sn * 0.9 + uu * 0.7 - 0.3),
-    "Khinh thường": c(upA * 1.4 + smA * 0.8 + sn * 0.3 - 0.25) * (1 - c(sm - 0.4)),
-    "Bối rối": c(brA * 1.3 + bu * 0.3 + bd * 0.3 + tilt * 0.4 + side * 0.3 - 0.3),
-    "Tập trung": c(bd * 0.5 + es * 0.6 + pr * 0.2 - 0.2) * (1 - c(jo * 2)) * (1 - sm),
-    "Suy nghĩ": c(lu * 0.6 + look * 0.3 + side * 0.4 + pr * 0.2 + pk * 0.2 - 0.25),
-    "Nghi ngờ": c(es * 0.5 + brA * 0.8 + side * 0.4 + bd * 0.2 - 0.3),
-    "Buồn ngủ": c((eb - 0.45) * 1.8 + jo * 0.2) * (1 - wink * 2),
-    "Mệt mỏi": c(c(eb - 0.25) * 0.8 + bu * 0.3 + fr * 0.3 + down * 0.4 - 0.25),
-    "Ngại ngùng": c(sm * 0.5 + ld * 0.5 + down * 0.4 + tilt * 0.2 - 0.4),
-    "Tinh nghịch (nháy mắt)": c((wink - 0.35) * 2 + sm * 0.3),
-    "Chu môi": c(pk * 1.2 + fu * 0.4 - 0.25),
-    "Phụng phịu": c(ss * 0.6 + su * 0.3 + cp * 0.8 + fr * 0.4 + pk * 0.2 - 0.35),
-  };
+// ---------- Nhận biết nét mặt: 100 trạng thái cảm xúc ----------
+// Nền tảng: mô hình đã huấn luyện (face-api faceExpressionNet) cho 7 cảm xúc gốc. Từ đó kết hợp với 52 chỉ số nét mặt
+// (blendshape) của MediaPipe và chuyển động đầu để suy ra 100 trạng thái: 7 cảm xúc × 3 mức độ, 21 cảm xúc pha trộn,
+// và 58 trạng thái chi tiết. 7 cảm xúc gốc là đáng tin nhất; các trạng thái chi tiết là ước lượng.
+const BASE = { neutral: "Bình thường", happy: "Vui", sad: "Buồn", angry: "Giận", fearful: "Sợ", disgusted: "Ghét", surprised: "Ngạc nhiên" };
+const emo = { ema: {}, top: "", pose: { yaw: 0, pitch: 0, roll: 0 }, hist: [], ex: null, exT: 0, busy: false, t: 0 };
+async function exprTick() {
+  const now = performance.now();
+  if (emo.busy || now - emo.exT < 350 || !acct.ready || !faceapi.nets.faceExpressionNet.isLoaded || !lastFaces.length) return;
+  if (["login", "scan", "confirm"].includes(acct.step) || acct.busy) return;
+  emo.busy = true; emo.exT = now;
+  try {
+    const r = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 })).withFaceExpressions();
+    if (r) { const e = r.expressions; emo.ex ||= {}; for (const k in BASE) emo.ex[k] = (emo.ex[k] ?? e[k]) * 0.5 + (e[k] || 0) * 0.5; emo.exAt = now; }
+  } catch {}
+  emo.busy = false;
 }
+const tri = (p, a, b, c2) => (p <= a || p >= c2 ? 0 : p < b ? (p - a) / (b - a) : (c2 - p) / (c2 - b));
+const up = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+function feats(m) {
+  const g = k => m[k] || 0, A = (a, b) => (g(a) + g(b)) / 2, D = (a, b) => Math.abs(g(a) - g(b)), c = x => Math.max(0, Math.min(1, x));
+  const F = {
+    sm: A("mouthSmileLeft", "mouthSmileRight"), fr: A("mouthFrownLeft", "mouthFrownRight"), bd: A("browDownLeft", "browDownRight"),
+    bu: g("browInnerUp"), bo: A("browOuterUpLeft", "browOuterUpRight"), ew: A("eyeWideLeft", "eyeWideRight"), es: A("eyeSquintLeft", "eyeSquintRight"),
+    eb: A("eyeBlinkLeft", "eyeBlinkRight"), jo: g("jawOpen"), pk: g("mouthPucker"), fu: g("mouthFunnel"), sn: A("noseSneerLeft", "noseSneerRight"),
+    uu: A("mouthUpperUpLeft", "mouthUpperUpRight"), pr: A("mouthPressLeft", "mouthPressRight"), st: A("mouthStretchLeft", "mouthStretchRight"),
+    cp: g("cheekPuff"), ld: A("eyeLookDownLeft", "eyeLookDownRight"), lu: A("eyeLookUpLeft", "eyeLookUpRight"),
+    ss: g("mouthShrugLower"), su: g("mouthShrugUpper"), rl: (g("mouthRollLower") + g("mouthRollUpper")) / 2, side: Math.max(g("mouthLeft"), g("mouthRight")),
+    smA: D("mouthSmileLeft", "mouthSmileRight"), wink: D("eyeBlinkLeft", "eyeBlinkRight"), brA: D("browOuterUpLeft", "browOuterUpRight"), upA: D("mouthUpperUpLeft", "mouthUpperUpRight"),
+    gaze: Math.max(A("eyeLookOutLeft", "eyeLookInRight"), A("eyeLookInLeft", "eyeLookOutRight")),
+  };
+  const P = emo.pose;
+  F.down = c(P.pitch / 25); F.chin = c(-P.pitch / 15); F.tilt = c(Math.abs(P.roll) / 20); F.look = c((Math.abs(P.yaw) - 10) / 25);
+  F.exp = Math.max(F.sm, F.fr, F.bd, F.bu, F.bo, F.ew, F.jo, F.pk, F.sn, F.uu, F.pr, F.st, F.wink, F.cp);
+  // Chuyển động đầu trong ~1,2 giây gần nhất: gật (pitch dao động) hoặc lắc (yaw dao động)
+  const H = emo.hist, rg = k => H.length > 4 ? Math.max(...H.map(h => h[k])) - Math.min(...H.map(h => h[k])) : 0;
+  F.nod = c((rg("pitch") - 8) / 12) * c(1 - rg("yaw") / 18); F.shake = c((rg("yaw") - 10) / 14) * c(1 - rg("pitch") / 14);
+  // 7 cảm xúc gốc: lấy từ mô hình đã huấn luyện; nếu chưa có thì ước lượng từ nét mặt
+  const ex = emo.ex && performance.now() - (emo.exAt || 0) < 2000 ? emo.ex : null;
+  F.ne = ex ? ex.neutral : c(0.8 - F.exp * 1.4); F.ha = ex ? ex.happy : c(F.sm * 1.3); F.sa = ex ? ex.sad : c(F.fr * 0.8 + F.bu * 0.4 - 0.1);
+  F.an = ex ? ex.angry : c(F.bd * 1.1 - 0.1); F.fe = ex ? ex.fearful : c(F.ew * 0.5 + F.st * 0.7 - 0.1); F.di = ex ? ex.disgusted : c(F.sn + F.uu * 0.5 - 0.1);
+  F.su = ex ? ex.surprised : c((F.bo + F.jo + F.ew) / 2);
+  F.c = c; return F;
+}
+const dy = (a, b) => (a > 0.12 && b > 0.12 ? Math.min(1, Math.sqrt(a * b) * 1.8) * 0.92 : 0);
+const EMOS = [
+  // 7 cảm xúc gốc × 3 mức độ (21)
+  ["Bình thản", F => tri(F.ne, .4, .7, 1.05)], ["Thư thái", F => F.ne * tri(F.sm, .03, .15, .3) * 1.3], ["Vô cảm", F => up(F.ne, .9, 1) * F.c(1 - F.exp * 4)],
+  ["Hài lòng", F => tri(F.ha, .15, .4, .65)], ["Vui vẻ", F => tri(F.ha, .45, .7, .92)], ["Hạnh phúc", F => up(F.ha, .8, .98) * F.c(1.2 - F.jo * 2)],
+  ["Hơi buồn", F => tri(F.sa, .12, .3, .5)], ["Buồn", F => tri(F.sa, .4, .6, .85)], ["Đau buồn", F => up(F.sa, .75, .95)],
+  ["Bực mình", F => tri(F.an, .12, .3, .5)], ["Tức giận", F => tri(F.an, .4, .6, .85)], ["Giận dữ", F => up(F.an, .75, .95)],
+  ["Bất an", F => tri(F.fe, .1, .28, .45)], ["Sợ hãi", F => tri(F.fe, .35, .55, .8)], ["Hoảng sợ", F => up(F.fe, .7, .92)],
+  ["Không thích", F => tri(F.di, .1, .28, .45)], ["Chán ghét", F => tri(F.di, .35, .55, .8)], ["Ghê tởm", F => up(F.di, .7, .92)],
+  ["Hơi ngạc nhiên", F => tri(F.su, .15, .35, .55)], ["Ngạc nhiên", F => tri(F.su, .45, .65, .88)], ["Sửng sốt", F => up(F.su, .8, .97)],
+  // Pha trộn hai cảm xúc (21)
+  ["Vui mừng bất ngờ", F => dy(F.ha, F.su)], ["Xúc động", F => dy(F.ha, F.sa)], ["Hả hê", F => dy(F.ha, F.an)], ["Hồi hộp", F => dy(F.ha, F.fe)],
+  ["Mỉa mai", F => dy(F.ha, F.di)], ["Uất ức", F => dy(F.sa, F.an)], ["Tuyệt vọng", F => dy(F.sa, F.fe)], ["Hối hận", F => dy(F.sa, F.di)],
+  ["Hụt hẫng", F => dy(F.sa, F.su)], ["Phòng thủ", F => dy(F.an, F.fe)], ["Khinh bỉ", F => dy(F.an, F.di)], ["Phẫn nộ", F => dy(F.an, F.su)],
+  ["Kinh hãi", F => dy(F.fe, F.su)], ["Rùng mình", F => dy(F.fe, F.di)], ["Ngỡ ngàng", F => dy(F.di, F.su)], ["Mãn nguyện", F => dy(F.ne, F.ha) * .85],
+  ["Đăm chiêu", F => dy(F.ne, F.sa)], ["Lạnh lùng", F => dy(F.ne, F.an)], ["Dè dặt", F => dy(F.ne, F.fe)], ["Hờ hững", F => dy(F.ne, F.di)], ["Tò mò", F => dy(F.ne, F.su)],
+  // Trạng thái chi tiết từ nét mặt và chuyển động đầu (58)
+  ["Mỉm cười", F => tri(F.sm, .15, .35, .55) * F.c(1 - F.jo * 3)],
+  ["Cười tươi", F => up(F.sm, .5, .8) * tri(F.jo, .02, .15, .35)],
+  ["Cười lớn", F => up(F.sm, .4, .7) * up(F.jo, .3, .55)],
+  ["Nhếch mép", F => F.c(F.smA * 2.2 - .3) * F.c(1.2 - F.sm)],
+  ["Cười xã giao", F => tri(F.sm, .25, .45, .7) * F.c(1 - F.es * 3) * .9],
+  ["Cười gượng", F => F.c(F.sm * .8 + F.pr * .8 + F.bu * .5 - .6) * F.c(1.3 - F.ha)],
+  ["Cười ngượng", F => F.c(F.sm * .7 + F.ld * .5 + F.down * .5 - .45)],
+  ["Tinh nghịch", F => F.c((F.wink - .3) * 2) * F.c(F.sm * 2 + .2)],
+  ["Hôn gió", F => F.c(F.pk * 1.4 - .3) * F.c(1 - F.jo * 2)],
+  ["Phồng má", F => F.c(F.cp * 1.6 - .3)],
+  ["Phụng phịu", F => F.c(F.ss * .6 + F.su * .3 + F.cp * .6 + F.fr * .4 + F.pk * .2 - .35)],
+  ["Bĩu môi", F => F.c(F.ss * 1.1 + F.fr * .5 - .4)],
+  ["Mím môi", F => F.c(F.pr * 1.3 - .35) * F.c(1 - F.sm * 2)],
+  ["Kìm nén", F => F.c(F.rl * 1.4 + F.pr * .3 - .35)],
+  ["Há hốc miệng", F => up(F.jo, .45, .75) * F.c(F.ew * 1.5 + F.bo)],
+  ["Ngáp", F => up(F.jo, .55, .85) * F.c(F.es * 1.2 + F.eb * 1.2) * F.c(1 - F.sm * 2)],
+  ["Buồn ngủ", F => F.c((F.eb - .45) * 1.8) * (1 - F.c(F.wink * 2))],
+  ["Nhắm mắt thư giãn", F => up(F.eb, .8, .95) * F.c(1 - F.exp * 2)],
+  ["Mệt mỏi", F => F.c(F.c(F.eb - .25) * .8 + F.bu * .3 + F.fr * .3 + F.down * .4 - .25)],
+  ["Mơ màng", F => F.c(F.lu * .7 + F.c(F.eb - .2) * .6 - .3) * F.c(F.ne + .3)],
+  ["Lơ đãng", F => F.look * F.c(F.ne + .2) * F.c(1 - F.exp * 2)],
+  ["Suy nghĩ", F => F.c(F.lu * .6 + F.look * .3 + F.side * .4 + F.pr * .2 + F.pk * .2 - .25)],
+  ["Tập trung", F => F.c(F.bd * .5 + F.es * .6 + F.pr * .2 - .2) * F.c(1 - F.jo * 2) * F.c(1 - F.sm * 1.5)],
+  ["Tập trung cao độ", F => F.c(F.bd * .7 + F.es * .7 + F.pr * .5 - .6)],
+  ["Chăm chú lắng nghe", F => F.tilt * F.c(1 - F.exp * 2.5) * F.c(1 - F.eb * 2)],
+  ["Hiếu kỳ", F => F.c(F.bo * .8 + F.tilt * .5 + F.ew * .3 - .3) * F.c(1 - F.fe * 2)],
+  ["Nghi ngờ", F => F.c(F.es * .5 + F.brA * .8 + F.side * .4 + F.bd * .2 - .3)],
+  ["Bối rối", F => F.c(F.brA * 1.3 + F.bu * .3 + F.bd * .3 + F.tilt * .4 + F.side * .3 - .3)],
+  ["Lúng túng", F => F.c(F.bu * .5 + F.side * .5 + F.ld * .4 + F.sm * .2 - .4)],
+  ["Ngại ngùng", F => F.c(F.sm * .5 + F.ld * .5 + F.down * .4 + F.tilt * .2 - .4)],
+  ["Xấu hổ", F => F.c(F.down * .8 + F.ld * .6 + F.fr * .2 - .5) * F.c(1 - F.sm * 1.5)],
+  ["Hối lỗi", F => F.c(F.down * .5 + F.bu * .6 + F.fr * .4 - .45)],
+  ["Khó chịu", F => F.c(F.bd * .6 + F.side * .5 + F.pr * .4 - .3)],
+  ["Cau có", F => F.c(F.bd * .7 + F.fr * .6 - .4)],
+  ["Hằm hằm", F => F.c(F.bd * .8 + F.es * .5 + F.pr * .6 - .65)],
+  ["Khinh thường", F => F.c(F.upA * 1.4 + F.smA * .8 + F.sn * .3 - .25) * F.c(1.4 - F.sm)],
+  ["Lo lắng", F => F.c(F.bu * .8 + F.pr * .4 + F.fr * .4 + F.ld * .2 - .25) * F.c(1 - F.sm)],
+  ["Căng thẳng", F => F.c(F.pr * .7 + F.bd * .5 + F.st * .5 + F.rl * .3 - .3)],
+  ["Sợ sệt", F => F.c(F.st * .8 + F.bu * .6 - .35)],
+  ["Trợn mắt", F => up(F.ew, .35, .7) * F.c(1 - F.jo * 2)],
+  ["Choáng váng", F => F.c(F.ew * .6 + F.jo * .6 + F.bo * .5 - .6)],
+  ["Muốn khóc", F => F.c(F.fr * .6 + F.bu * .7 + F.pr * .4 + F.es * .3 - .55)],
+  ["Chán nản", F => F.c(F.ld * .4 + F.c(F.eb - .2) * .6 + F.fr * .3 + F.down * .3 - .25) * F.c(1 - F.sm)],
+  ["Tự tin", F => F.c(F.chin * .6 + F.smA + F.sm * .3 - .25)],
+  ["Kiêu hãnh", F => up(F.chin, .4, 1) * F.c(F.ne + .2) * .9],
+  ["Tự mãn", F => F.c(F.smA * 1.2 + F.c(F.eb - .2) * .6 + F.sm * .3 - .4)],
+  ["Thách thức", F => F.c(F.down * .5 + F.bd * .7 - .35) * F.c(1 - F.sm * 2)],
+  ["Gật gù đồng ý", F => F.nod],
+  ["Lắc đầu phản đối", F => F.shake],
+  ["Nghiêng đầu thắc mắc", F => F.c(F.tilt * 1.2 + F.bu * .3 - .4)],
+  ["Ngước nhìn mong chờ", F => F.c(F.lu * .6 + F.bu * .4 + F.chin * .4 - .4)],
+  ["Cảm động", F => F.c(F.bu * .5 + F.sm * .5 + F.es * .3 - .5)],
+  ["Ngây thơ", F => F.c(F.ew * .5 + F.bu * .5 + tri(F.sm, .1, .25, .45) * .5 - .45)],
+  ["Nũng nịu", F => F.c(F.pk * .7 + F.bu * .4 + F.tilt * .4 - .45)],
+  ["Ngơ ngác", F => F.c(tri(F.jo, .08, .2, .4) * .6 + F.ew * .4 + F.bu * .4 - .45)],
+  ["Cảnh giác", F => F.c(F.ew * .6 + F.bd * .3 - .35) * F.c(1 - F.sm * 2) * F.c(1 - F.jo * 3)],
+  ["Phấn khích", F => F.c(F.sm * .6 + F.jo * .4 + F.ew * .4 + F.bu * .3 - .35)],
+  ["Liếc mắt", F => F.c((F.gaze - .35) * 2) * F.c(1 - F.look * 2)],
+];
 function emoUpdate(m) {
-  const sc = emoScores(m), a = 0.25;
-  for (const k in sc) emo.ema[k] = (emo.ema[k] ?? sc[k]) * (1 - a) + sc[k] * a;
-  const now = performance.now(); if (now - emo.t < 250) return; emo.t = now;
+  const F = feats(m), a = 0.3;
+  for (const [k, fn] of EMOS) { const v = Math.max(0, Math.min(1, fn(F) || 0)); emo.ema[k] = (emo.ema[k] ?? v) * (1 - a) + v * a; }
+  const now = performance.now(); if (now - emo.t < 300) return; emo.t = now;
   const tops = Object.entries(emo.ema).sort((x, y) => y[1] - x[1]).slice(0, 3);
   emo.top = tops[0][0]; $("emo-top").textContent = tops[0][0];
   const L = $("emo-list"); L.textContent = "";
@@ -1818,6 +2220,11 @@ function emoUpdate(m) {
     const bar = document.createElement("i"); bar.style.width = Math.max(4, Math.round(v * 100)) + "%";
     const w = document.createElement("span"); w.append(bar); r.append(n, w); L.append(r);
   }
+  // 7 cảm xúc gốc từ mô hình (chip sáng = cảm xúc gốc mạnh nhất)
+  const B = $("emo-base"), base = { neutral: F.ne, happy: F.ha, sad: F.sa, angry: F.an, fearful: F.fe, disgusted: F.di, surprised: F.su };
+  const best = Object.entries(base).sort((x, y) => y[1] - x[1])[0][0];
+  B.textContent = "";
+  for (const k in BASE) { const s = document.createElement("span"); s.textContent = BASE[k] + " " + Math.round(base[k] * 100); if (k === best) s.className = "on"; B.append(s); }
 }
 
 function hud(bs, mx) {
@@ -1837,6 +2244,7 @@ function hud(bs, mx) {
     const pitch = Math.atan2(r[6], r[10]), yaw = Math.asin(-Math.max(-1, Math.min(1, r[2]))), roll = Math.atan2(r[1], r[0]);
     $("pose").textContent = `Quay ${deg(yaw)}° · Gật ${deg(pitch)}° · Nghiêng ${deg(roll)}°`;
     emo.pose = { yaw: deg(yaw), pitch: deg(pitch), roll: deg(roll) };
+    const tn = performance.now(); emo.hist.push({ t: tn, ...emo.pose }); while (emo.hist.length && tn - emo.hist[0].t > 1200) emo.hist.shift();
   }
 }
 }

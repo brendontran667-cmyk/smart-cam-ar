@@ -36,6 +36,15 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - Nhận diện giọng nói tiếng Việt (nút micro): hiện phụ đề trực tiếp và nhận lệnh giọng nói như "chụp ảnh", "kính râm", "tai mèo", "lưới", "đường nét", "mặt nạ", "tắt hiệu ứng", "đổi camera", "hiện điểm"/"ẩn điểm", "xoá phụ đề". Nút "?" hiện danh sách lệnh.
   Dùng Web Speech API của trình duyệt: chạy trên Chrome (máy tính, Android) và Safari (iPhone, Mac); Firefox chưa hỗ trợ. Âm thanh được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google hoặc Apple), nên cần có mạng.
 
+### Bản cập nhật 5/12/2026 (giao diện Glass)
+- **Micro chung luôn nghe**: tự bật sau khi đăng nhập; mọi lệnh (kể cả "tìm bài …", "phát bài 2", "bài tiếp", "thu gọn") dùng được ở bất cứ đâu. Nói "tắt micro" hoặc bấm nút micro để tắt; lựa chọn được ghi nhớ.
+- **Cử chỉ mới**: chụm nhanh rồi nhả = bấm; chụm giữ hoặc kéo = di chuyển; chỉ ngón trỏ giữ 0,65 giây = bấm; con trỏ hút về nút gần nhất; có hiệu ứng gợn sóng khi bấm.
+- **Bố cục tự do**: mọi nút trên thanh dưới, thanh công cụ bảng và mọi panel đều kéo được (tay hoặc chuột) và phóng to/thu nhỏ (hai tay chụm, Ctrl + lăn chuột, hoặc nói "phóng to"). Menu "Bố cục mặc định" hoặc lệnh "bố cục mặc định" để đặt lại.
+- **Giao diện Liquid Glass** kiểu Apple; nhận diện khuôn mặt chạy cách khung khi đang dùng tay và chữ trên màn hình cập nhật 10 lần/giây để mượt hơn.
+- **Giọng AI**: dùng Google Cloud Text-to-Speech (giọng Chirp 3 HD / Neural2 tiếng Việt) nếu project đã bật API này; nếu không, tự chọn giọng tiếng Việt tự nhiên nhất có trên máy. Lời chào thay đổi theo buổi.
+- **100 trạng thái cảm xúc**: 7 cảm xúc gốc lấy từ mô hình đã huấn luyện (face-api faceExpressionNet), kết hợp 52 chỉ số nét mặt và chuyển động đầu → 21 mức độ, 21 cảm xúc pha trộn, 58 trạng thái chi tiết.
+- **Trình nghe nhạc mới**: lưới kết quả đánh số, thanh tiến trình, tự chuyển bài khi hết, chế độ thu gọn.
+
 ## Cách chạy
 Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
 
