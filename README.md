@@ -6,6 +6,7 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - Hiệu ứng AR: Lưới 3D, Đường nét (mắt, môi, mày, mống mắt), Kính râm, Tai mèo, Mặt nạ neon, Không hiệu ứng
 - Chỉ số thời gian thực: cười, há mồm, nháy mắt trái/phải, nhướn mày, góc quay/gật/nghiêng đầu, FPS
 - Đổi camera trước/sau, bật/tắt điểm mốc, chụp ảnh (lưu PNG kèm hiệu ứng)
+- Theo dõi 2 bàn tay (21 điểm mỗi tay) bằng MediaPipe Gesture Recognizer: phân biệt tay trái/phải, nhận cử chỉ Like, Dislike, Chữ V, Xoè tay, Nắm tay, Chỉ lên, I love you. Giữ chữ V khoảng 1 giây để tự chụp ảnh. Nút "Theo dõi tay" để bật/tắt.
 - Nhận diện giọng nói tiếng Việt (nút micro): hiện phụ đề trực tiếp và nhận lệnh giọng nói như "chụp ảnh", "kính râm", "tai mèo", "lưới", "đường nét", "mặt nạ", "tắt hiệu ứng", "đổi camera", "hiện điểm"/"ẩn điểm", "xoá phụ đề". Nút "?" hiện danh sách lệnh.
   Dùng Web Speech API của trình duyệt: chạy trên Chrome (máy tính, Android) và Safari (iPhone, Mac); Firefox chưa hỗ trợ. Âm thanh được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google hoặc Apple), nên cần có mạng.
 
@@ -15,4 +16,4 @@ Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
 - Trên máy tính: trong thư mục này chạy `python3 -m http.server 8000` rồi mở http://localhost:8000
 - Trên điện thoại: đưa file lên host có HTTPS, ví dụ GitHub Pages, Netlify Drop (kéo thả thư mục vào app.netlify.com/drop) hoặc Vercel.
 
-Cần mạng ở lần mở đầu để tải thư viện (cdn.jsdelivr.net) và mô hình ~4 MB (storage.googleapis.com).
+Cần mạng ở lần mở đầu để tải thư viện (cdn.jsdelivr.net) và mô hình khoảng 12 MB (khuôn mặt 4 MB, bàn tay 8 MB) (storage.googleapis.com).

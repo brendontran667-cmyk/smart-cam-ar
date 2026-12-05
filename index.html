@@ -71,7 +71,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <div class="box">
   <div class="ring"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#2ee6a6" stroke-width="2.5" stroke-linecap="round"><ellipse cx="32" cy="34" rx="18" ry="22"/><circle cx="25" cy="30" r="2.5"/><circle cx="39" cy="30" r="2.5"/><path d="M25 43q7 5 14 0"/><path d="M6 14V6h8M58 14V6h-8M6 50v8h8M58 50v8h-8"/></svg></div>
   <h1>Smart Cam AR</h1>
-  <p>Theo dõi 478 điểm trên khuôn mặt theo thời gian thực, ngay trong trình duyệt. Hình ảnh không rời khỏi thiết bị của bạn.</p>
+  <p>Theo dõi 478 điểm trên khuôn mặt và 21 điểm trên mỗi bàn tay theo thời gian thực, ngay trong trình duyệt. Hình ảnh không rời khỏi thiết bị của bạn.</p>
   <button class="primary" id="start">Bật camera</button>
   <div id="err" role="status"></div>
  </div>
@@ -85,7 +85,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </div>
 
 <div id="hud" class="hidden">
- <div class="card" id="stats" role="button" tabindex="0" title="Ẩn/hiện chỉ số">FPS <b id="fps">0</b> · Mặt <b id="nf">0</b> ▾</div>
+ <div class="card" id="stats" role="button" tabindex="0" title="Ẩn/hiện chỉ số">FPS <b id="fps">0</b> · Mặt <b id="nf">0</b> · Tay <b id="nh">0</b> ▾</div>
  <div class="card" id="metrics">
   <div class="m"><span>Cười</span><div class="bar"><i id="b-smile"></i></div><span id="v-smile">0</span></div>
   <div class="m"><span>Há mồm</span><div class="bar"><i id="b-jaw"></i></div><span id="v-jaw">0</span></div>
@@ -96,10 +96,11 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </div>
 </div>
 
-<div class="card" id="noface">Đưa khuôn mặt vào khung hình</div>
+<div class="card" id="noface">Đưa khuôn mặt hoặc bàn tay vào khung hình</div>
 
 <div id="bar" class="hidden">
  <div id="modes" role="group" aria-label="Hiệu ứng">
+  <button id="handbtn" aria-pressed="true">Theo dõi tay</button>
   <button data-m="mesh" aria-pressed="true">Lưới 3D</button>
   <button data-m="contour" aria-pressed="false">Đường nét</button>
   <button data-m="glasses" aria-pressed="false">Kính râm</button>
@@ -122,6 +123,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <li><q>chụp ảnh</q> hoặc <q>cheese</q></li>
   <li><q>kính râm</q>, <q>tai mèo</q>, <q>lưới</q>, <q>đường nét</q>, <q>mặt nạ</q></li>
   <li><q>tắt hiệu ứng</q>, <q>đổi camera</q></li>
+  <li><q>bật tay</q> / <q>tắt tay</q></li>
   <li><q>hiện điểm</q> / <q>ẩn điểm</q>, <q>xoá phụ đề</q></li>
  </ul>
  <p id="micnote" style="margin:8px 0 0;color:var(--mute)">Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google trên Chrome, Apple trên Safari) để chuyển thành chữ.</p>
@@ -130,11 +132,13 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div class="card" id="toast">Đã lưu ảnh</div>
 
 <script type="module">
-import { FaceLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
+import { FaceLandmarker, GestureRecognizer, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
 {
 const $ = id => document.getElementById(id);
 const video = $("cam"), cv = $("fx"), ctx = cv.getContext("2d");
 const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const HAND_MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
+let hands, handsOn = true, vSince = 0, vCool = 0;
 let landmarker, stream, facing = "user", mode = "mesh", showPts = false, lastTime = -1, frames = 0, fpsT = performance.now();
 const du = new DrawingUtils(ctx);
 const C = FaceLandmarker;
@@ -143,8 +147,9 @@ async function initModel() {
   const fs = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm");
   const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 2,
     outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
-  try { landmarker = await FaceLandmarker.createFromOptions(fs, opts("GPU")); }
-  catch { landmarker = await FaceLandmarker.createFromOptions(fs, opts("CPU")); }
+  const hopts = d => ({ baseOptions: { modelAssetPath: HAND_MODEL, delegate: d }, runningMode: "VIDEO", numHands: 2 });
+  const make = async (T, o) => { try { return await T.createFromOptions(fs, o("GPU")); } catch { return await T.createFromOptions(fs, o("CPU")); } };
+  [landmarker, hands] = await Promise.all([make(FaceLandmarker, opts), make(GestureRecognizer, hopts)]);
 }
 
 async function openCam() {
@@ -163,7 +168,7 @@ $("start").onclick = async () => {
   btn.disabled = true;
   try {
     err.textContent = "Đang xin quyền camera…"; await openCam();
-    err.textContent = "Đang tải mô hình nhận diện (~4 MB)…"; await initModel();
+    err.textContent = "Đang tải mô hình khuôn mặt và bàn tay (~12 MB)…"; await initModel();
     $("intro").classList.add("hidden");
     ["stage", "hud", "bar"].forEach(i => $(i).classList.remove("hidden"));
     requestAnimationFrame(loop);
@@ -175,14 +180,16 @@ $("start").onclick = async () => {
 };
 
 $("modes").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (b) setMode(b.dataset.m);
+  const b = e.target.closest("button"); if (b?.dataset.m) setMode(b.dataset.m);
 });
 function setMode(m) {
   mode = m;
-  for (const x of $("modes").children) { x.setAttribute("aria-pressed", x.dataset.m === m); if (x.dataset.m === m) x.scrollIntoView({ inline: "center", block: "nearest" }); }
+  for (const x of $("modes").querySelectorAll("[data-m]")) { x.setAttribute("aria-pressed", x.dataset.m === m); if (x.dataset.m === m) x.scrollIntoView({ inline: "center", block: "nearest" }); }
 }
 const tg = () => $("metrics").classList.toggle("off");
 $("stats").onclick = tg; $("stats").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } };
+const setHands = v => { handsOn = v; $("handbtn").setAttribute("aria-pressed", v); if (!v) $("nh").textContent = 0; };
+$("handbtn").onclick = () => setHands(!handsOn);
 const setPts = v => { showPts = v; $("pts").setAttribute("aria-pressed", v); };
 $("pts").onclick = () => setPts(!showPts);
 $("flip").onclick = flipCam;
@@ -221,6 +228,8 @@ const CMDS = [
   [/lưới|3d/, () => setMode("mesh")],
   [/tắt hiệu ứng|bỏ hiệu ứng|không hiệu ứng/, () => setMode("none")],
   [/đổi camera|camera (sau|trước)|lật camera/, () => flipCam()],
+  [/tắt (theo dõi )?tay|ẩn tay/, () => setHands(false)],
+  [/(bật|hiện) (theo dõi )?tay|theo dõi tay/, () => setHands(true)],
   [/hiện điểm|bật điểm/, () => setPts(true)],
   [/ẩn điểm|tắt điểm/, () => setPts(false)],
   [/xoá phụ đề|xóa phụ đề/, () => { finals = []; }],
@@ -275,8 +284,10 @@ function loop() {
   ctx.clearRect(0, 0, cv.width, cv.height);
   const faces = res.faceLandmarks || [];
   faces.forEach(lm => draw(lm));
-  $("nf").textContent = faces.length;
-  $("noface").style.display = faces.length ? "none" : "block";
+  let nh = 0;
+  if (handsOn) { const hr = hands.recognizeForVideo(video, performance.now()); nh = hr.landmarks.length; drawHands(hr); }
+  $("nf").textContent = faces.length; $("nh").textContent = nh;
+  $("noface").style.display = faces.length || nh ? "none" : "block";
   if (faces.length) hud(res.faceBlendshapes?.[0], res.facialTransformationMatrixes?.[0]);
   frames++;
   const now = performance.now();
@@ -365,6 +376,40 @@ function mask(lm) {
   du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_IRIS, { color: "#7ff3ff", lineWidth: lw });
   du.drawConnectors(lm, C.FACE_LANDMARKS_RIGHT_IRIS, { color: "#7ff3ff", lineWidth: lw });
   ctx.restore();
+}
+
+// ---------- Bàn tay ----------
+const GEST = { Thumb_Up: "Like", Thumb_Down: "Dislike", Victory: "Chữ V", Open_Palm: "Xoè tay", Closed_Fist: "Nắm tay", Pointing_Up: "Chỉ lên", ILoveYou: "I love you" };
+// Chữ nằm trên canvas bị lật khi dùng camera trước, nên lật ngược lại để đọc được
+function label(text, x, y, color) {
+  const fs = Math.max(14, cv.width / 40);
+  y = Math.max(y, fs * 1.8);
+  ctx.save(); ctx.translate(x, y); if (facing === "user") ctx.scale(-1, 1);
+  ctx.font = `600 ${fs}px "Be Vietnam Pro", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  const w = ctx.measureText(text).width + fs;
+  ctx.fillStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.roundRect(-w / 2, -fs * 1.6, w, fs * 1.5, fs * 0.4); ctx.fill();
+  ctx.fillStyle = color; ctx.fillText(text, 0, -fs * 0.35); ctx.restore();
+}
+function drawHands(hr) {
+  const lw = Math.max(2, cv.width / 400);
+  let victory = false;
+  hr.landmarks.forEach((lm, i) => {
+    // MediaPipe coi ảnh đầu vào là ảnh soi gương; video thô từ camera thì không, nên đảo trái/phải
+    const raw = hr.handedness[i]?.[0]?.categoryName, left = raw === "Right";
+    const col = left ? "#5cc8ff" : "#ffb547";
+    du.drawConnectors(lm, GestureRecognizer.HAND_CONNECTIONS, { color: col, lineWidth: lw });
+    du.drawLandmarks(lm, { color: "#fff", fillColor: col, radius: lw * 1.3, lineWidth: 1 });
+    const g = hr.gestures[i]?.[0], gn = g && g.score > 0.55 ? GEST[g.categoryName] : "";
+    if (g?.categoryName === "Victory" && g.score > 0.6) victory = true;
+    const ys = lm.map(p => p.y), top = Math.min(...ys) * cv.height;
+    label((left ? "Tay trái" : "Tay phải") + (gn ? " · " + gn : ""), lm[9].x * cv.width, top - 8, col);
+  });
+  // Giữ chữ V khoảng 1 giây để tự chụp ảnh
+  const now = performance.now();
+  if (victory && now > vCool) {
+    if (!vSince) { vSince = now; toast("Giữ chữ V để chụp…"); }
+    else if (now - vSince > 1000) { vSince = 0; vCool = now + 3000; snap(); }
+  } else if (!victory) vSince = 0;
 }
 
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
