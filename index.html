@@ -3552,8 +3552,131 @@ function labelSprite(text) {
   g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 32);
   const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(1.6, 0.4, 1); sp.renderOrder = 10; return sp;
 }
-// Nhân vật 3D người dùng tự chọn (tách từ Characters.fbx, chung 1 bộ xương). Không có bảng màu thì tô màu đất sét.
-const CHARS = [["", "Người mặc định"], ["farmer", "Anh nông dân"], ["farmerf", "Chị nông dân"], ["oldfarmer", "Ông lão nông dân"], ["farmgirl", "Cô bé nông trại"], ["farmboy", "Cậu bé nông trại"], ["scarecrow", "Bù nhìn"]];
+// ---- Nhân vật low-poly tự thiết kế (dựng bằng code, màu phẳng): mỗi kiểu là một bộ thông số + đồ riêng ----
+const AVS = {
+  nongdan: { name: "Nông dân", skin: 0xc68a5c, hair: 0x3a281c, hs: "short", beard: 1, shirt: 0xb5432f, sleeve: "rolled", pants: 0x3b5f8c, shoes: 0x4b3323, x: "farmer" },
+  bacsi: { name: "Bác sĩ", skin: 0xeec5a0, hair: 0x1f1a17, hs: "side", shirt: 0x6fbdb6, arm: 0xf5f6f4, sleeve: "long", pants: 0x5aa8a2, shoes: 0xf0f0f0, glasses: 1, x: "doctor" },
+  kysu: { name: "Kỹ sư", skin: 0xdba77a, hair: 0x2b2019, hs: "short", shirt: 0x3a6ea8, sleeve: "long", pants: 0x55524c, shoes: 0x5c3b1e, x: "engineer" },
+  vanphong: { name: "Nhân viên văn phòng", skin: 0xf2cda7, hair: 0x16120f, hs: "short", shirt: 0xf3f5f9, arm: 0x2a3550, sleeve: "long", pants: 0x2a3550, shoes: 0x151515, x: "office" },
+  vucong: { name: "Vũ công", f: 1, skin: 0xf0c29b, hair: 0x2a1912, hs: "bun", shirt: 0xd2307a, sleeve: "none", pants: 0xd2307a, legs: 0xf0c29b, shoes: 0xe2bd55, x: "dancer" },
+};
+const avM = {};
+const avMat = (c, o) => avM[c + (o ? "d" : "")] ||= new T.MeshStandardMaterial({ color: c, roughness: 0.78, flatShading: true, side: o ? T.DoubleSide : T.FrontSide });
+function buildAvatar(k) {
+  const o = AVS[k], f = !!o.f, body = new T.Group(), PI = Math.PI;
+  const put = (geo, col, x, y, z, par = body, r, dbl) => { const m = new T.Mesh(geo, avMat(col, dbl)); m.position.set(x, y, z); if (r) m.rotation.set(r[0], r[1], r[2]); par.add(m); return m; };
+  const C = (rt, rb, h, s = 8, open, t0 = 0, tl = PI * 2) => new T.CylinderGeometry(rt, rb, h, s, 1, open, t0, tl), B = (w, h, d) => new T.BoxGeometry(w, h, d);
+  const half = (r, s = 8) => new T.SphereGeometry(r, s, 5, 0, PI * 2, 0, PI / 2);
+  const sw = f ? 0.2 : 0.245, lr = f ? 0.075 : 0.085;
+  // chân (khớp ở hông)
+  const leg = sx => {
+    const piv = new T.Group(); piv.position.set(sx, 0.93, 0); body.add(piv);
+    put(C(lr, lr * 0.78, 0.84, 7), o.legs ?? o.pants, 0, -0.42, 0, piv);
+    if (f) { put(B(0.09, 0.06, 0.2), o.shoes, 0, -0.86, 0.035, piv); put(C(0.012, 0.012, 0.07, 4), o.shoes, 0, -0.85, -0.05, piv); }
+    else put(B(0.12, 0.085, 0.26), o.shoes, 0, -0.885, 0.04, piv);
+    return piv;
+  };
+  const legL = leg(-0.1), legR = leg(0.1);
+  // hông, thân, cổ
+  const hip = put(C(f ? 0.16 : 0.18, f ? 0.19 : 0.185, 0.18, 8), o.pants, 0, 0.98, 0); hip.scale.z = 0.72;
+  const tor = put(C(f ? 0.19 : 0.235, f ? 0.15 : 0.185, 0.48, 8), o.shirt, 0, 1.3, 0); tor.scale.z = 0.66;
+  put(C(0.055, 0.062, 0.1, 6), o.skin, 0, 1.58, 0);
+  // đầu
+  const head = new T.Group(); head.position.set(0, 1.75, 0); head.scale.setScalar(1.12); body.add(head); const hat = o.x === "farmer" || o.x === "engineer";
+  put(new T.IcosahedronGeometry(0.15, 1), o.skin, 0, 0, 0, head).scale.set(0.98, 1.16, 1.04);
+  for (const s of [-1, 1]) {
+    put(B(0.046, 0.04, 0.02), 0xf4f1ea, s * 0.055, 0.015, 0.152, head); put(B(0.026, 0.036, 0.02), 0x1c1611, s * 0.052, 0.013, 0.158, head);
+    put(B(0.058, 0.014, 0.02), o.hair, s * 0.055, 0.058, 0.155, head, [0, 0, s * -0.12]);
+    put(B(0.03, 0.05, 0.035), o.skin, s * 0.152, 0, 0, head);
+    if (f) put(new T.IcosahedronGeometry(0.014, 0), 0xe2bd55, s * 0.156, -0.045, 0, head);
+  }
+  put(B(0.034, 0.055, 0.04), o.skin, 0, -0.025, 0.168, head);
+  put(B(f ? 0.055 : 0.06, f ? 0.016 : 0.012, 0.02), f ? 0xc23d5a : 0x8a4b3b, 0, -0.088, 0.146, head);
+  // tóc
+  if (!hat) { const cap = put(half(0.162), o.hair, 0, 0.025, -0.006, head); cap.scale.set(1, 1.12, 1.08); }
+  put(B(hat ? 0.27 : 0.29, hat ? 0.12 : 0.16, 0.12), o.hair, 0, hat ? -0.02 : 0.0, -0.1, head);
+  if (o.hs === "side") put(B(0.2, 0.05, 0.08), o.hair, -0.04, 0.12, 0.1, head, [0.3, 0, 0.18]);
+  if (o.hs === "short" && !hat) put(B(0.24, 0.04, 0.07), o.hair, 0, 0.13, 0.11, head, [0.35, 0, 0]);
+  if (o.hs === "bun") {
+    put(new T.IcosahedronGeometry(0.075, 1), o.hair, 0, 0.18, -0.08, head);
+    put(C(0.06, 0.06, 0.025, 8), 0xe2bd55, 0, 0.14, -0.065, head, [0.5, 0, 0]);
+    put(B(0.26, 0.05, 0.07), o.hair, 0, 0.125, 0.105, head, [0.4, 0, 0]);
+    for (const s of [-1, 1]) put(B(0.04, 0.14, 0.05), o.hair, s * 0.14, -0.02, 0.06, head);
+  }
+  if (o.beard) { put(B(0.25, 0.1, 0.09), o.hair, 0, -0.105, 0.085, head); put(B(0.12, 0.03, 0.03), o.hair, 0, -0.058, 0.158, head); }
+  if (o.glasses) for (const s of [-1, 1]) { put(new T.TorusGeometry(0.032, 0.006, 4, 8), 0x222222, s * 0.056, 0.015, 0.172, head); put(B(0.04, 0.007, 0.007), 0x222222, 0, 0.02, 0.174, head); }
+  // tay (khớp ở vai)
+  const arm = s => {
+    const piv = new T.Group(); piv.position.set(s * sw, 1.49, 0); piv.rotation.z = s * 0.07; body.add(piv);
+    const up = o.sleeve === "none" ? o.skin : o.arm ?? o.shirt, r0 = f ? 0.05 : 0.06;
+    put(C(r0 + 0.012, r0 + 0.008, 0.12, 7), o.sleeve === "none" ? o.shirt : up, 0, -0.03, 0, piv);
+    if (o.sleeve === "rolled") { put(C(r0, r0 * 0.9, 0.3, 7), up, 0, -0.16, 0, piv); put(C(r0 + 0.008, r0 + 0.008, 0.05, 7), up, 0, -0.31, 0, piv); put(C(r0 * 0.85, r0 * 0.75, 0.27, 7), o.skin, 0, -0.46, 0, piv); }
+    else put(C(r0, r0 * 0.75, 0.56, 7), up, 0, -0.3, 0, piv);
+    put(B(0.07, 0.1, 0.05), o.skin, 0, -0.62, 0, piv);
+    if (f) put(new T.TorusGeometry(0.042, 0.009, 4, 10), 0xe2bd55, 0, -0.55, 0, piv, [PI / 2, 0, 0]);
+    return piv;
+  };
+  const armL = arm(-1), armR = arm(1);
+  // đồ riêng
+  if (o.x === "farmer") {
+    put(B(0.28, 0.24, 0.04), o.pants, 0, 1.2, 0.135);
+    for (const s of [-1, 1]) { put(B(0.04, 0.34, 0.02), o.pants, s * 0.1, 1.42, 0.13, body, [-0.12, 0, 0]); put(C(0.016, 0.016, 0.01, 6), 0xd8b04a, s * 0.1, 1.31, 0.158, body, [PI / 2, 0, 0]); }
+    put(B(0.08, 0.06, 0.012), o.pants, 0.06, 1.24, 0.158);
+    for (let i = 0; i < 3; i++) put(B(0.02, 0.46, 0.01), 0x7a2a1e, (i - 1) * 0.12, 1.32, 0.122);
+    const hat = 0xd9b45e; put(C(0.3, 0.3, 0.02, 12), hat, 0, 0.14, 0, head); put(C(0.135, 0.16, 0.13, 10), hat, 0, 0.21, 0, head); put(C(0.162, 0.162, 0.035, 10), 0x8a3a24, 0, 0.165, 0, head);
+  }
+  if (o.x === "doctor") {
+    const coat = 0xf5f6f4;
+    put(C(0.25, 0.3, 1.0, 12, true, 0.38, PI * 2 - 0.76), coat, 0, 1.03, 0, body, null, true).scale.z = 0.74;
+    for (const s of [-1, 1]) put(B(0.07, 0.3, 0.02), 0xe2e4e2, s * 0.085, 1.38, 0.175, body, [-0.1, 0, s * 0.35]);
+    for (const s of [-1, 1]) put(C(0.008, 0.008, 0.3, 4), 0x2e2e2e, s * 0.06, 1.42, 0.16, body, [0, 0, s * 0.08]);
+    put(C(0.032, 0.032, 0.016, 10), 0xbfc4c8, 0.05, 1.25, 0.17, body, [PI / 2, 0, 0]);
+    put(B(0.08, 0.035, 0.01), 0x2f6fb5, -0.12, 1.38, 0.168, body, [0, 0.35, 0]);
+    put(B(0.012, 0.07, 0.012), 0x1d4fa0, -0.1, 1.33, 0.17); put(B(0.012, 0.07, 0.012), 0xd23b3b, -0.13, 1.33, 0.165);
+  }
+  if (o.x === "engineer") {
+    const y = 0xf2c12e; put(half(0.178, 10), y, 0, 0.05, -0.005, head).scale.set(1, 0.95, 1.08); put(C(0.2, 0.2, 0.02, 12), y, 0, 0.05, 0.03, head); put(B(0.04, 0.03, 0.34), y, 0, 0.2, -0.005, head);
+    const v = 0xff7a1a; put(C(0.248, 0.2, 0.42, 10, true, 0.42, PI * 2 - 0.84), v, 0, 1.31, 0, body, null, true).scale.z = 0.7;
+    for (const yy of [1.18, 1.34]) put(C(0.246, 0.236, 0.035, 10, true, 0.42, PI * 2 - 0.84), 0xdfe3e6, 0, yy, 0, body, null, true).scale.z = 0.71;
+    put(C(0.2, 0.2, 0.06, 10), 0x6b4423, 0, 1.03, 0).scale.z = 0.76;
+    for (const s of [-1, 1]) put(B(0.08, 0.1, 0.07), 0x7d5530, s * 0.18, 0.98, 0.04);
+    put(B(0.03, 0.12, 0.02), 0x9aa3ab, 0.2, 0.92, 0.07);
+    put(C(0.03, 0.03, 0.34, 8), 0x9cc7ef, 0, -0.64, 0.04, armR, [PI / 2, 0, 0]);
+  }
+  if (o.x === "office") {
+    put(C(0.25, 0.205, 0.5, 10, true, 0.5, PI * 2 - 1.0), 0x2a3550, 0, 1.29, 0, body, null, true).scale.z = 0.7;
+    for (const s of [-1, 1]) put(B(0.06, 0.24, 0.02), 0x222c44, s * 0.1, 1.42, 0.16, body, [-0.12, 0, s * 0.3]);
+    for (const s of [-1, 1]) put(B(0.08, 0.05, 0.04), 0xffffff, s * 0.045, 1.52, 0.1, body, [0.3, 0, s * 0.6]);
+    put(B(0.045, 0.04, 0.02), 0xb8323f, 0, 1.5, 0.128); put(C(0.034, 0.014, 0.36, 4), 0xb8323f, 0, 1.31, 0.128, body, [0.12, PI / 4, 0]).scale.z = 0.4;
+    put(C(0.188, 0.188, 0.04, 10), 0x1c1c1c, 0, 1.07, 0).scale.z = 0.72; put(B(0.05, 0.035, 0.02), 0xc9a64a, 0, 1.07, 0.14);
+    for (const s of [-1, 1]) put(B(0.012, 0.26, 0.008), 0x2c64c8, s * 0.07, 1.4, 0.135, body, [-0.1, 0, s * 0.25]);
+    put(B(0.07, 0.09, 0.01), 0xffffff, -0.02, 1.25, 0.14); put(B(0.05, 0.02, 0.012), 0x2c64c8, -0.02, 1.28, 0.143);
+    put(C(0.035, 0.03, 0.1, 8), 0xffffff, 0, -0.64, 0.05, armL); put(C(0.037, 0.037, 0.015, 8), 0x5a3a22, 0, -0.585, 0.05, armL);
+  }
+  if (o.x === "dancer") {
+    put(C(0.17, 0.36, 0.36, 14), 0xd2307a, 0, 0.84, 0, body).scale.z = 0.85;
+    put(new T.TorusGeometry(0.355, 0.016, 4, 20), 0xe2bd55, 0, 0.665, 0, body, [PI / 2, 0, 0]).scale.y = 0.85;
+    put(C(0.162, 0.17, 0.05, 10), 0xe2bd55, 0, 1.1, 0).scale.z = 0.7;
+    for (const s of [-1, 1]) put(B(0.03, 0.2, 0.012), 0xd2307a, s * 0.1, 1.55, 0.06, body, [0, 0, s * -0.1]);
+    for (let i = 0; i < 7; i++) put(new T.OctahedronGeometry(0.014), 0xffe28a, Math.sin(i * 1.7) * 0.12, 1.2 + (i % 4) * 0.08, 0.135);
+  }
+  return { body, armL, armR, legL, legR };
+}
+// Ảnh nhỏ cho bảng chọn: vẽ từng nhân vật một lần bằng một renderer phụ
+const avShots = {};
+function avThumb(k) {
+  if (avShots[k]) return avShots[k];
+  const cv = document.createElement("canvas"); cv.width = 240; cv.height = 300;
+  const r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.outputColorSpace = T.SRGBColorSpace;
+  const S = new T.Scene(); S.add(new T.HemisphereLight(0xfff1e0, 0x3a2a20, 1.6)); const sun = new T.DirectionalLight(0xffe2c0, 1.8); sun.position.set(3, 6, 8); S.add(sun);
+  const a = buildAvatar(k); a.body.rotation.y = 0.3; S.add(a.body);
+  const cam = new T.PerspectiveCamera(30, 0.8, 0.1, 50); cam.position.set(0, 1.15, 4.1); cam.lookAt(0, 1.0, 0); r.render(S, cam);
+  avShots[k] = cv.toDataURL("image/png"); r.dispose(); r.forceContextLoss?.(); return avShots[k];
+}
+// Nhân vật Synty tuỳ chọn (tách từ Characters.fbx, chung 1 bộ xương). Không có bảng màu thì tô màu đất sét.
+const SYN = [["farmer", "Anh nông dân"], ["farmerf", "Chị nông dân"], ["oldfarmer", "Ông lão nông dân"], ["farmgirl", "Cô bé nông trại"], ["farmboy", "Cậu bé nông trại"], ["scarecrow", "Bù nhìn"]];
+const charList = () => [["", "Người mặc định"], ...Object.entries(AVS).map(([k, v]) => [k, v.name]), ...(chr.ok ? SYN : [])];
+const isChar = k => !!AVS[k] || SYN.some(c => c[0] === k);
 const GLTF_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js", CHAR_SCALE = 0.0105;
 const chr = { bufs: {}, loader: null, mat: null, q: null, x: null };
 function charMat() {
@@ -3589,9 +3712,9 @@ function rigSet(a, ang) {
 const charKey = () => "smartcam.char." + (acct.me?.id || "guest");
 function openCharPick() {
   const box = $("rp-list"), cur = room.me?.c || ""; box.innerHTML = "";
-  for (const [k, n] of CHARS) {
+  for (const [k, n] of charList()) {
     const b = document.createElement("button"); b.className = "rpc" + (k === cur ? " on" : "");
-    b.innerHTML = k ? `<img src="assets/chars/${k}.png" alt="">` : "<span>🙂</span>";
+    b.innerHTML = AVS[k] ? `<img src="${avThumb(k)}" alt="">` : k ? `<img src="assets/chars/${k}.png" alt="">` : "<span>🙂</span>";
     const s = document.createElement("b"); s.textContent = n; b.append(s);
     b.onclick = () => setChar(k); box.append(b);
   }
@@ -3600,7 +3723,7 @@ function openCharPick() {
 function setChar(k) {
   localStorage.setItem(charKey(), k); $("r-pick").classList.add("hidden");
   if (room.me) { room.me = { ...room.me, c: k }; roomPush(); }
-  toast("Nhân vật của bạn: " + CHARS.find(c => c[0] === k)[1]);
+  toast("Nhân vật của bạn: " + charList().find(c => c[0] === k)[1]);
 }
 // Người 3D đơn giản: thân, đầu, mắt, tay chân có khớp để vung khi đi
 function makePerson(id, nick, me, ch) {
@@ -3613,13 +3736,17 @@ function makePerson(id, nick, me, ch) {
   const eyeM = new T.MeshBasicMaterial({ color: 0x1a1a1a });
   for (const sx of [-0.08, 0.08]) { const e = new T.Mesh(new T.SphereGeometry(0.03, 8, 8), eyeM); e.position.set(sx, 1.8, 0.21); body.add(e); }
   const limb = (r, l, mat, x, y) => { const piv = new T.Group(); piv.position.set(x, y, 0); const m = new T.Mesh(new T.CapsuleGeometry(r, l, 4, 10), mat); m.position.y = -l / 2 - r; piv.add(m); body.add(piv); return piv; };
-  const armL = limb(0.08, 0.5, cloth, -0.36, 1.45), armR = limb(0.08, 0.5, cloth, 0.36, 1.45);
-  const legL = limb(0.1, 0.55, pants, -0.13, 0.78), legR = limb(0.1, 0.55, pants, 0.13, 0.78);
+  let armL = limb(0.08, 0.5, cloth, -0.36, 1.45), armR = limb(0.08, 0.5, cloth, 0.36, 1.45);
+  let legL = limb(0.1, 0.55, pants, -0.13, 0.78), legR = limb(0.1, 0.55, pants, 0.13, 0.78);
+  if (AVS[ch]) { // nhân vật tự thiết kế: thay cả thân người mặc định
+    body.clear(); const a = buildAvatar(ch); for (const c of [...a.body.children]) body.add(c);
+    ({ armL, armR, legL, legR } = a);
+  }
   const sh = new T.Mesh(new T.CircleGeometry(0.42, 24), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.01; g.add(sh);
   if (me) { const ring = new T.Mesh(new T.RingGeometry(0.46, 0.56, 32), new T.MeshBasicMaterial({ color: 0x5cc8ff, transparent: true, opacity: 0.85 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring); }
   const lab = labelSprite(me ? nick + " (bạn)" : nick); lab.position.y = 2.35; g.add(lab);
-  g.userData = { body, armL, armR, legL, legR, lab, nick, ph: Math.random() * 6, ch: "" };
-  if (ch && CHARS.some(c => c[0] === ch)) {
+  g.userData = { body, armL, armR, legL, legR, lab, nick, ph: Math.random() * 6, ch: AVS[ch] ? ch : "" };
+  if (ch && SYN.some(c => c[0] === ch)) {
     g.userData.ch = ch;
     charModel(ch).then(m => {
       const rig = charRig(m); m.scale.setScalar(CHAR_SCALE);
@@ -3753,11 +3880,10 @@ async function openRoom3d() {
   room.on = true; document.body.classList.add("inroom"); $("room").classList.remove("hidden"); $("roombtn").setAttribute("aria-pressed", "true");
   if (sc.on) closeSculpt();
   const sx = (Math.random() - 0.5) * 6, sz = RD - 1.5 - Math.random();
-  // nhân vật chỉ có khi thư mục assets/chars có file (không đưa lên kho công khai): không có thì dùng người mặc định
+  // nhân vật Synty chỉ có khi thư mục assets/chars có file (không đưa lên kho công khai); 5 nhân vật tự thiết kế luôn có
   if (chr.ok === undefined) chr.ok = await fetch("assets/chars/farmer.glb", { method: "HEAD" }).then(r => r.ok).catch(() => false);
-  $("r-char").style.display = chr.ok ? "" : "none";
-  const savedChar = chr.ok ? localStorage.getItem(charKey()) : "";
-  room.me = { nick: acct.me.nick.slice(0, 30), x: sx, z: sz, tx: sx, tz: sz - 1.5, at: Math.round(srvNow()), c: CHARS.some(c => c[0] === savedChar) ? savedChar : "" };
+  const savedChar = localStorage.getItem(charKey());
+  room.me = { nick: acct.me.nick.slice(0, 30), x: sx, z: sz, tx: sx, tz: sz - 1.5, at: Math.round(srvNow()), c: isChar(savedChar) && (AVS[savedChar] || chr.ok) ? savedChar : "" };
   roomPush(); roomPoll(); room.t = setInterval(roomPoll, 1000);
   room.hb = setInterval(() => { const w = walkPos(room.me, srvNow()); room.me = { ...room.me, x: w.x, z: w.z, at: Math.round(srvNow()) }; if (!w.moving) { room.me.tx = w.x; room.me.tz = w.z; } roomPush(); }, 10000);
   // nhạc: chuyển trình phát lên màn hình lớn và vào phòng nghe chung "room3d"
