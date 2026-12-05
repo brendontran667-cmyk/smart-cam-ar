@@ -3,6 +3,12 @@
 Trang web một file (`index.html`) dùng camera của thiết bị để theo dõi khuôn mặt bằng Google MediaPipe Face Landmarker (478 điểm mốc, tối đa 2 khuôn mặt). Mọi xử lý chạy trong trình duyệt, hình ảnh không gửi đi đâu.
 
 ## Tính năng
+- Tài khoản bằng khuôn mặt (face-api, chạy trong trình duyệt):
+  - Lần đầu: 1) đăng kí họ và tên, biệt danh, ngày sinh, số điện thoại, giới tính, quốc gia (nhập chữ hoặc nói, có chế độ hỏi lần lượt bằng giọng nói); 2) quét khuôn mặt (5 mẫu); 3) xác nhận khuôn mặt; 4) đồng ý chia sẻ thông tin cho nhà phát triển; 5) dùng website.
+  - Lần sau: quét khuôn mặt để đăng nhập ngay (ngưỡng khớp 0,5).
+  - "Tài khoản của tôi" (chip tên ở góc trên hoặc trong Menu): xem thông tin, đăng xuất, xoá tài khoản.
+  - Hiện tài khoản được lưu trong trình duyệt (localStorage) của từng máy; sắp nối lên Firebase Firestore (chỉ ghi, không ai đọc được ngoài nhà phát triển). Nhận diện bằng ảnh tĩnh có thể bị đánh lừa bằng ảnh chụp, chưa có kiểm tra người thật.
+- Bộ lọc AR được thu gọn: mặc định không hiệu ứng; mở bằng nút lấp lánh ở thanh dưới hoặc mục "E. Bộ lọc AR" trong Menu, hoặc nói "bộ lọc".
 - Hiệu ứng AR: Lưới 3D, Đường nét (mắt, môi, mày, mống mắt), Kính râm, Tai mèo, Mặt nạ neon, Không hiệu ứng
 - Chỉ số thời gian thực: cười, há mồm, nháy mắt trái/phải, nhướn mày, góc quay/gật/nghiêng đầu, FPS
 - Đổi camera trước/sau, bật/tắt điểm mốc, chụp ảnh (lưu PNG kèm hiệu ứng)

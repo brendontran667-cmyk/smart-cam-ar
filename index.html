@@ -107,6 +107,33 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nhead .gbtn{min-height:36px;width:36px;padding:0;color:inherit;border-color:rgba(0,0,0,.15);background:rgba(255,255,255,.35)}
 .nbody{flex:1;padding:10px 12px;font-size:15px;line-height:1.45;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .note.drag{box-shadow:0 0 0 3px #ffb547,0 14px 30px rgba(0,0,0,.25)}
+/* Tài khoản */
+#acct{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;width:min(94vw,460px);max-height:min(78vh,720px);overflow:auto;padding:18px}
+#acct h2{font-size:22px;line-height:1.15;margin:0 0 6px}
+#acct p{margin:6px 0;color:var(--mute);font-size:14px}
+#acct .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.steps{display:flex;gap:6px;margin-bottom:12px;font-size:12px;color:var(--mute)}
+.steps span{flex:1;padding:4px 0;border-top:3px solid rgba(255,255,255,.15)}
+.steps span.on{border-color:var(--acc);color:var(--ink)}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:end;margin:8px 0}
+.fld label{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.fld input,.fld select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ink);width:100%}
+.fld select option{color:#111}
+.fld input:focus,.fld select:focus{outline:2px solid var(--acc);border-color:transparent}
+.fld input.bad{border-color:#ff4d6d}
+.fld .gbtn{width:44px;padding:0}
+.fld .gbtn.rec{background:#ff4d6d;border-color:#ff4d6d}
+#a-prog{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0}
+#a-prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#a-thumb{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--acc);display:block;margin:6px auto}
+#a-consent-txt{font-size:13px;line-height:1.55;color:var(--ink);background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;max-height:34vh;overflow:auto}
+#a-consent-txt ul{margin:4px 0;padding-left:18px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+#fguide{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);width:min(56vw,260px);aspect-ratio:3/4;border:3px dashed rgba(255,255,255,.75);border-radius:50%;z-index:2;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+#fguide.ok{border-color:var(--acc);border-style:solid}
+#user{position:fixed;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 48px);z-index:3;min-height:40px;font-size:13px;display:flex;align-items:center;gap:8px;padding:0 12px 0 4px;background:var(--panel)}
+#user img{width:32px;height:32px;border-radius:50%;object-fit:cover}
 #help{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:4;width:min(92vw,380px)}
 #help h2{font-size:15px;margin:0 0 6px}#help ul{margin:0;padding-left:18px}#help li{margin:2px 0}#help q{color:var(--acc)}
 .icon{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--panel);display:grid;place-items:center}
@@ -153,20 +180,21 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div class="card" id="noface">Đưa khuôn mặt hoặc bàn tay vào khung hình</div>
 
 <div id="bar" class="hidden">
- <div id="modes" role="group" aria-label="Hiệu ứng">
+ <div id="modes" class="hidden" role="group" aria-label="Bộ lọc AR">
   <button id="handbtn" aria-pressed="true">Theo dõi tay</button>
-  <button data-m="mesh" aria-pressed="true">Lưới 3D</button>
+  <button data-m="mesh" aria-pressed="false">Lưới 3D</button>
   <button data-m="contour" aria-pressed="false">Đường nét</button>
   <button data-m="glasses" aria-pressed="false">Kính râm</button>
   <button data-m="cat" aria-pressed="false">Tai mèo</button>
   <button data-m="mask" aria-pressed="false">Mặt nạ neon</button>
-  <button data-m="none" aria-pressed="false">Không hiệu ứng</button>
+  <button data-m="none" aria-pressed="true">Không hiệu ứng</button>
+  <button id="pts" aria-pressed="false">Điểm mốc</button>
  </div>
  <div class="row">
   <button class="icon" id="flip" aria-label="Đổi camera trước/sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
   <button class="icon" id="mic" aria-label="Bật/tắt nhận diện giọng nói" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button id="shot" aria-label="Chụp ảnh"></button>
-  <button class="icon" id="pts" aria-label="Bật/tắt điểm mốc" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+  <button class="icon gbtn" id="fxbtn" aria-label="Bộ lọc AR" aria-expanded="false" style="padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
   <button class="icon" id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
  </div>
 </div>
@@ -189,8 +217,64 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <button role="menuitem" data-f="Kết nối màn hình"><b>B</b><span>Kết nối màn hình<small>Mở rộng sang màn hình thứ 2</small></span></button>
  <button role="menuitem" data-f="Nghe nhạc"><b>C</b><span>Nghe nhạc<small>Sắp có</small></span></button>
  <button role="menuitem" data-f="Bảng trắng"><b>D</b><span>Tạo bảng trắng<small>Vẽ và ghi chú bằng cử chỉ tay</small></span></button>
+ <button role="menuitem" data-f="Bộ lọc"><b>E</b><span>Bộ lọc AR<small>Lưới 3D, kính râm, tai mèo…</small></span></button>
+ <button role="menuitem" data-f="Tài khoản"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Tài khoản của tôi<small>Thông tin, đăng xuất</small></span></button>
 </div>
 <div id="cur"></div>
+<div id="fguide" class="hidden"></div>
+<button class="gbtn hidden" id="user"><img id="user-img" alt=""><span id="user-nick"></span></button>
+<div class="card hidden" id="acct" role="dialog" aria-label="Tài khoản">
+ <div class="steps hidden" id="a-steps"><span data-s="info">1. Thông tin</span><span data-s="scan">2. Quét mặt</span><span data-s="confirm">3. Xác nhận</span><span data-s="consent">4. Đồng ý</span></div>
+ <section id="a-load"><h2>Đang chuẩn bị</h2><p id="a-load-st">Đang tải mô hình nhận diện khuôn mặt (~7 MB)…</p></section>
+ <section id="a-login" class="hidden">
+  <h2>Đăng nhập bằng khuôn mặt</h2>
+  <p id="a-login-st">Nhìn thẳng vào camera, giữ khuôn mặt trong khung.</p>
+  <div class="acts"><button class="gbtn" id="a-new">Tạo tài khoản mới</button></div>
+ </section>
+ <section id="a-info" class="hidden">
+  <h2>Đăng kí tài khoản</h2>
+  <p>Nhập chữ, hoặc bấm biểu tượng micro cạnh từng ô để nói. Nút "Điền bằng giọng nói" sẽ hỏi lần lượt từng mục.</p>
+  <form id="a-form" novalidate>
+   <div class="fld"><label for="f-name">Họ và tên</label><input id="f-name" autocomplete="name" required><button type="button" class="gbtn mic" data-f="f-name" aria-label="Nói họ và tên"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+   <div class="fld"><label for="f-nick">Biệt danh</label><input id="f-nick" autocomplete="nickname" required><button type="button" class="gbtn mic" data-f="f-nick" aria-label="Nói biệt danh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+   <div class="fld"><label for="f-dob">Ngày tháng năm sinh</label><input id="f-dob" type="date" required><button type="button" class="gbtn mic" data-f="f-dob" aria-label="Nói ngày sinh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+   <div class="fld"><label for="f-phone">Số điện thoại</label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" required><button type="button" class="gbtn mic" data-f="f-phone" aria-label="Nói số điện thoại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+   <div class="fld"><label for="f-gender">Giới tính</label><select id="f-gender" required><option value="">Chọn…</option><option>Nam</option><option>Nữ</option><option>Khác</option></select><button type="button" class="gbtn mic" data-f="f-gender" aria-label="Nói giới tính"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+   <div class="fld"><label for="f-country">Quốc gia</label><input id="f-country" list="countries" autocomplete="country-name" value="Việt Nam" required><button type="button" class="gbtn mic" data-f="f-country" aria-label="Nói quốc gia"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+   <datalist id="countries"><option>Việt Nam</option><option>Hoa Kỳ</option><option>Nhật Bản</option><option>Hàn Quốc</option><option>Trung Quốc</option><option>Singapore</option><option>Thái Lan</option><option>Úc</option><option>Pháp</option><option>Đức</option><option>Anh</option><option>Canada</option></datalist>
+   <p id="a-info-st" role="status"></p>
+   <div class="acts"><button type="button" class="gbtn" id="a-voice">Điền bằng giọng nói</button><button type="submit" class="gbtn ok" id="a-next">Tiếp tục</button><button type="button" class="gbtn hidden" id="a-back-login">Quay lại đăng nhập</button></div>
+  </form>
+ </section>
+ <section id="a-scan" class="hidden">
+  <h2>Quét khuôn mặt</h2>
+  <p id="a-scan-st">Đưa khuôn mặt vào khung, nhìn thẳng và giữ yên.</p>
+  <div id="a-prog"><i></i></div>
+ </section>
+ <section id="a-confirm" class="hidden">
+  <h2>Xác nhận khuôn mặt</h2>
+  <img id="a-thumb" alt="Ảnh khuôn mặt vừa quét">
+  <p id="a-confirm-st">Đang kiểm tra lại khuôn mặt…</p>
+  <div class="acts"><button class="gbtn ok" id="a-confirm-yes" disabled>Đúng là tôi, tiếp tục</button><button class="gbtn" id="a-rescan">Quét lại</button></div>
+ </section>
+ <section id="a-consent" class="hidden">
+  <h2>Đồng ý chia sẻ thông tin</h2>
+  <div id="a-consent-txt">
+   <p style="color:inherit;margin-top:0">Để dùng Smart Cam AR, bạn đồng ý chia sẻ với nhà phát triển các thông tin sau:</p>
+   <ul><li>Họ và tên, biệt danh, ngày sinh, số điện thoại, giới tính, quốc gia.</li><li>Mẫu nhận diện khuôn mặt (một dãy số đặc trưng) và ảnh khuôn mặt nhỏ dùng để đăng nhập.</li></ul>
+   <p style="color:inherit">Mục đích: tạo tài khoản cá nhân và đăng nhập bằng khuôn mặt. Nhà phát triển có nghĩa vụ bảo vệ thông tin cá nhân của bạn, không bán hay chia sẻ cho bên thứ ba khi chưa có sự đồng ý của bạn. Bạn có thể xoá tài khoản và toàn bộ dữ liệu bất cứ lúc nào trong mục "Tài khoản của tôi".</p>
+   <p style="color:inherit" id="a-store-note">Hiện tại dữ liệu chỉ được lưu trong trình duyệt trên thiết bị này.</p>
+  </div>
+  <label class="chk"><input type="checkbox" id="a-agree"> Tôi đã đọc và đồng ý chia sẻ thông tin cá nhân cho nhà phát triển.</label>
+  <div class="acts"><button class="gbtn ok" id="a-agree-yes" disabled>Đồng ý và bắt đầu</button><button class="gbtn no" id="a-agree-no">Không đồng ý</button></div>
+ </section>
+ <section id="a-me" class="hidden">
+  <h2 id="me-title">Tài khoản của tôi</h2>
+  <img id="me-thumb" alt="" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)">
+  <p id="me-info" style="color:var(--ink);white-space:pre-line"></p>
+  <div class="acts"><button class="gbtn" id="me-close">Đóng</button><button class="gbtn" id="me-out">Đăng xuất</button><button class="gbtn no" id="me-del">Xoá tài khoản</button></div>
+ </section>
+</div>
 <div class="card panel hidden" id="share" role="dialog" aria-label="Kết nối màn hình 2">
  <h2>Kết nối màn hình 2</h2>
  <p id="share-st">Đang tạo link…</p>
@@ -242,7 +326,7 @@ const video = $("cam"), cv = $("fx"), ctx = cv.getContext("2d");
 const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 const HAND_MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
 let hands, handsOn = true, vSince = 0, vCool = 0;
-let landmarker, stream, facing = "user", mode = "mesh", showPts = false, lastTime = -1, frames = 0, fpsT = performance.now();
+let landmarker, stream, facing = "user", mode = "none", showPts = false, lastTime = -1, frames = 0, fpsT = performance.now();
 const du = new DrawingUtils(ctx);
 const C = FaceLandmarker;
 
@@ -296,6 +380,7 @@ $("start").onclick = async () => {
   try {
     if (joinId) { becomeBoard(); joinHost(); return; }
     await becomeCam(t => err.textContent = t);
+    accountGate();
   } catch (e) { btn.disabled = false; err.textContent = camErr(e); $("nocam").focus(); }
 };
 $("nocam").onclick = () => becomeBoard();
@@ -309,6 +394,11 @@ function setMode(m) {
 }
 const tg = () => $("metrics").classList.toggle("off");
 $("stats").onclick = tg; $("stats").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } };
+function toggleFx(open = $("modes").classList.contains("hidden")) {
+  $("modes").classList.toggle("hidden", !open); $("fxbtn").setAttribute("aria-expanded", open);
+  $("fxbtn").style.background = open ? "var(--acc)" : ""; $("fxbtn").style.color = open ? "#04130d" : "";
+}
+$("fxbtn").onclick = () => toggleFx();
 const setHands = v => { handsOn = v; $("handbtn").setAttribute("aria-pressed", v); if (!v) $("nh").textContent = 0; };
 $("handbtn").onclick = () => setHands(!handsOn);
 const setPts = v => { showPts = v; $("pts").setAttribute("aria-pressed", v); };
@@ -354,6 +444,7 @@ const CMDS = [
   [/(bật|hiện) (theo dõi )?tay|theo dõi tay/, () => setHands(true)],
   [/đóng bảng|tắt bảng/, () => closeWB()],
   [/bảng trắng|mở bảng|tạo bảng/, () => openWB()],
+  [/bộ lọc|hiệu ứng/, () => toggleFx(true)],
   [/hiện điểm|bật điểm/, () => setPts(true)],
   [/ẩn điểm|tắt điểm/, () => setPts(false)],
   [/xoá phụ đề|xóa phụ đề/, () => { finals = []; }],
@@ -588,7 +679,7 @@ orb.addEventListener("pointermove", e => {
 orb.addEventListener("pointerup", () => { if (pd && !pd.moved) toggleMenu(); if (pd?.moved) savePos(); pd = null; orb.classList.remove("drag"); });
 orb.addEventListener("keydown", e => { if (e.key === "Escape") toggleMenu(false); });
 orb.onclick = e => { if (e.detail === 0) toggleMenu(); }; // bàn phím (Enter/Space)
-menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else feature(b); });
+menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else feature(b); });
 
 // Đổi toạ độ chuẩn hoá của video sang toạ độ màn hình (video đang object-fit: cover, có thể bị lật)
 function toScreen(p) {
@@ -1063,6 +1154,227 @@ if (joinId) {
   $("nocam").parentElement.classList.add("hidden");
   $("intro").querySelector("p").textContent = "Bạn đang mở link để trở thành màn hình 2. Máy này không cần camera: nó sẽ hiện bảng thông minh để vẽ và ghi chú. Màn hình 1 sẽ được hỏi xác nhận.";
 }
+
+// ---------- Tài khoản: đăng kí và đăng nhập bằng khuôn mặt ----------
+// Dùng face-api (bản @vladmandic) để lấy "mẫu khuôn mặt" 128 số; so khớp bằng khoảng cách Euclid.
+const FACEAPI_JS = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js";
+const FACEAPI_MODELS = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/";
+const MATCH = 0.5, AKEY = "smartcam.accounts";
+const acct = { ready: false, step: null, samples: [], thumb: "", info: null, me: null, scanT: 0, busy: false };
+const A_STEPS = ["load", "login", "info", "scan", "confirm", "consent", "me"];
+function aStep(st) {
+  acct.step = st;
+  $("acct").classList.toggle("hidden", !st);
+  A_STEPS.forEach(k => $("a-" + k).classList.toggle("hidden", k !== st));
+  const reg = ["info", "scan", "confirm", "consent"].includes(st);
+  $("a-steps").classList.toggle("hidden", !reg);
+  let on = true; for (const sp of $("a-steps").children) { sp.classList.toggle("on", on); if (sp.dataset.s === st) on = false; }
+  $("fguide").classList.toggle("hidden", !["login", "scan", "confirm"].includes(st));
+  $("fguide").classList.remove("ok");
+}
+const loadAccounts = () => { try { return JSON.parse(localStorage.getItem(AKEY)) || []; } catch { return []; } };
+const saveAccounts = a => { try { localStorage.setItem(AKEY, JSON.stringify(a)); return true; } catch { toast("Không lưu được: trình duyệt chặn bộ nhớ"); return false; } };
+function mainUI(show) {
+  ["hud", "bar", "orb"].forEach(i => $(i).classList.toggle("hidden", !show));
+  $("user").classList.toggle("hidden", !show || !acct.me);
+  if (!show) { toggleMenu(false); handUI(null); }
+}
+async function accountGate() {
+  mainUI(false); aStep("load");
+  try {
+    if (!acct.ready) {
+      await loadScript(FACEAPI_JS);
+      $("a-load-st").textContent = "Đang tải mô hình nhận diện khuôn mặt (~7 MB)…";
+      await faceapi.tf.setBackend("webgl").catch(() => {}); await faceapi.tf.ready();
+      await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FACEAPI_MODELS), faceapi.nets.faceLandmark68Net.loadFromUri(FACEAPI_MODELS), faceapi.nets.faceRecognitionNet.loadFromUri(FACEAPI_MODELS)]);
+      acct.ready = true;
+    }
+  } catch (e) { $("a-load-st").textContent = "Không tải được mô hình nhận diện khuôn mặt. Hãy kiểm tra mạng rồi tải lại trang."; return; }
+  if (loadAccounts().length) startLogin(); else startRegister();
+}
+async function detectFace() {
+  if (!video.videoWidth) return null;
+  const r = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptor();
+  $("fguide").classList.toggle("ok", !!r);
+  return r || null;
+}
+const edist = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); };
+function bestMatch(desc) {
+  let best = null, bd = 9;
+  for (const a of loadAccounts()) for (const smp of a.desc) { const d = edist(desc, smp); if (d < bd) { bd = d; best = a; } }
+  return [best, bd];
+}
+// Lần sau: quét mặt để đăng nhập ngay
+function startLogin() {
+  aStep("login"); $("a-login-st").textContent = "Nhìn thẳng vào camera, giữ khuôn mặt trong khung.";
+  let miss = 0;
+  const tick = async () => {
+    if (acct.step !== "login") return;
+    if (!acct.busy) {
+      acct.busy = true;
+      try {
+        const r = await detectFace();
+        if (!r) $("a-login-st").textContent = "Chưa thấy khuôn mặt. Đưa mặt vào khung nhé.";
+        else {
+          const [a, d] = bestMatch(r.descriptor);
+          if (a && d < MATCH) { acct.busy = false; return login(a); }
+          miss++;
+          $("a-login-st").textContent = miss > 4 ? "Chưa nhận ra bạn. Nếu bạn chưa có tài khoản, hãy bấm \"Tạo tài khoản mới\"." : "Đang nhận diện…";
+        }
+      } catch {}
+      acct.busy = false;
+    }
+    acct.scanT = setTimeout(tick, 450);
+  };
+  tick();
+}
+function login(a) {
+  clearTimeout(acct.scanT);
+  acct.me = a; try { sessionStorage.setItem("smartcam.me", a.id); } catch {}
+  aStep(null); mainUI(true);
+  $("user-img").src = a.thumb; $("user-nick").textContent = a.nick;
+  toast("Xin chào, " + a.nick + "!");
+}
+$("a-new").onclick = () => { clearTimeout(acct.scanT); startRegister(); };
+$("a-back-login").onclick = () => startLogin();
+
+// Lần đầu, bước 1: thông tin
+const FIELDS = [["f-name", "Họ và tên"], ["f-nick", "Biệt danh"], ["f-dob", "Ngày tháng năm sinh"], ["f-phone", "Số điện thoại"], ["f-gender", "Giới tính (nam, nữ hoặc khác)"], ["f-country", "Quốc gia"]];
+function startRegister() {
+  clearTimeout(acct.scanT); acct.samples = []; acct.thumb = "";
+  $("a-back-login").classList.toggle("hidden", !loadAccounts().length);
+  $("a-info-st").textContent = ""; aStep("info");
+}
+const DIG = { "không": 0, "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4, "năm": 5, "lăm": 5, "sáu": 6, "bảy": 7, "tám": 8, "chín": 9 };
+const digits = t => t.toLowerCase().split(/\s+/).map(w => (w in DIG ? DIG[w] : w)).join(" ").replace(/\D/g, "");
+const titleCase = t => t.trim().replace(/[.,!?]+$/, "").toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+function fillField(id, text) {
+  const el = $(id); let v = text.trim();
+  if (id === "f-dob") {
+    const n = (v.match(/\d+/g) || []).map(Number);
+    if (n.length >= 3) { let [d, m, y] = n; if (d > 31) [y, m, d] = n; if (y < 100) y += y > 30 ? 1900 : 2000; v = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`; } else v = "";
+  } else if (id === "f-phone") v = digits(v);
+  else if (id === "f-gender") v = /nữ|gái/i.test(v) ? "Nữ" : /nam|trai/i.test(v) ? "Nam" : v ? "Khác" : "";
+  else v = titleCase(v);
+  el.value = v; el.classList.toggle("bad", !el.value);
+  return !!el.value;
+}
+function listenOnce() {
+  return new Promise((ok, no) => {
+    if (!SR) return no(new Error("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari, hoặc nhập bằng bàn phím."));
+    if (listening) stopRec();
+    const r = new SR(); r.lang = "vi-VN"; r.interimResults = false; r.maxAlternatives = 1;
+    let got = "";
+    r.onresult = e => { got = e.results[0][0].transcript; };
+    r.onerror = e => no(new Error(e.error === "not-allowed" ? "Chưa có quyền micro." : e.error === "no-speech" ? "Không nghe thấy gì, hãy thử lại." : "Lỗi nhận giọng nói (" + e.error + ")."));
+    r.onend = () => (got ? ok(got) : no(new Error("Không nghe thấy gì, hãy thử lại.")));
+    r.start();
+  });
+}
+async function voiceField(id, label, btn) {
+  $(id).focus(); $("a-info-st").textContent = "Hãy nói: " + label + "…";
+  btn?.classList.add("rec");
+  try { const t = await listenOnce(); const ok = fillField(id, t); $("a-info-st").textContent = ok ? `Đã điền "${$(id).value}"` : `Chưa hiểu "${t}", hãy nói lại hoặc nhập tay.`; return ok; }
+  catch (e) { $("a-info-st").textContent = e.message; return false; }
+  finally { btn?.classList.remove("rec"); }
+}
+document.querySelectorAll("#a-form .mic").forEach(b => b.onclick = () => voiceField(b.dataset.f, FIELDS.find(f => f[0] === b.dataset.f)[1], b));
+$("a-voice").onclick = async () => {
+  for (const [id, label] of FIELDS) {
+    if (acct.step !== "info") return;
+    if ($(id).value && id === "f-country") continue;
+    const btn = document.querySelector(`#a-form .mic[data-f="${id}"]`);
+    let ok = await voiceField(id, label, btn);
+    if (!ok) ok = await voiceField(id, label, btn);
+    if (!ok) return;
+  }
+  $("a-info-st").textContent = "Đã điền xong. Kiểm tra lại rồi bấm Tiếp tục.";
+};
+$("a-form").onsubmit = e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim(), bad = [];
+  const ph = v("f-phone").replace(/[^\d+]/g, ""), dob = v("f-dob");
+  const checks = [["f-name", v("f-name").length >= 2], ["f-nick", v("f-nick").length >= 1], ["f-dob", /^\d{4}-\d{2}-\d{2}$/.test(dob) && new Date(dob) < new Date()],
+    ["f-phone", /^\+?\d{9,12}$/.test(ph)], ["f-gender", !!v("f-gender")], ["f-country", v("f-country").length >= 2]];
+  for (const [id, ok] of checks) { $(id).classList.toggle("bad", !ok); if (!ok) bad.push(FIELDS.find(f => f[0] === id)[1].split(" (")[0]); }
+  if (bad.length) { $("a-info-st").textContent = "Cần kiểm tra lại: " + bad.join(", ") + "."; return; }
+  acct.info = { name: v("f-name"), nick: v("f-nick"), dob, phone: ph, gender: v("f-gender"), country: v("f-country") };
+  startScan();
+};
+
+// Bước 2: quét khuôn mặt (5 mẫu)
+function startScan() {
+  acct.samples = []; aStep("scan"); $("a-prog").firstElementChild.style.width = "0%";
+  $("a-scan-st").textContent = "Đưa khuôn mặt vào khung, nhìn thẳng và giữ yên.";
+  const tick = async () => {
+    if (acct.step !== "scan") return;
+    try {
+      const r = await detectFace();
+      if (r) {
+        acct.samples.push(Array.from(r.descriptor));
+        if (acct.samples.length === 1) acct.thumb = faceThumb(r.detection.box);
+        $("a-prog").firstElementChild.style.width = acct.samples.length * 20 + "%";
+        $("a-scan-st").textContent = acct.samples.length < 3 ? "Tốt lắm, giữ yên…" : "Quay đầu thật nhẹ sang trái rồi sang phải…";
+        if (acct.samples.length >= 5) return startConfirm();
+      } else $("a-scan-st").textContent = "Chưa thấy khuôn mặt. Đưa mặt vào khung nhé.";
+    } catch {}
+    acct.scanT = setTimeout(tick, 380);
+  };
+  tick();
+}
+function faceThumb(b) {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), pad = b.width * 0.35, s = Math.max(b.width, b.height) + pad * 2;
+  if (facing === "user") { g.translate(128, 0); g.scale(-1, 1); }
+  g.drawImage(video, b.x + b.width / 2 - s / 2, b.y + b.height / 2 - s / 2, s, s, 0, 0, 128, 128);
+  return c.toDataURL("image/jpeg", 0.8);
+}
+// Bước 3: xác nhận khuôn mặt — quét lại một lần và so với các mẫu vừa lấy
+async function startConfirm() {
+  aStep("confirm"); $("a-thumb").src = acct.thumb; $("a-confirm-yes").disabled = true;
+  $("a-confirm-st").textContent = "Đang kiểm tra lại khuôn mặt…";
+  for (let k = 0; k < 12 && acct.step === "confirm"; k++) {
+    const r = await detectFace().catch(() => null);
+    if (r) {
+      const d = Math.min(...acct.samples.map(s => edist(r.descriptor, s)));
+      const [dup, dd] = bestMatch(r.descriptor);
+      if (dup && dd < MATCH) { $("a-confirm-st").textContent = `Khuôn mặt này đã có tài khoản "${dup.nick}". Hãy dùng đăng nhập bằng khuôn mặt.`; $("a-back-login").classList.remove("hidden"); return; }
+      if (d < 0.45) { $("a-confirm-st").textContent = "Khuôn mặt đã được xác nhận. Đây có đúng là bạn không?"; $("a-confirm-yes").disabled = false; $("fguide").classList.add("ok"); return; }
+      $("a-confirm-st").textContent = "Chưa khớp lắm, hãy nhìn thẳng vào camera…";
+    }
+    await new Promise(r => setTimeout(r, 400));
+  }
+  if (acct.step === "confirm" && $("a-confirm-yes").disabled) $("a-confirm-st").textContent = "Không xác nhận được. Hãy bấm Quét lại, ở nơi đủ sáng.";
+}
+$("a-confirm-yes").onclick = () => { aStep("consent"); $("a-agree").checked = false; $("a-agree-yes").disabled = true; };
+$("a-rescan").onclick = () => startScan();
+// Bước 4: đồng ý chia sẻ
+$("a-agree").onchange = () => { $("a-agree-yes").disabled = !$("a-agree").checked; };
+$("a-agree-yes").onclick = () => {
+  if (!$("a-agree").checked) return;
+  const a = { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...acct.info, desc: acct.samples, thumb: acct.thumb,
+    consent: { agreedAt: new Date().toISOString(), version: 1, sharedToDeveloper: false }, createdAt: new Date().toISOString() };
+  const all = loadAccounts(); all.push(a);
+  if (saveAccounts(all)) login(a);
+};
+$("a-agree-no").onclick = () => { $("a-info-st").textContent = "Bạn cần đồng ý chia sẻ thông tin để sử dụng website. Dữ liệu vừa quét đã được bỏ đi."; acct.samples = []; acct.thumb = ""; aStep("info"); };
+// Tài khoản của tôi
+function openMe() {
+  const a = acct.me; if (!a) return;
+  $("me-title").textContent = a.nick; $("me-thumb").src = a.thumb;
+  const [y, m, d] = a.dob.split("-");
+  $("me-info").textContent = `Họ và tên: ${a.name}\nNgày sinh: ${d}/${m}/${y}\nSố điện thoại: ${a.phone}\nGiới tính: ${a.gender}\nQuốc gia: ${a.country}\nĐồng ý chia sẻ lúc: ${new Date(a.consent.agreedAt).toLocaleString("vi-VN")}`;
+  mainUI(false); $("user").classList.add("hidden"); aStep("me");
+}
+$("user").onclick = openMe;
+$("me-close").onclick = () => { aStep(null); mainUI(true); };
+$("me-out").onclick = () => { acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {} toast("Đã đăng xuất"); startLogin(); };
+let delArm = 0;
+$("me-del").onclick = () => {
+  if (Date.now() - delArm > 4000) { delArm = Date.now(); $("me-del").textContent = "Bấm lần nữa để xoá"; setTimeout(() => $("me-del").textContent = "Xoá tài khoản", 4000); return; }
+  saveAccounts(loadAccounts().filter(a => a.id !== acct.me.id)); acct.me = null; toast("Đã xoá tài khoản và dữ liệu khuôn mặt");
+  if (loadAccounts().length) startLogin(); else startRegister();
+};
 
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
 
