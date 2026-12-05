@@ -45,7 +45,8 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - **100 trạng thái cảm xúc**: 7 cảm xúc gốc lấy từ mô hình đã huấn luyện (face-api faceExpressionNet), kết hợp 52 chỉ số nét mặt và chuyển động đầu → 21 mức độ, 21 cảm xúc pha trộn, 58 trạng thái chi tiết.
 - **Trình nghe nhạc mới**: lưới kết quả đánh số, thanh tiến trình, tự chuyển bài khi hết, chế độ thu gọn.
 
-### Thú cưng (menu F)
+### Thú cưng 3D (menu F)
+- Nặn bằng Three.js: khối đất sét 3D, chụm vào chỗ trống để xoay khối, chụm hai tay vào chỗ trống để to/nhỏ; chuột kéo chỗ trống để xoay, lăn chuột để to/nhỏ. Thú cưng 2D đã nặn trước đây cần nặn lại.
 - Nhận một khối đất sét, nặn bằng một hoặc hai tay qua 3 bước: đầu → thân (thêm đôi cánh nếu là loài bay) → chân và bộ phận (tai, đuôi, sừng…).
 - Cử chỉ khi nặn: chụm gần mép để kéo ra/đẩy vào, chỉ ngón trỏ ấn để tạo vết lõm, xoè tay để làm mịn, chụm hai tay ngoài khối để to/nhỏ. Chuột kéo cũng nặn được. Trong lúc nặn, mọi giao diện khác bị khoá cho tới khi bấm "Tắt chế độ nặn".
 - Kĩ năng: Có thể bay (lơ lửng khắp màn hình) và/hoặc Leo trèo (cạnh màn hình, tay, vai, đầu người dùng). Thú cưng được lưu trong trình duyệt theo từng tài khoản; chụm tay vào nó để nhấc lên và thả.
