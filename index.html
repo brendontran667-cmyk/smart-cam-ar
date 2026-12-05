@@ -3537,7 +3537,7 @@ function renderShare() {
 // ---------- G. 3D Room: căn phòng 3D để gặp nhau (avatar người 3D) và nghe nhạc chung trên màn hình lớn ----------
 // room3d/{uid} = { nick, x, z, tx, tz, at, c }: đang đứng ở (x,z) lúc "at" (giờ máy chủ) và đi tới (tx,tz) với tốc độ cố định.
 // Mỗi máy tự tính vị trí đang đi của mọi người từ đó, nên chỉ cần ghi khi bấm đi và nhịp 10 giây/lần.
-const room = { on: false, ready: false, people: 0, av: {}, docs: {}, me: null, raf: 0, t: 0, hb: 0, busy: false };
+const room = { on: false, ready: false, warn: "", noC: false, people: 0, av: {}, docs: {}, me: null, raf: 0, t: 0, hb: 0, busy: false };
 const RW = 11, RD = 7, SPEED = 2.2; // nửa chiều rộng / sâu sàn (m), tốc độ đi (m/giây)
 const hue = id => { let h = 0; for (const ch of id || "x") h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 360; };
 function walkPos(d, t) {
@@ -3829,10 +3829,18 @@ function roomTap(x, y) {
 async function roomPush() {
   const d = room.me; if (!d || !chat.uid) return;
   const f = { nick: { stringValue: d.nick }, x: { doubleValue: d.x }, z: { doubleValue: d.z }, tx: { doubleValue: d.tx }, tz: { doubleValue: d.tz }, at: { integerValue: String(d.at) } };
-  if (d.c) f.c = { stringValue: d.c }; // chỉ gửi khi đã chọn nhân vật (quy tắc cũ không có trường này)
-  try { await fsReq(`/room3d/${chat.uid}`, { method: "PATCH", body: JSON.stringify({ fields: f }) }); }
-  catch (e) { $("r-st").textContent = e.fs === "PERMISSION_DENIED" ? "Chưa dùng được 3D Room: hãy dán quy tắc Firestore mới" : "Mất kết nối: " + e.message; }
+  if (d.c && !room.noC) f.c = { stringValue: d.c }; // chỉ gửi khi đã chọn nhân vật (quy tắc cũ không có trường này)
+  const put = async () => { const t0 = Date.now(); syncClock(t0, await fsReq(`/room3d/${chat.uid}`, { method: "PATCH", body: JSON.stringify({ fields: f }) })); };
+  try { await put(); if (room.warn && !room.noC) room.warn = ""; }
+  catch (e) {
+    if (e.fs === "PERMISSION_DENIED" && f.c) { // quy tắc cũ chưa có trường "c": vẫn gửi vị trí để mọi người thấy nhau
+      delete f.c;
+      try { await put(); room.noC = true; room.warn = "Quy tắc Firestore cũ: người khác chưa thấy nhân vật của bạn"; roomWarn(); return; } catch (e2) { e = e2; }
+    }
+    room.warn = e.fs === "PERMISSION_DENIED" ? "Firestore đang chặn 3D Room: hãy dán quy tắc mới (firestore.rules)" : "Mất kết nối: " + e.message; roomWarn();
+  }
 }
+function roomWarn() { if (room.warn) { $("r-st").textContent = "⚠ " + room.warn; $("r-st").title = room.warn; } }
 async function roomPoll() {
   if (!room.on || room.busy) return; room.busy = true;
   try {
@@ -3840,8 +3848,8 @@ async function roomPoll() {
     room.docs = {}; for (const d of list) if (d.id !== chat.uid) room.docs[d.id] = d;
     room.people = 1 + Object.keys(room.docs).length;
     $("r-st").textContent = room.people + " người trong phòng" + (jam.doc?.hnick && jam.doc.vid ? " · DJ " + jam.doc.hnick + ": " + (jam.doc.title || "").slice(0, 40) : " · chưa có nhạc");
-    jamUI();
-  } catch (e) { if (e.fs === "PERMISSION_DENIED") $("r-st").textContent = "Chưa dùng được 3D Room: hãy dán quy tắc Firestore mới"; }
+    jamUI(); roomWarn();
+  } catch (e) { room.warn = e.fs === "PERMISSION_DENIED" ? "Firestore đang chặn 3D Room: hãy dán quy tắc mới (firestore.rules)" : "Không đọc được phòng: " + e.message; roomWarn(); }
   room.busy = false;
 }
 function roomFrame() {
