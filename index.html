@@ -84,17 +84,29 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #share-qr svg{width:100%;height:100%;display:block}
 #share-link{font-size:12px;color:var(--ink);word-break:break-all;background:rgba(255,255,255,.06);border-radius:8px;padding:6px 8px;margin:8px 0}
 #extbar{position:fixed;left:12px;bottom:168px;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px}
-#extbar .gbtn{min-height:40px;font-size:13px}
+#extbar .gbtn{min-height:40px;font-size:13px;white-space:nowrap;padding:0 12px}
+#extbar>span{font-size:13px}
 #pip{position:fixed;left:12px;bottom:224px;z-index:3;width:min(34vw,240px);border-radius:12px;overflow:hidden;border:2px solid var(--acc);background:#000;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #pip video{position:static;display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 #pip span{position:absolute;left:6px;top:6px;font-size:11px;background:rgba(0,0,0,.65);padding:2px 8px;border-radius:999px}
-#win{position:fixed;left:0;top:0;z-index:3;width:240px;height:160px;padding:14px;border-radius:16px;pointer-events:none;
- background:linear-gradient(160deg,rgba(92,200,255,.92),rgba(46,120,230,.92));color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-#win h3{margin:0 0 6px;font-size:17px}#win p{margin:0;font-size:13px;line-height:1.4}
-#win.drag{outline:3px solid #ffb547}
-#rcur{position:fixed;left:0;top:0;z-index:4;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;border:3px solid #ff63e4;display:none}
+#rcur{position:fixed;left:0;top:0;z-index:4;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;border:3px solid #ff63e4;display:none;background:conic-gradient(#ff63e4 var(--p,0%),transparent 0)}
 #rcur.pinch{background:#ff63e4}
 #rcur span{position:absolute;left:30px;top:-4px;font-size:11px;white-space:nowrap;background:rgba(0,0,0,.65);padding:1px 6px;border-radius:6px}
+/* Bảng thông minh */
+#board{position:fixed;inset:0;z-index:1;background-color:#f6f5f1;background-image:radial-gradient(#c9c6bd 1.2px,transparent 1.3px);background-size:26px 26px;color:#1d1d1f;touch-action:none}
+#bc{position:absolute;inset:0;width:100%;height:100%}
+#btools{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px);padding:8px;color:var(--ink)}
+#btools .gbtn{min-height:44px;padding:0 12px;font-size:13px}
+#btools .sw{width:44px;padding:0;display:grid;place-items:center}
+#btools .sw i{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px solid #fff}
+#btools [aria-pressed=true]{background:var(--acc);color:#04130d;border-color:var(--acc)}
+.note{position:absolute;z-index:2;width:200px;min-height:150px;border-radius:6px;background:#ffe27a;box-shadow:0 8px 20px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.note.npanel{width:280px;min-height:190px;background:#fff;border:1px solid #dcd8cf;border-radius:14px}
+.nhead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 4px 4px 12px;font-weight:700;font-size:14px;cursor:grab;touch-action:none;border-bottom:1px solid rgba(0,0,0,.08)}
+.note.npanel .nhead{background:#2f7cf6;color:#fff;border-radius:13px 13px 0 0}
+.nhead .gbtn{min-height:36px;width:36px;padding:0;color:inherit;border-color:rgba(0,0,0,.15);background:rgba(255,255,255,.35)}
+.nbody{flex:1;padding:10px 12px;font-size:15px;line-height:1.45;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.note.drag{box-shadow:0 0 0 3px #ffb547,0 14px 30px rgba(0,0,0,.25)}
 #help{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:4;width:min(92vw,380px)}
 #help h2{font-size:15px;margin:0 0 6px}#help ul{margin:0;padding-left:18px}#help li{margin:2px 0}#help q{color:var(--acc)}
 .icon{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--panel);display:grid;place-items:center}
@@ -114,6 +126,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <h1>Smart Cam AR</h1>
   <p>Theo dõi 478 điểm trên khuôn mặt và 21 điểm trên mỗi bàn tay theo thời gian thực, ngay trong trình duyệt. Hình ảnh không rời khỏi thiết bị của bạn.</p>
   <button class="primary" id="start">Bật camera</button>
+  <p style="margin:16px 0 0"><button class="gbtn" id="nocam" style="color:var(--ink)">Dùng không cần camera (bảng thông minh)</button></p>
   <div id="err" role="status"></div>
  </div>
 </div>
@@ -192,10 +205,27 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div class="card panel hidden" id="wait" role="status">
  <h2>Màn hình 2</h2>
  <p id="wait-st">Đang kết nối…</p>
+ <div class="acts hidden" id="wait-acts"><button class="gbtn ok" id="wait-cam">Bật camera máy này</button><button class="gbtn" id="wait-close">Đóng</button></div>
 </div>
-<div class="card hidden" id="extbar"><span id="ext-lbl">Màn hình 1</span><button class="gbtn no" id="ext-end">Ngắt kết nối</button></div>
+<div id="board" class="hidden">
+ <canvas id="bc"></canvas>
+ <div id="notes"></div>
+ <div class="card" id="btools" role="toolbar" aria-label="Công cụ bảng">
+  <button class="gbtn sw" data-c="#1d1d1f" aria-pressed="true" aria-label="Bút đen" style="--c:#1d1d1f"><i></i></button>
+  <button class="gbtn sw" data-c="#e5484d" aria-pressed="false" aria-label="Bút đỏ" style="--c:#e5484d"><i></i></button>
+  <button class="gbtn sw" data-c="#2f7cf6" aria-pressed="false" aria-label="Bút xanh dương" style="--c:#2f7cf6"><i></i></button>
+  <button class="gbtn sw" data-c="#1f9d55" aria-pressed="false" aria-label="Bút xanh lá" style="--c:#1f9d55"><i></i></button>
+  <button class="gbtn" data-c="erase" aria-pressed="false">Tẩy</button>
+  <button class="gbtn" id="b-note">+ Ghi chú</button>
+  <button class="gbtn" id="b-panel">+ Panel</button>
+  <button class="gbtn" id="b-undo">Hoàn tác</button>
+  <button class="gbtn no" id="b-clear">Xoá hết</button>
+  <button class="gbtn ok solo" id="b-share">Kết nối màn hình 2</button>
+  <button class="gbtn solo" id="b-cam">Bật camera</button>
+ </div>
+</div>
+<div class="card hidden" id="extbar"><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-swap">Chuyển camera</button><button class="gbtn no" id="ext-end">Ngắt</button></div>
 <div id="pip" class="hidden"><video id="pip-v" playsinline muted autoplay></video><span id="pip-lbl">Màn hình 2</span></div>
-<div id="win" class="hidden"><h3>Cửa sổ chung</h3><p id="win-st">Chụm ngón cái và ngón trỏ để kéo cửa sổ này sang màn hình bên kia.</p></div>
 <div id="rcur"><span id="rcur-lbl">Tay màn hình 2</span></div>
 <div id="flash"></div>
 <div class="card" id="toast">Đã lưu ảnh</div>
@@ -231,23 +261,39 @@ async function openCam() {
   video.classList.toggle("mirror", mir); cv.classList.toggle("mirror", mir);
 }
 
+// Vai trò của máy: "cam" (camera + AR + theo dõi tay) hoặc "board" (bảng thông minh, không cần camera)
+let role = null, loopOn = false;
+const camErr = e => e.name === "NotAllowedError" ? "Bạn đã từ chối quyền camera. Hãy cho phép trong cài đặt trình duyệt rồi thử lại."
+  : e.name === "NotFoundError" || e.name === "OverconstrainedError" ? "Không tìm thấy camera trên thiết bị này." : "Lỗi: " + e.message;
+async function becomeCam(say = t => toast(t)) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("Trình duyệt không hỗ trợ camera. Hãy mở trang qua https:// hoặc localhost.");
+  say("Đang xin quyền camera…"); await openCam();
+  if (!landmarker) { say("Đang tải mô hình khuôn mặt và bàn tay (~12 MB)…"); await initModel(); }
+  role = "cam";
+  $("intro").classList.add("hidden"); $("board").classList.add("hidden");
+  ["stage", "hud", "bar", "orb", "noface"].forEach(i => $(i).classList.remove("hidden"));
+  if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
+  roleChanged();
+}
+function becomeBoard() {
+  role = "board";
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
+  handUI(null); toggleMenu(false);
+  $("intro").classList.add("hidden");
+  ["stage", "hud", "bar", "orb", "noface"].forEach(i => $(i).classList.add("hidden"));
+  $("noface").style.display = "none";
+  $("board").classList.remove("hidden"); boardResize();
+  roleChanged();
+}
 $("start").onclick = async () => {
   const btn = $("start"), err = $("err");
-  if (!navigator.mediaDevices?.getUserMedia) { err.textContent = "Trình duyệt không hỗ trợ camera. Hãy mở trang qua https:// hoặc localhost."; return; }
   btn.disabled = true;
   try {
-    err.textContent = "Đang xin quyền camera…"; await openCam();
-    err.textContent = "Đang tải mô hình khuôn mặt và bàn tay (~12 MB)…"; await initModel();
-    $("intro").classList.add("hidden");
-    ["stage", "hud", "bar", "orb"].forEach(i => $(i).classList.remove("hidden"));
-    requestAnimationFrame(loop);
-    if (joinId) joinHost();
-  } catch (e) {
-    btn.disabled = false;
-    err.textContent = e.name === "NotAllowedError" ? "Bạn đã từ chối quyền camera. Hãy cho phép trong cài đặt trình duyệt rồi thử lại."
-      : e.name === "NotFoundError" ? "Không tìm thấy camera trên thiết bị." : "Lỗi: " + e.message;
-  }
+    if (joinId) { becomeBoard(); joinHost(); return; }
+    await becomeCam(t => err.textContent = t);
+  } catch (e) { btn.disabled = false; err.textContent = camErr(e); $("nocam").focus(); }
 };
+$("nocam").onclick = () => becomeBoard();
 
 $("modes").addEventListener("click", e => {
   const b = e.target.closest("button"); if (b?.dataset.m) setMode(b.dataset.m);
@@ -347,6 +393,7 @@ $("hbtn").onclick = () => { const h = $("help"), open = h.classList.toggle("hidd
 
 function loop() {
   requestAnimationFrame(loop);
+  if (role !== "cam") return;
   if (video.readyState < 2 || video.currentTime === lastTime) return;
   lastTime = video.currentTime;
   if (cv.width !== video.videoWidth) { cv.width = video.videoWidth; cv.height = video.videoHeight; }
@@ -358,7 +405,7 @@ function loop() {
   if (handsOn) { const hr = hands.recognizeForVideo(video, performance.now()); nh = hr.landmarks.length; drawHands(hr); }
   else handUI(null);
   $("nf").textContent = faces.length; $("nh").textContent = nh;
-  $("noface").style.display = faces.length || nh ? "none" : "block";
+  $("noface").style.display = faces.length || nh || ext.on ? "none" : "block";
   if (faces.length) hud(res.faceBlendshapes?.[0], res.facialTransformationMatrixes?.[0]);
   if (ext.on) drawComp();
   frames++;
@@ -559,50 +606,49 @@ function hit(el, x, y, pad = 0) {
   const r = el.getBoundingClientRect();
   return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
 }
-function setDwell(target, now) {
-  if (target === consumed) { cur.style.setProperty("--p", "0%"); return null; }
+function setDwell(target, now, ind = cur) {
+  if (target === consumed) { ind.style.setProperty("--p", "0%"); return null; }
   if (target !== dwellT) { dwellT && dwellT.style.removeProperty("--p"); dwellT = target; dwellStart = now; consumed = null; }
-  if (!target) { cur.style.setProperty("--p", "0%"); return null; }
+  if (!target) { ind.style.setProperty("--p", "0%"); return null; }
   const f = Math.min(1, (now - dwellStart) / DWELL), pc = Math.round(f * 100) + "%";
-  cur.style.setProperty("--p", pc); if (target !== orb) target.style.setProperty("--p", pc);
+  ind.style.setProperty("--p", pc); if (target !== orb) target.style.setProperty("--p", pc);
   if (f >= 1) { consumed = target; target.style.removeProperty("--p"); return target; }
   return null;
 }
-const gTargets = () => [...document.querySelectorAll(".gbtn, #menu button")].filter(e => !e.closest(".hidden"));
+const gTargets = () => [...document.querySelectorAll(".gbtn, #menu button")].filter(e => !e.closest(".hidden") && e.getClientRects().length);
 function handUI(lm) {
   document.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
   if (!lm || !handsOn) {
     cur.style.display = "none"; cx = -1;
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
-    if (ext.on) { dragWin(0, 0, false); sendCur(-1, 0, false); }
+    if (ext.on) sendCur(-1, 0, false, false);
     setDwell(null, 0); consumed = null; return;
   }
-  const pinch = isPinch(lm);
+  const pinch = isPinch(lm), pointing = isPointing(lm);
   // điểm điều khiển: đầu ngón trỏ, hoặc giữa ngón cái và ngón trỏ khi đang chụm
   const p = pinch ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[8];
   const [tx, ty] = toScreen(p);
   if (cx < 0) { cx = tx; cy = ty; } else { cx += (tx - cx) * 0.45; cy += (ty - cy) * 0.45; }
   // Khi mở rộng: chiều ngang khung hình trải trên cả 2 màn hình (màn hình 1 bên trái, màn hình 2 bên phải)
-  let lx = cx, onLocal = true, X = 0, Y = cy / innerHeight;
+  let lx = cx, onLocal = true;
   if (ext.on) {
-    X = Math.min(1.999, Math.max(0, cx / innerWidth * 2));
+    const X = Math.min(1.999, Math.max(0, cx / innerWidth * 2));
     onLocal = Math.floor(X) === ext.side; lx = (X - ext.side) * innerWidth;
-    sendCur(X, Y, pinch);
+    sendCur(X, cy / innerHeight, pinch, pointing);
   }
   ext.lx = lx;
   cur.style.display = onLocal ? "block" : "none"; cur.style.transform = `translate(${lx}px,${cy}px)`; cur.classList.toggle("pinch", pinch);
   const now = performance.now();
+  if (!onLocal) { setDwell(null, now); if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); } return; }
   if (pinch) {
     setDwell(null, now);
-    if (ext.on && dragWin(X, Y, true)) return;
-    if (!dragging && onLocal && hit(orb, lx, cy, 30)) { dragging = true; dragOff = [orbX - lx, orbY - cy]; orb.classList.add("drag"); }
+    if (!dragging && hit(orb, lx, cy, 30)) { dragging = true; dragOff = [orbX - lx, orbY - cy]; orb.classList.add("drag"); }
     if (dragging) placeOrb(lx + dragOff[0], cy + dragOff[1]);
     return;
   }
-  if (ext.on) dragWin(X, Y, false);
   if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); consumed = orb; dwellT = orb; }
   let target = null;
-  if (onLocal && isPointing(lm)) {
+  if (pointing) {
     if (hit(orb, lx, cy, 12)) target = orb;
     else for (const b of gTargets()) if (hit(b, lx, cy, 4)) { target = b; break; }
   }
@@ -611,13 +657,112 @@ function handUI(lm) {
   if (fired === orb) toggleMenu(); else if (fired) fired.click();
 }
 
+// ---------- Bảng thông minh ----------
+const bc = $("bc"), bx = bc.getContext("2d"), notesEl = $("notes");
+const strokes = []; let pen = "#1d1d1f", curStroke = null, noteDrag = null, noteN = 0;
+function boardResize() {
+  const d = devicePixelRatio || 1;
+  bc.width = Math.round(innerWidth * d); bc.height = Math.round(innerHeight * d);
+  bx.setTransform(d, 0, 0, d, 0, 0); redraw();
+}
+addEventListener("resize", () => role === "board" && boardResize());
+function strokeStyle(st) {
+  bx.globalCompositeOperation = st.c === "erase" ? "destination-out" : "source-over";
+  bx.strokeStyle = st.c === "erase" ? "#000" : st.c; bx.lineWidth = st.c === "erase" ? 36 : 4; bx.lineCap = bx.lineJoin = "round";
+}
+function drawStroke(st) {
+  const W = innerWidth, H = innerHeight, q = st.pts; if (!q.length) return;
+  strokeStyle(st); bx.beginPath(); bx.moveTo(q[0][0] * W, q[0][1] * H);
+  for (let k = 1; k < q.length - 1; k++) { const mx = (q[k][0] + q[k + 1][0]) / 2 * W, my = (q[k][1] + q[k + 1][1]) / 2 * H; bx.quadraticCurveTo(q[k][0] * W, q[k][1] * H, mx, my); }
+  const l = q[q.length - 1]; bx.lineTo(l[0] * W + 0.01, l[1] * H); bx.stroke();
+  bx.globalCompositeOperation = "source-over";
+}
+function redraw() { bx.clearRect(0, 0, innerWidth, innerHeight); strokes.forEach(drawStroke); }
+function penDown(x, y) { curStroke = { c: pen, pts: [[x / innerWidth, y / innerHeight]] }; strokes.push(curStroke); }
+function penMove(x, y) {
+  if (!curStroke) return;
+  const q = curStroke.pts, a = q[q.length - 1], nx = x / innerWidth, ny = y / innerHeight;
+  if (Math.hypot((nx - a[0]) * innerWidth, (ny - a[1]) * innerHeight) < 1.5) return;
+  q.push([nx, ny]);
+  strokeStyle(curStroke); bx.beginPath(); bx.moveTo(a[0] * innerWidth, a[1] * innerHeight); bx.lineTo(x, y); bx.stroke();
+  bx.globalCompositeOperation = "source-over";
+}
+function penUp() { if (curStroke) { curStroke = null; redraw(); } }
+$("btools").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if (!b) return;
+  pen = b.dataset.c;
+  for (const x of $("btools").querySelectorAll("[data-c]")) x.setAttribute("aria-pressed", x === b);
+});
+$("b-undo").onclick = () => { strokes.pop(); redraw(); };
+$("b-clear").onclick = () => { strokes.length = 0; redraw(); notesEl.textContent = ""; toast("Đã xoá bảng"); };
+$("b-note").onclick = () => addNote(false);
+$("b-panel").onclick = () => addNote(true);
+$("b-share").onclick = () => openShare();
+$("b-cam").onclick = async () => { try { await becomeCam(); } catch (e) { toast(camErr(e)); } };
+function addNote(panel) {
+  noteN++;
+  const n = document.createElement("div"); n.className = "note" + (panel ? " npanel" : "");
+  const head = document.createElement("div"); head.className = "nhead";
+  const t = document.createElement("span"); t.textContent = (panel ? "Panel " : "Ghi chú ") + noteN;
+  const x = document.createElement("button"); x.className = "gbtn"; x.textContent = "×"; x.setAttribute("aria-label", "Xoá");
+  x.onclick = () => n.remove();
+  head.append(t, x);
+  const body = document.createElement("div"); body.className = "nbody"; body.contentEditable = "true";
+  body.textContent = panel ? "Nội dung panel\n• Việc cần làm\n• Ghi chú thêm" : "Viết gì đó…";
+  n.append(head, body); notesEl.append(n);
+  const w = panel ? 280 : 200, h = panel ? 190 : 150;
+  const px = innerWidth / 2 - w / 2 + ((noteN * 37) % 160) - 80, py = innerHeight / 2 - h / 2 + ((noteN * 53) % 140) - 70;
+  moveNote(n, px, py);
+  head.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    const r = n.getBoundingClientRect(); noteDrag = { n, dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+    head.setPointerCapture(e.pointerId); n.classList.add("drag"); notesEl.append(n);
+  });
+  head.addEventListener("pointermove", e => { if (noteDrag?.id === e.pointerId) moveNote(n, e.clientX - noteDrag.dx, e.clientY - noteDrag.dy); });
+  head.addEventListener("pointerup", () => { if (noteDrag) { noteDrag.n.classList.remove("drag"); noteDrag = null; } });
+  return n;
+}
+function moveNote(n, x, y) {
+  x = clamp(x, -n.offsetWidth + 60, innerWidth - 60); y = clamp(y, 0, innerHeight - 40);
+  n.style.left = x + "px"; n.style.top = y + "px";
+}
+// Chuột / cảm ứng trên bảng
+bc.addEventListener("pointerdown", e => { bc.setPointerCapture(e.pointerId); penDown(e.clientX, e.clientY); });
+bc.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") penMove(e.clientX, e.clientY); });
+bc.addEventListener("pointerup", penUp); bc.addEventListener("pointercancel", penUp);
+
+// Con trỏ tay (từ camera của máy kia) trên bảng: chụm để vẽ hoặc kéo ghi chú, chỉ ngón trỏ để bấm nút
+let rPinch = false;
+function boardPointer(x, y, pinch, pointing) {
+  document.querySelectorAll("#board .hot, #extbar .hot, .panel .hot").forEach(e => e.classList.remove("hot"));
+  const now = performance.now();
+  if (x === null) { if (rPinch) endRemotePinch(); rPinch = false; setDwell(null, now, $("rcur")); return; }
+  if (pinch) {
+    setDwell(null, now, $("rcur"));
+    if (!rPinch) {
+      rPinch = true;
+      const el = document.elementFromPoint(x, y), n = el?.closest(".note");
+      if (n && !el.closest("button")) { const r = n.getBoundingClientRect(); noteDrag = { n, dx: x - r.left, dy: y - r.top, id: "hand" }; n.classList.add("drag"); notesEl.append(n); }
+      else if (el === bc) penDown(x, y);
+    } else if (noteDrag?.id === "hand") moveNote(noteDrag.n, x - noteDrag.dx, y - noteDrag.dy);
+    else penMove(x, y);
+    return;
+  }
+  if (rPinch) { endRemotePinch(); rPinch = false; }
+  let target = null;
+  if (pointing) for (const b of gTargets()) if (hit(b, x, y, 4)) { target = b; break; }
+  if (target) target.classList.add("hot");
+  const fired = setDwell(target, now, $("rcur"));
+  if (fired) fired.click();
+}
+function endRemotePinch() { penUp(); if (noteDrag?.id === "hand") { noteDrag.n.classList.remove("drag"); noteDrag = null; } }
+
 // ---------- Kết nối màn hình: mở rộng sang màn hình thứ 2 ----------
 // Hai trình duyệt nối trực tiếp với nhau bằng WebRTC (PeerJS); máy chủ PeerJS chỉ dùng để hai bên tìm thấy nhau.
 const PEER_JS = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
 const QR_JS = "https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js";
 const joinId = new URLSearchParams(location.search).get("join");
-const ext = { on: false, side: 0, peer: null, conn: null, call: null, stream: null, comp: null,
-  win: { x: 0.5, y: 0.4 }, winDrag: false, off: [0, 0], tCur: 0, tWin: 0, rc: null };
+const ext = { on: false, side: 0, peer: null, conn: null, call: null, stream: null, comp: null, tCur: 0, lx: 0 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const num = v => (Number.isFinite(+v) ? +v : 0);
 function loadScript(src) {
@@ -655,7 +800,9 @@ async function openShare() {
       $("share-qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
       $("share-link").textContent = url;
       $("share-qr").classList.remove("hidden"); $("share-link").classList.remove("hidden");
-      $("share-st").textContent = "Trên màn hình 2, quét mã QR hoặc mở link này. Bạn sẽ được hỏi xác nhận trước khi bắt đầu.";
+      $("share-st").textContent = role === "cam"
+        ? "Trên màn hình 2, quét mã QR hoặc mở link này. Màn hình 2 không cần camera. Bạn sẽ được hỏi xác nhận trước khi bắt đầu."
+        : "Máy này không dùng camera, nên màn hình 2 cần có camera. Quét mã QR hoặc mở link trên màn hình 2.";
     });
     peer.on("connection", c => {
       if (ext.conn) { c.on("open", () => { c.send({ t: "busy" }); setTimeout(() => c.close(), 500); }); return; }
@@ -686,23 +833,28 @@ function onData(d) {
     $("ask-dev").textContent = String(d.dev || "Một thiết bị").slice(0, 40);
     showPanel("ask");
   } else if (d.t === "accept" && joinId && !ext.on) {
-    if (d.win) ext.win = { x: clamp(num(d.win.x), 0, 2), y: clamp(num(d.win.y), 0, 1) };
     startExt(1); onCall(ext.peer.call(joinId, compStream()));
+    if (!d.hostCam) { // màn hình 1 không có camera: máy này phải bật camera
+      showPanel("wait"); $("wait-st").textContent = "Màn hình 1 không dùng camera. Hãy bật camera của máy này để điều khiển bằng cử chỉ.";
+      $("wait-acts").classList.remove("hidden");
+    }
   } else if (d.t === "reject") { $("wait-st").textContent = "Màn hình 1 đã từ chối kết nối."; ext.conn?.close(); ext.conn = null; }
   else if (d.t === "busy") { $("wait-st").textContent = "Màn hình 1 đang kết nối với thiết bị khác."; }
-  else if (d.t === "cur") remoteCur(num(d.x), num(d.y), !!d.p);
-  else if (d.t === "win" && !ext.winDrag) { ext.win = { x: clamp(num(d.x), 0, 2), y: clamp(num(d.y), 0, 1) }; renderWin(); }
+  else if (d.t === "cur") remoteCur(num(d.x), num(d.y), !!d.p, !!d.pt);
+  else if (d.t === "role") { if (num(d.cam) !== ext.side && role === "cam") becomeBoard(); else roleChanged(); }
+  else if (d.t === "want-cam") { if (role === "board") claimCam(true); }
+  else if (d.t === "nocam") toast("Máy bên kia không bật được camera");
   else if (d.t === "bye") endExt("Màn hình bên kia đã ngắt kết nối");
 }
-$("ask-yes").onclick = () => { send({ t: "accept", win: ext.win }); startExt(0); };
+$("ask-yes").onclick = () => { send({ t: "accept", hostCam: role === "cam" }); startExt(0); };
 $("ask-no").onclick = () => {
   send({ t: "reject" }); const c = ext.conn; ext.conn = null; setTimeout(() => c?.close(), 400);
   showPanel("share"); toast("Đã từ chối");
 };
 
-// Màn hình 2: mở link mời
+// Màn hình 2: mở link mời (không xin camera trước)
 async function joinHost() {
-  showPanel("wait"); $("wait-st").textContent = "Đang kết nối tới màn hình 1…";
+  showPanel("wait"); $("wait-acts").classList.add("hidden"); $("wait-st").textContent = "Đang kết nối tới màn hình 1…";
   try { await loadScript(PEER_JS); } catch (e) { $("wait-st").textContent = e.message; return; }
   ext.side = 1;
   const peer = ext.peer = new Peer(window.SMARTCAM_PEER || {});
@@ -710,18 +862,41 @@ async function joinHost() {
     const c = peer.connect(joinId, { reliable: true }); wire(c);
     c.on("open", () => { c.send({ t: "hello", dev: devName() }); $("wait-st").textContent = "Đang chờ màn hình 1 xác nhận…"; });
   });
+  peer.on("call", call => { call.answer(compStream()); onCall(call); });
   peer.on("error", e => {
     $("wait-st").textContent = e.type === "peer-unavailable" ? "Link không còn hiệu lực. Hãy xin link mới từ màn hình 1." : "Lỗi kết nối (" + e.type + ").";
   });
 }
+$("wait-cam").onclick = () => claimCam(false);
+$("wait-close").onclick = () => showPanel(null);
 
+// Nhận vai trò camera về máy này (máy kia sẽ chuyển sang bảng thông minh)
+async function claimCam(asked) {
+  try {
+    await becomeCam(); showPanel(null);
+    send({ t: "role", cam: ext.side });
+  } catch (e) {
+    toast(camErr(e));
+    if (asked) send({ t: "nocam" });
+  }
+}
+$("ext-swap").onclick = () => { if (role === "cam") { send({ t: "want-cam" }); toast("Đang chuyển camera sang máy kia…"); } else claimCam(false); };
+
+function roleChanged() {
+  document.querySelectorAll("#btools .solo").forEach(b => b.classList.toggle("hidden", ext.on));
+  $("ext-swap").textContent = role === "cam" ? "Chuyển camera" : "Dùng camera này";
+  if (ext.on) {
+    const me = ext.side + 1, other = 2 - ext.side;
+    $("ext-lbl").textContent = `Màn hình ${me}` + (role === "board" ? " · bảng" : " · camera");
+    $("pip-lbl").textContent = "Màn hình " + other;
+  }
+  $("rcur").style.display = "none";
+}
 function startExt(side) {
   ext.on = true; ext.side = side; showPanel(null); toggleMenu(false);
-  const me = side + 1, other = 2 - side;
-  $("ext-lbl").textContent = `Màn hình ${me} · đã nối với màn hình ${other}`;
-  $("pip-lbl").textContent = "Màn hình " + other; $("rcur-lbl").textContent = "Tay màn hình " + other;
-  ["extbar", "pip", "win"].forEach(i => $(i).classList.remove("hidden"));
-  renderWin(); toast("Đã mở rộng màn hình");
+  $("rcur-lbl").textContent = "Tay từ màn hình " + (2 - side);
+  ["extbar", "pip"].forEach(i => $(i).classList.remove("hidden"));
+  roleChanged(); toast("Đã mở rộng màn hình");
 }
 function onCall(call) {
   ext.call = call;
@@ -731,16 +906,17 @@ function endExt(msg) {
   if (!ext.on && !ext.conn && !msg) return;
   send({ t: "bye" });
   try { ext.call?.close(); } catch {} try { ext.conn?.close(); } catch {}
-  ext.call = ext.conn = null; ext.on = false; ext.winDrag = false;
-  ["extbar", "pip", "win"].forEach(i => $(i).classList.add("hidden")); $("rcur").style.display = "none";
+  ext.call = ext.conn = null; ext.on = false; boardPointer(null);
+  ["extbar", "pip"].forEach(i => $(i).classList.add("hidden")); $("rcur").style.display = "none";
   $("pip-v").srcObject = null;
-  if (joinId) { showPanel("wait"); $("wait-st").textContent = msg || "Đã ngắt kết nối."; }
+  if (joinId) { showPanel("wait"); $("wait-acts").classList.add("hidden"); $("wait-st").textContent = msg || "Đã ngắt kết nối."; }
   else { showPanel(null); ext.peer?.destroy(); ext.peer = null; }
+  roleChanged();
   if (msg) toast(msg);
 }
 $("ext-end").onclick = () => endExt("Đã ngắt kết nối");
 
-// Hình nhỏ gửi sang màn hình bên kia: video + hiệu ứng + cửa sổ chung + con trỏ
+// Hình nhỏ gửi sang màn hình bên kia
 function compStream() {
   if (!ext.comp) {
     ext.comp = document.createElement("canvas"); ext.comp.width = 320; ext.comp.height = 240;
@@ -749,52 +925,48 @@ function compStream() {
   return ext.stream;
 }
 function drawComp() {
-  const c = ext.comp; if (!c || !video.videoWidth) return;
-  const g = c.getContext("2d"), W = c.width, H = c.height, vw = video.videoWidth, vh = video.videoHeight;
-  const sc = Math.max(W / vw, H / vh), dw = vw * sc, dh = vh * sc;
-  g.save(); if (facing === "user") { g.translate(W, 0); g.scale(-1, 1); }
-  g.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh); g.drawImage(cv, (W - dw) / 2, (H - dh) / 2, dw, dh); g.restore();
-  const wx = ext.win.x - ext.side;
-  if (wx > -0.5 && wx < 1.5) {
-    const ww = 240 / innerWidth * W, wh = 160 / innerHeight * H;
-    g.fillStyle = "rgba(70,160,245,.9)"; g.fillRect(wx * W - ww / 2, ext.win.y * H - wh / 2, ww, wh);
+  const c = ext.comp; if (!c) return;
+  const g = c.getContext("2d"), W = c.width, H = c.height;
+  if (role === "cam") {
+    if (!video.videoWidth) return;
+    const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(W / vw, H / vh), dw = vw * sc, dh = vh * sc;
+    g.save(); if (facing === "user") { g.translate(W, 0); g.scale(-1, 1); }
+    g.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh); g.drawImage(cv, (W - dw) / 2, (H - dh) / 2, dw, dh); g.restore();
+    if (cur.style.display === "block") { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(ext.lx / innerWidth * W, cy / innerHeight * H, 6, 0, 7); g.stroke(); }
+  } else {
+    const sc = Math.max(W / innerWidth, H / innerHeight), ox = (W - innerWidth * sc) / 2, oy = (H - innerHeight * sc) / 2;
+    g.fillStyle = "#f6f5f1"; g.fillRect(0, 0, W, H);
+    g.drawImage(bc, ox, oy, innerWidth * sc, innerHeight * sc);
+    for (const n of notesEl.children) {
+      const r = n.getBoundingClientRect(), panel = n.classList.contains("npanel");
+      g.fillStyle = panel ? "#fff" : "#ffe27a"; g.fillRect(ox + r.left * sc, oy + r.top * sc, r.width * sc, r.height * sc);
+      if (panel) { g.fillStyle = "#2f7cf6"; g.fillRect(ox + r.left * sc, oy + r.top * sc, r.width * sc, 34 * sc); }
+      g.fillStyle = "#1d1d1f"; g.font = "9px sans-serif";
+      g.fillText(n.querySelector(".nbody").textContent.slice(0, 24), ox + (r.left + 10) * sc, oy + (r.top + 60) * sc);
+    }
+    const rc = $("rcur"); if (rc.style.display === "block") { g.strokeStyle = "#ff63e4"; g.lineWidth = 2; g.beginPath(); g.arc(ox + rcx * sc, oy + rcy * sc, 6, 0, 7); g.stroke(); }
   }
-  if (cur.style.display === "block") { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(ext.lx / innerWidth * W, cy / innerHeight * H, 6, 0, 7); g.stroke(); }
 }
+setInterval(() => { if (ext.on && role === "board") drawComp(); }, 66);
 
-function sendCur(x, y, p) {
-  const now = performance.now(); if (now - ext.tCur < 40 && x >= 0) return; ext.tCur = now;
-  send({ t: "cur", x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, p });
+function sendCur(x, y, p, pt) {
+  const now = performance.now(); if (now - ext.tCur < 30 && x >= 0) return; ext.tCur = now;
+  send({ t: "cur", x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, p, pt });
 }
-function remoteCur(x, y, p) {
+let rcx = 0, rcy = 0;
+function remoteCur(x, y, p, pt) {
   const el = $("rcur");
-  if (x < 0 || Math.floor(x) !== ext.side) { el.style.display = "none"; return; }
+  if (x < 0 || Math.floor(x) !== ext.side) { el.style.display = "none"; if (role === "board") boardPointer(null); return; }
+  rcx = (x - ext.side) * innerWidth; rcy = y * innerHeight;
   el.style.display = "block"; el.classList.toggle("pinch", p);
-  el.style.transform = `translate(${(x - ext.side) * innerWidth}px,${y * innerHeight}px)`;
+  el.style.transform = `translate(${rcx}px,${rcy}px)`;
+  if (role === "board") boardPointer(rcx, rcy, p, pt);
 }
-function renderWin() {
-  const w = ext.win, el = $("win");
-  el.style.transform = `translate(${(w.x - ext.side) * innerWidth - 120}px,${w.y * innerHeight - 80}px)`;
-  el.classList.toggle("drag", ext.winDrag);
-  $("win-st").textContent = `Đang ở màn hình ${Math.floor(Math.min(1.999, w.x)) + 1}. Chụm ngón cái và ngón trỏ để kéo sang màn hình bên kia.`;
-}
-function dragWin(X, Y, pinch) {
-  const w = ext.win;
-  if (pinch) {
-    if (!ext.winDrag && Math.abs(X - w.x) < 120 / innerWidth && Math.abs(Y - w.y) < 80 / innerHeight) { ext.winDrag = true; ext.off = [w.x - X, w.y - Y]; }
-    if (!ext.winDrag) return false;
-    w.x = clamp(X + ext.off[0], 0.04, 1.96); w.y = clamp(Y + ext.off[1], 0.08, 0.92); renderWin();
-    const now = performance.now(); if (now - ext.tWin > 40) { ext.tWin = now; send({ t: "win", x: w.x, y: w.y }); }
-    return true;
-  }
-  if (ext.winDrag) { ext.winDrag = false; renderWin(); send({ t: "win", x: w.x, y: w.y }); }
-  return false;
-}
-addEventListener("resize", () => ext.on && renderWin());
 addEventListener("pagehide", () => send({ t: "bye" }));
 if (joinId) {
-  $("start").textContent = "Bật camera và kết nối";
-  $("intro").querySelector("p").textContent = "Bạn đang mở link để trở thành màn hình 2. Sau khi bật camera, màn hình 1 sẽ được hỏi xác nhận.";
+  $("start").textContent = "Kết nối làm màn hình 2";
+  $("nocam").parentElement.classList.add("hidden");
+  $("intro").querySelector("p").textContent = "Bạn đang mở link để trở thành màn hình 2. Máy này không cần camera: nó sẽ hiện bảng thông minh để vẽ và ghi chú. Màn hình 1 sẽ được hỏi xác nhận.";
 }
 
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
