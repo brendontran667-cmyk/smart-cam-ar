@@ -148,6 +148,31 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #fguide.ok{border-color:var(--acc);border-style:solid}
 #user{position:fixed;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 48px);z-index:3;min-height:40px;font-size:13px;display:flex;align-items:center;gap:8px;padding:0 12px 0 4px;background:var(--panel)}
 #user img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+/* Nghe nhạc */
+#music{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(94vw,520px);max-height:86vh;display:flex;flex-direction:column;padding:0;overflow:hidden}
+#music .mhead{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;cursor:grab;border-bottom:1px solid rgba(255,255,255,.08)}
+#music .mhead h2{flex:1;margin:0;font-size:17px}
+#music .mhead .gbtn{min-height:40px;padding:0 14px}
+#m-form{display:flex;gap:6px;padding:10px}
+#m-q{flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ink)}
+#m-form .gbtn{min-height:44px;padding:0 14px}
+#m-form .gbtn.rec{background:#ff4d6d;border-color:#ff4d6d}
+#m-player{position:relative;aspect-ratio:16/9;background:#000;flex:none}
+#m-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#m-player .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:16px}
+#m-ctl{display:flex;gap:6px;justify-content:center;padding:8px;flex-wrap:wrap}
+#m-ctl .gbtn{min-height:44px;padding:0 10px;font-size:13px;white-space:nowrap}
+#m-st{padding:0 14px;font-size:13px;color:var(--mute);min-height:1.2em}
+#m-st a{color:var(--acc)}
+#m-list{overflow-y:auto;padding:6px 10px 12px;flex:1;min-height:120px;overscroll-behavior:contain}
+.mres{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px;border-radius:12px;border:1px solid transparent;background:none;min-height:72px}
+.mres img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:#222}
+.mres b{display:block;font-size:14px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mres small{color:var(--mute);font-size:12px}
+.mres.hot,.mres:hover{background:rgba(255,255,255,.08);border-color:var(--acc)}
+.mres.on{background:rgba(46,230,166,.14)}
+.mres{position:relative;overflow:hidden}.mres::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--acc)}
+#m-key{display:flex;gap:6px;padding:0 10px 10px}
 #help{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:4;width:min(92vw,380px)}
 #help h2{font-size:15px;margin:0 0 6px}#help ul{margin:0;padding-left:18px}#help li{margin:2px 0}#help q{color:var(--acc)}
 .icon{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--panel);display:grid;place-items:center}
@@ -221,6 +246,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <li><q>tắt hiệu ứng</q>, <q>đổi camera</q></li>
   <li><q>bật tay</q> / <q>tắt tay</q></li>
   <li><q>bảng trắng</q> / <q>đóng bảng</q></li>
+  <li><q>nghe nhạc</q>, <q>mở bài</q> Hà Nội mùa thu</li>
   <li><q>hiện điểm</q> / <q>ẩn điểm</q>, <q>xoá phụ đề</q></li>
  </ul>
  <p id="micnote" style="margin:8px 0 0;color:var(--mute)">Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google trên Chrome, Apple trên Safari) để chuyển thành chữ.</p>
@@ -229,7 +255,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div id="menu" class="hidden" role="menu">
  <button role="menuitem" data-f="Trợ lí AI"><b>A</b><span>Nói chuyện với trợ lí AI<small>Sắp có</small></span></button>
  <button role="menuitem" data-f="Kết nối màn hình"><b>B</b><span>Kết nối màn hình<small>Mở rộng sang màn hình thứ 2</small></span></button>
- <button role="menuitem" data-f="Nghe nhạc"><b>C</b><span>Nghe nhạc<small>Sắp có</small></span></button>
+ <button role="menuitem" data-f="Nghe nhạc"><b>C</b><span>Nghe nhạc<small>Tìm và phát nhạc YouTube</small></span></button>
  <button role="menuitem" data-f="Bảng trắng"><b>D</b><span>Tạo bảng trắng<small>Vẽ và ghi chú bằng cử chỉ tay</small></span></button>
  <button role="menuitem" data-f="Bộ lọc"><b>E</b><span>Bộ lọc AR<small>Lưới 3D, kính râm, tai mèo…</small></span></button>
  <button role="menuitem" data-f="Tài khoản"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Tài khoản của tôi<small>Thông tin, đăng xuất</small></span></button>
@@ -323,6 +349,15 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button class="gbtn ok solo" id="b-share">Kết nối màn hình 2</button>
   <button class="gbtn solo" id="b-cam">Bật camera</button>
  </div>
+</div>
+<div class="card hidden" id="music" data-drag role="dialog" aria-label="Nghe nhạc">
+ <div class="mhead"><h2>Nghe nhạc</h2><button class="gbtn no" id="m-close">Đóng</button></div>
+ <form id="m-form"><input id="m-q" placeholder="Tìm bài hát, ca sĩ…" enterkeyhint="search" autocomplete="off"><button type="button" class="gbtn" id="m-mic" aria-label="Tìm bằng giọng nói"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="gbtn ok" id="m-go">Tìm</button></form>
+ <div id="m-player"><div class="ph">Tìm một bài rồi chỉ ngón trỏ vào kết quả (giữ 0,8 giây) để phát.</div></div>
+ <div id="m-ctl"><button class="gbtn" id="m-prev">Bài trước</button><button class="gbtn" id="m-pp">Tạm dừng</button><button class="gbtn" id="m-next">Bài tiếp</button><button class="gbtn" id="m-vdn">Nhỏ</button><button class="gbtn" id="m-vup">To</button></div>
+ <div id="m-st" role="status"></div>
+ <div id="m-key" class="hidden"><input id="m-keyin" placeholder="Dán YouTube API key khác" style="flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ink)"><button type="button" class="gbtn" id="m-keysave">Lưu</button></div>
+ <div id="m-list" class="scrolly"></div>
 </div>
 <div class="card hidden" id="bhelp">
  <h2>Lệnh giọng nói trên bảng</h2>
@@ -468,6 +503,7 @@ const CMDS = [
   [/tắt (theo dõi )?tay|ẩn tay/, () => setHands(false)],
   [/(bật|hiện) (theo dõi )?tay|theo dõi tay/, () => setHands(true)],
   [/đóng bảng|tắt bảng/, () => closeWB()],
+  [/nghe nhạc|mở nhạc|bật nhạc/, () => openMusic()],
   [/bảng trắng|mở bảng|tạo bảng/, () => openWB()],
   [/bộ lọc|hiệu ứng/, () => toggleFx(true)],
   [/hiện điểm|bật điểm/, () => setPts(true)],
@@ -476,7 +512,9 @@ const CMDS = [
 ];
 const NAMES = { glasses: "Kính râm", cat: "Tai mèo", mask: "Mặt nạ neon", contour: "Đường nét", mesh: "Lưới 3D", none: "Không hiệu ứng" };
 function runCmd(text) {
+  if (!$("music").classList.contains("hidden") && musicCmd(text)) return;
   if (!$("board").classList.contains("hidden") && boardCmd(text)) return;
+  { const m = text.trim().match(/^(?:mở|phát|nghe|bật)\s+(?:bài|nhạc|bài hát)\s+(.+)$/i); if (m) { openMusic(); musicSearch(m[1], true); return; } }
   const t = norm(text);
   for (const [re, fn] of CMDS) if (re.test(t)) { const before = mode; fn(); if (mode !== before) toast("Hiệu ứng: " + NAMES[mode]); return; }
 }
@@ -706,7 +744,7 @@ orb.addEventListener("pointermove", e => {
 orb.addEventListener("pointerup", () => { if (pd && !pd.moved) toggleMenu(); if (pd?.moved) savePos(); pd = null; orb.classList.remove("drag"); });
 orb.addEventListener("keydown", e => { if (e.key === "Escape") toggleMenu(false); });
 orb.onclick = e => { if (e.detail === 0) toggleMenu(); }; // bàn phím (Enter/Space)
-menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else feature(b); });
+menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Nghe nhạc") { toggleMenu(false); openMusic(); } else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else feature(b); });
 
 // Đổi toạ độ chuẩn hoá của video sang toạ độ màn hình (video đang object-fit: cover, có thể bị lật)
 function toScreen(p) {
@@ -758,7 +796,7 @@ function setDwell(target, now, ind = cur) {
   if (f >= 1) { consumed = target; target.style.removeProperty("--p"); return target; }
   return null;
 }
-const gTargets = () => [...document.querySelectorAll(".gbtn, #menu button")].filter(e => !e.closest(".hidden") && e.getClientRects().length);
+const gTargets = () => [...document.querySelectorAll(".gbtn, #menu button, .mres")].filter(e => !e.closest(".hidden") && e.getClientRects().length);
 function handUI(lm, gname) {
   document.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
   if (!lm || !handsOn) {
@@ -977,15 +1015,23 @@ new MutationObserver(ms => {
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
 addEventListener("resize", applyAll);
 let gdrag = null;
-const dragAt = (x, y) => [...document.querySelectorAll("[data-drag]")].filter(e => !e.closest(".hidden") && e.getClientRects().length).reverse().find(e => hit(e, x, y)) || null;
-function gStart(el, x, y) { const r = el.getBoundingClientRect(); gdrag = { el, dx: x - r.left, dy: y - r.top, moved: false }; el.classList.add("gdrag"); }
-function gMove(x, y) { if (gdrag) { gdrag.moved = true; placeAt(gdrag.el, x - gdrag.dx, y - gdrag.dy); } }
-function gEnd() { if (!gdrag) return; gdrag.el.classList.remove("gdrag"); if (gdrag.moved) saveLayout(gdrag.el); gdrag = null; }
+const dragAt = (x, y) => [...document.querySelectorAll(".scrolly")].find(e => !e.closest(".hidden") && hit(e, x, y)) || [...document.querySelectorAll("[data-drag]")].filter(e => !e.closest(".hidden") && e.getClientRects().length).reverse().find(e => hit(e, x, y)) || null;
+// Chụm tay trên danh sách = nắm và lướt (như vuốt trên điện thoại); chụm trên khối khác = kéo khối đó
+function gStart(el, x, y) {
+  if (el.classList.contains("scrolly")) { gdrag = { el, scroll: true, y0: y, s0: el.scrollTop }; return; }
+  const r = el.getBoundingClientRect(); gdrag = { el, dx: x - r.left, dy: y - r.top, moved: false }; el.classList.add("gdrag");
+}
+function gMove(x, y) {
+  if (!gdrag) return;
+  if (gdrag.scroll) { gdrag.el.scrollTop = gdrag.s0 - (y - gdrag.y0) * 1.8; return; }
+  gdrag.moved = true; placeAt(gdrag.el, x - gdrag.dx, y - gdrag.dy);
+}
+function gEnd() { if (!gdrag) return; if (!gdrag.scroll) { gdrag.el.classList.remove("gdrag"); if (gdrag.moved) saveLayout(gdrag.el); } gdrag = null; }
 // Chuột/cảm ứng: giữ và kéo phần nền của khối (không phải nút)
 let pdrag = null, swallow = false;
 document.addEventListener("pointerdown", e => {
   const el = e.target.closest("[data-drag]");
-  if (!el || el === orb || e.target.closest("input,select,textarea,[contenteditable],#btools button,#extbar button")) return;
+  if (!el || el === orb || e.target.closest("input,select,textarea,[contenteditable],#btools button,#extbar button,.scrolly,#m-player,#music button")) return;
   pdrag = { el, x: e.clientX, y: e.clientY, on: false };
 });
 document.addEventListener("pointermove", e => {
@@ -1288,6 +1334,95 @@ if (joinId) {
   $("start").textContent = "Kết nối làm màn hình 2";
   $("nocam").parentElement.classList.add("hidden");
   $("intro").querySelector("p").textContent = "Bạn đang mở link để trở thành màn hình 2. Máy này không cần camera: nó sẽ hiện bảng thông minh để vẽ và ghi chú. Màn hình 1 sẽ được hỏi xác nhận.";
+}
+
+// ---------- C. Nghe nhạc (YouTube) ----------
+// Tìm kiếm dùng YouTube Data API v3. Mặc định dùng API key của project Firebase; có thể dán key khác.
+const YT_KEY = () => { try { return localStorage.getItem("smartcam.ytkey") || FB.apiKey; } catch { return FB.apiKey; } };
+const mus = { items: [], idx: -1, playing: false, vol: 70 };
+const decodeHtml = t => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
+function openMusic() {
+  toggleMenu(false); $("music").classList.remove("hidden");
+  if (!mus.items.length) $("m-st").textContent = "Gõ hoặc bấm micro để tìm. Chụm tay trên danh sách để lướt, chỉ ngón trỏ giữ để chọn.";
+}
+function closeMusic() { ytCmd("pauseVideo"); $("music").classList.add("hidden"); }
+$("m-close").onclick = closeMusic;
+$("m-form").onsubmit = e => { e.preventDefault(); musicSearch($("m-q").value); };
+$("m-go").onclick = e => { e.preventDefault(); musicSearch($("m-q").value); };
+$("m-mic").onclick = async () => {
+  $("m-mic").classList.add("rec"); $("m-st").textContent = "Hãy nói tên bài hát hoặc ca sĩ…";
+  try { const t = await listenOnce(); $("m-q").value = t; musicSearch(t); } catch (e) { $("m-st").textContent = e.message; }
+  finally { $("m-mic").classList.remove("rec"); }
+};
+$("m-keysave").onclick = () => { const k = $("m-keyin").value.trim(); if (!k) return; try { localStorage.setItem("smartcam.ytkey", k); } catch {} $("m-key").classList.add("hidden"); musicSearch($("m-q").value); };
+async function musicSearch(q, autoplay) {
+  q = (q || "").trim(); if (!q) { $("m-q").focus(); return; }
+  $("m-q").value = q; $("m-st").textContent = "Đang tìm “" + q + "”…";
+  try {
+    const u = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&regionCode=VN&relevanceLanguage=vi&q=" + encodeURIComponent(q) + "&key=" + YT_KEY();
+    const r = await fetch(u), j = await r.json();
+    if (!r.ok) throw Object.assign(new Error(j.error?.message || "HTTP " + r.status), { status: r.status, reason: j.error?.errors?.[0]?.reason });
+    mus.items = (j.items || []).filter(it => it.id?.videoId).map(it => ({ id: it.id.videoId, title: decodeHtml(it.snippet.title), ch: decodeHtml(it.snippet.channelTitle), th: it.snippet.thumbnails?.medium?.url || "" }));
+    mus.idx = -1; renderResults();
+    $("m-st").textContent = mus.items.length ? mus.items.length + " kết quả. Chỉ ngón trỏ vào bài (giữ 0,8 giây) để phát." : "Không tìm thấy bài nào.";
+    if (autoplay && mus.items.length) playAt(0);
+  } catch (e) {
+    const st = $("m-st"); st.textContent = "";
+    if (e.status === 403 || e.status === 400) {
+      st.append("Chưa tìm được: API key chưa được bật YouTube Data API v3 (" + (e.reason || e.message) + "). Bật API này cho project Firebase ");
+      const a = document.createElement("a"); a.href = "https://console.cloud.google.com/apis/library/youtube.googleapis.com?project=" + FB.projectId; a.target = "_blank"; a.rel = "noopener"; a.textContent = "tại đây";
+      st.append(a, ", hoặc dán một API key khác bên dưới."); $("m-key").classList.remove("hidden");
+    } else st.textContent = "Không tìm được, hãy kiểm tra mạng (" + e.message + ").";
+  }
+}
+function renderResults() {
+  const L = $("m-list"); L.textContent = ""; L.scrollTop = 0;
+  mus.items.forEach((it, i) => {
+    const b = document.createElement("button"); b.className = "mres"; b.type = "button"; b.dataset.i = i;
+    const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.src = it.th;
+    const tx = document.createElement("span"), t = document.createElement("b"), c = document.createElement("small");
+    t.textContent = it.title; c.textContent = it.ch; tx.append(t, c); b.append(img, tx);
+    b.onclick = () => playAt(i); L.append(b);
+  });
+}
+function playAt(i) {
+  if (i < 0 || i >= mus.items.length) return;
+  mus.idx = i; const it = mus.items[i];
+  const f = document.createElement("iframe");
+  f.allow = "autoplay; encrypted-media; picture-in-picture"; f.title = it.title; f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.id)}?autoplay=1&enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
+  f.onload = () => ytCmd("setVolume", [mus.vol]);
+  $("m-player").textContent = ""; $("m-player").append(f);
+  mus.playing = true; $("m-pp").textContent = "Tạm dừng";
+  document.querySelectorAll(".mres").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  $("m-st").textContent = "Đang phát: " + it.title;
+}
+function ytCmd(func, args = []) { const f = $("m-player").querySelector("iframe"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"); }
+function playPause(force) {
+  if (mus.idx < 0) { if (mus.items.length) playAt(0); return; }
+  mus.playing = force ?? !mus.playing; ytCmd(mus.playing ? "playVideo" : "pauseVideo"); $("m-pp").textContent = mus.playing ? "Tạm dừng" : "Phát";
+}
+const setVol = d => { mus.vol = clamp(mus.vol + d, 0, 100); ytCmd("setVolume", [mus.vol]); ytCmd("unMute"); toast("Âm lượng " + mus.vol); };
+$("m-pp").onclick = () => playPause();
+$("m-next").onclick = () => playAt(mus.idx + 1 < mus.items.length ? mus.idx + 1 : 0);
+$("m-prev").onclick = () => playAt(Math.max(0, mus.idx - 1));
+$("m-vup").onclick = () => setVol(15);
+$("m-vdn").onclick = () => setVol(-15);
+function musicCmd(raw) {
+  const t = raw.trim().replace(/[.!?]+$/, ""), l = t.toLowerCase(); let m;
+  if ((m = l.match(/^(?:tìm|tìm kiếm|kiếm)\s+(?:bài\s+|bài hát\s+)?(.+)$/))) { musicSearch(t.slice(t.length - m[1].length)); return true; }
+  if ((m = l.match(/^(?:mở|phát|nghe|bật)\s+(?:bài|bài hát|nhạc)\s+(.+)$/))) { musicSearch(t.slice(t.length - m[1].length), true); return true; }
+  if ((m = l.match(/^(?:phát|chọn|mở)\s+(?:bài\s+)?(?:số\s+)?(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)$/))) { playAt(numOf(m[1]) - 1); return true; }
+  if (/^(tạm dừng|dừng|dừng lại|pause)$/.test(l)) { playPause(false); return true; }
+  if (/^(phát|tiếp tục|phát tiếp|play)$/.test(l)) { playPause(true); return true; }
+  if (/^(bài tiếp|bài tiếp theo|chuyển bài|bài sau|tiếp theo)$/.test(l)) { $("m-next").click(); return true; }
+  if (/^(bài trước|quay lại)$/.test(l)) { $("m-prev").click(); return true; }
+  if (/^(to lên|tăng âm lượng|lớn lên)/.test(l)) { setVol(15); return true; }
+  if (/^(nhỏ xuống|giảm âm lượng|bé lại)/.test(l)) { setVol(-15); return true; }
+  if (/^(lướt|cuộn)\s+(xuống|tiếp)/.test(l)) { $("m-list").scrollBy({ top: 240, behavior: "smooth" }); return true; }
+  if (/^(lướt|cuộn)\s+lên/.test(l)) { $("m-list").scrollBy({ top: -240, behavior: "smooth" }); return true; }
+  if (/^(đóng|tắt)\s+(nhạc|trình phát)/.test(l)) { closeMusic(); return true; }
+  return false;
 }
 
 // ---------- Tài khoản: đăng kí và đăng nhập bằng khuôn mặt ----------
