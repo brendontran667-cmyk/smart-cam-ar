@@ -51,7 +51,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mic[aria-pressed=true]{background:#ff4d6d;border-color:#ff4d6d;color:#fff;animation:pulse 1.4s ease-out infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,109,.6)}100%{box-shadow:0 0 0 16px rgba(255,77,109,0)}}
 @media(prefers-reduced-motion:reduce){#mic[aria-pressed=true]{animation:none}}
-#sub{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:3;width:min(92vw,640px);text-align:center;pointer-events:none}
+#sub{position:fixed;left:50%;bottom:220px;transform:translateX(-50%);z-index:3;width:min(92vw,640px);text-align:center;pointer-events:none}
 #sub span{display:inline;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(17px,4.4vw,22px);line-height:1.6;padding:3px 10px;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #sub i{font-style:normal;color:#b9c4cf}
 /* Nút nổi điều khiển bằng cử chỉ */
@@ -70,6 +70,31 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #cur{position:fixed;left:0;top:0;z-index:4;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;
  border:3px solid #fff;background:conic-gradient(var(--acc) var(--p,0%),transparent 0);box-shadow:0 0 0 2px rgba(0,0,0,.35);display:none}
 #cur.pinch{width:22px;height:22px;margin:-11px 0 0 -11px;background:#ffb547}
+/* Kết nối màn hình */
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(92vw,380px);padding:18px;text-align:center}
+.panel h2{font-size:20px;line-height:1.2;margin:0 0 8px}
+.panel p{margin:6px 0;color:var(--mute);font-size:14px}
+.panel .acts{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.gbtn{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);font-weight:600;position:relative;overflow:hidden}
+.gbtn.ok{background:var(--acc);color:#04130d;border-color:var(--acc)}
+.gbtn.no{border-color:#ff4d6d;color:#ffb3c0}
+.gbtn.hot{outline:3px solid #fff;outline-offset:2px}
+.gbtn::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--p,0%);background:#fff}
+#share-qr{width:184px;height:184px;margin:10px auto;background:#fff;border-radius:12px;padding:6px}
+#share-qr svg{width:100%;height:100%;display:block}
+#share-link{font-size:12px;color:var(--ink);word-break:break-all;background:rgba(255,255,255,.06);border-radius:8px;padding:6px 8px;margin:8px 0}
+#extbar{position:fixed;left:12px;bottom:168px;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px}
+#extbar .gbtn{min-height:40px;font-size:13px}
+#pip{position:fixed;left:12px;bottom:224px;z-index:3;width:min(34vw,240px);border-radius:12px;overflow:hidden;border:2px solid var(--acc);background:#000;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#pip video{position:static;display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+#pip span{position:absolute;left:6px;top:6px;font-size:11px;background:rgba(0,0,0,.65);padding:2px 8px;border-radius:999px}
+#win{position:fixed;left:0;top:0;z-index:3;width:240px;height:160px;padding:14px;border-radius:16px;pointer-events:none;
+ background:linear-gradient(160deg,rgba(92,200,255,.92),rgba(46,120,230,.92));color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#win h3{margin:0 0 6px;font-size:17px}#win p{margin:0;font-size:13px;line-height:1.4}
+#win.drag{outline:3px solid #ffb547}
+#rcur{position:fixed;left:0;top:0;z-index:4;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;border:3px solid #ff63e4;display:none}
+#rcur.pinch{background:#ff63e4}
+#rcur span{position:absolute;left:30px;top:-4px;font-size:11px;white-space:nowrap;background:rgba(0,0,0,.65);padding:1px 6px;border-radius:6px}
 #help{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:4;width:min(92vw,380px)}
 #help h2{font-size:15px;margin:0 0 6px}#help ul{margin:0;padding-left:18px}#help li{margin:2px 0}#help q{color:var(--acc)}
 .icon{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--panel);display:grid;place-items:center}
@@ -147,10 +172,31 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <button id="orb" class="hidden" aria-haspopup="true" aria-expanded="false" aria-label="Mở danh sách tính năng">Menu</button>
 <div id="menu" class="hidden" role="menu">
  <button role="menuitem" data-f="Trợ lí AI"><b>A</b><span>Nói chuyện với trợ lí AI<small>Sắp có</small></span></button>
- <button role="menuitem" data-f="Kết nối màn hình"><b>B</b><span>Kết nối màn hình<small>Sắp có</small></span></button>
+ <button role="menuitem" data-f="Kết nối màn hình"><b>B</b><span>Kết nối màn hình<small>Mở rộng sang màn hình thứ 2</small></span></button>
  <button role="menuitem" data-f="Nghe nhạc"><b>C</b><span>Nghe nhạc<small>Sắp có</small></span></button>
 </div>
 <div id="cur"></div>
+<div class="card panel hidden" id="share" role="dialog" aria-label="Kết nối màn hình 2">
+ <h2>Kết nối màn hình 2</h2>
+ <p id="share-st">Đang tạo link…</p>
+ <div id="share-qr" class="hidden"></div>
+ <div id="share-link" class="hidden"></div>
+ <div class="acts"><button class="gbtn ok" id="share-copy">Sao chép link</button><button class="gbtn" id="share-close">Đóng</button></div>
+</div>
+<div class="card panel hidden" id="ask" role="alertdialog" aria-label="Xác nhận kết nối">
+ <h2>Có thiết bị muốn kết nối</h2>
+ <p><b id="ask-dev"></b> muốn trở thành màn hình 2 của bạn.</p>
+ <p>Chỉ ngón trỏ vào nút và giữ, hoặc bấm trực tiếp.</p>
+ <div class="acts"><button class="gbtn ok" id="ask-yes">Chấp nhận</button><button class="gbtn no" id="ask-no">Từ chối</button></div>
+</div>
+<div class="card panel hidden" id="wait" role="status">
+ <h2>Màn hình 2</h2>
+ <p id="wait-st">Đang kết nối…</p>
+</div>
+<div class="card hidden" id="extbar"><span id="ext-lbl">Màn hình 1</span><button class="gbtn no" id="ext-end">Ngắt kết nối</button></div>
+<div id="pip" class="hidden"><video id="pip-v" playsinline muted autoplay></video><span id="pip-lbl">Màn hình 2</span></div>
+<div id="win" class="hidden"><h3>Cửa sổ chung</h3><p id="win-st">Chụm ngón cái và ngón trỏ để kéo cửa sổ này sang màn hình bên kia.</p></div>
+<div id="rcur"><span id="rcur-lbl">Tay màn hình 2</span></div>
 <div id="flash"></div>
 <div class="card" id="toast">Đã lưu ảnh</div>
 
@@ -195,6 +241,7 @@ $("start").onclick = async () => {
     $("intro").classList.add("hidden");
     ["stage", "hud", "bar", "orb"].forEach(i => $(i).classList.remove("hidden"));
     requestAnimationFrame(loop);
+    if (joinId) joinHost();
   } catch (e) {
     btn.disabled = false;
     err.textContent = e.name === "NotAllowedError" ? "Bạn đã từ chối quyền camera. Hãy cho phép trong cài đặt trình duyệt rồi thử lại."
@@ -313,6 +360,7 @@ function loop() {
   $("nf").textContent = faces.length; $("nh").textContent = nh;
   $("noface").style.display = faces.length || nh ? "none" : "block";
   if (faces.length) hud(res.faceBlendshapes?.[0], res.facialTransformationMatrixes?.[0]);
+  if (ext.on) drawComp();
   frames++;
   const now = performance.now();
   if (now - fpsT > 500) { $("fps").textContent = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
@@ -483,7 +531,7 @@ orb.addEventListener("pointermove", e => {
 orb.addEventListener("pointerup", () => { if (pd && !pd.moved) toggleMenu(); if (pd?.moved) savePos(); pd = null; orb.classList.remove("drag"); });
 orb.addEventListener("keydown", e => { if (e.key === "Escape") toggleMenu(false); });
 orb.onclick = e => { if (e.detail === 0) toggleMenu(); }; // bàn phím (Enter/Space)
-menu.addEventListener("click", e => { const b = e.target.closest("button"); if (b) feature(b); });
+menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else feature(b); });
 
 // Đổi toạ độ chuẩn hoá của video sang toạ độ màn hình (video đang object-fit: cover, có thể bị lật)
 function toScreen(p) {
@@ -520,11 +568,13 @@ function setDwell(target, now) {
   if (f >= 1) { consumed = target; target.style.removeProperty("--p"); return target; }
   return null;
 }
+const gTargets = () => [...document.querySelectorAll(".gbtn, #menu button")].filter(e => !e.closest(".hidden"));
 function handUI(lm) {
   document.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
   if (!lm || !handsOn) {
     cur.style.display = "none"; cx = -1;
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
+    if (ext.on) { dragWin(0, 0, false); sendCur(-1, 0, false); }
     setDwell(null, 0); consumed = null; return;
   }
   const pinch = isPinch(lm);
@@ -532,23 +582,219 @@ function handUI(lm) {
   const p = pinch ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[8];
   const [tx, ty] = toScreen(p);
   if (cx < 0) { cx = tx; cy = ty; } else { cx += (tx - cx) * 0.45; cy += (ty - cy) * 0.45; }
-  cur.style.display = "block"; cur.style.transform = `translate(${cx}px,${cy}px)`; cur.classList.toggle("pinch", pinch);
+  // Khi mở rộng: chiều ngang khung hình trải trên cả 2 màn hình (màn hình 1 bên trái, màn hình 2 bên phải)
+  let lx = cx, onLocal = true, X = 0, Y = cy / innerHeight;
+  if (ext.on) {
+    X = Math.min(1.999, Math.max(0, cx / innerWidth * 2));
+    onLocal = Math.floor(X) === ext.side; lx = (X - ext.side) * innerWidth;
+    sendCur(X, Y, pinch);
+  }
+  ext.lx = lx;
+  cur.style.display = onLocal ? "block" : "none"; cur.style.transform = `translate(${lx}px,${cy}px)`; cur.classList.toggle("pinch", pinch);
   const now = performance.now();
   if (pinch) {
     setDwell(null, now);
-    if (!dragging && hit(orb, cx, cy, 30)) { dragging = true; dragOff = [orbX - cx, orbY - cy]; orb.classList.add("drag"); }
-    if (dragging) placeOrb(cx + dragOff[0], cy + dragOff[1]);
+    if (ext.on && dragWin(X, Y, true)) return;
+    if (!dragging && onLocal && hit(orb, lx, cy, 30)) { dragging = true; dragOff = [orbX - lx, orbY - cy]; orb.classList.add("drag"); }
+    if (dragging) placeOrb(lx + dragOff[0], cy + dragOff[1]);
     return;
   }
+  if (ext.on) dragWin(X, Y, false);
   if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); consumed = orb; dwellT = orb; }
   let target = null;
-  if (isPointing(lm)) {
-    if (hit(orb, cx, cy, 12)) target = orb;
-    else if (!menu.classList.contains("hidden")) for (const b of menu.children) if (hit(b, cx, cy)) target = b;
+  if (onLocal && isPointing(lm)) {
+    if (hit(orb, lx, cy, 12)) target = orb;
+    else for (const b of gTargets()) if (hit(b, lx, cy, 4)) { target = b; break; }
   }
   if (target) target.classList.add("hot");
   const fired = setDwell(target, now);
-  if (fired === orb) toggleMenu(); else if (fired) feature(fired);
+  if (fired === orb) toggleMenu(); else if (fired) fired.click();
+}
+
+// ---------- Kết nối màn hình: mở rộng sang màn hình thứ 2 ----------
+// Hai trình duyệt nối trực tiếp với nhau bằng WebRTC (PeerJS); máy chủ PeerJS chỉ dùng để hai bên tìm thấy nhau.
+const PEER_JS = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
+const QR_JS = "https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js";
+const joinId = new URLSearchParams(location.search).get("join");
+const ext = { on: false, side: 0, peer: null, conn: null, call: null, stream: null, comp: null,
+  win: { x: 0.5, y: 0.4 }, winDrag: false, off: [0, 0], tCur: 0, tWin: 0, rc: null };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const num = v => (Number.isFinite(+v) ? +v : 0);
+function loadScript(src) {
+  return new Promise((ok, no) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const el = document.createElement("script"); el.src = src; el.onload = ok;
+    el.onerror = () => no(new Error("Không tải được thư viện kết nối. Hãy kiểm tra mạng."));
+    document.head.append(el);
+  });
+}
+const panels = ["share", "ask", "wait"];
+const showPanel = id => panels.forEach(k => $(k).classList.toggle("hidden", k !== id));
+const send = d => { try { if (ext.conn?.open) ext.conn.send(d); } catch {} };
+function devName() {
+  const u = navigator.userAgent;
+  const os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Điện thoại Android" : /Mac/.test(u) ? "Máy Mac" : /Windows/.test(u) ? "Máy Windows" : /Linux|CrOS/.test(u) ? "Máy Linux" : "Một thiết bị";
+  const br = /Edg\//.test(u) ? "Edge" : /Chrome\//.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : /Firefox\//.test(u) ? "Firefox" : "";
+  return os + (br ? " (" + br + ")" : "");
+}
+
+// Màn hình 1: tạo link mời
+async function openShare() {
+  toggleMenu(false);
+  if (ext.on) { toast("Đang mở rộng sang màn hình 2"); return; }
+  showPanel("share");
+  if (ext.peer && !ext.peer.destroyed) return;
+  $("share-st").textContent = "Đang tạo link…";
+  try {
+    await Promise.all([loadScript(PEER_JS), loadScript(QR_JS)]);
+    const id = "smartcam-" + Math.random().toString(36).slice(2, 10);
+    const peer = ext.peer = new Peer(id, window.SMARTCAM_PEER || {});
+    peer.on("open", () => {
+      const url = location.origin + location.pathname + "?join=" + id;
+      const q = qrcode(0, "M"); q.addData(url); q.make();
+      $("share-qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      $("share-link").textContent = url;
+      $("share-qr").classList.remove("hidden"); $("share-link").classList.remove("hidden");
+      $("share-st").textContent = "Trên màn hình 2, quét mã QR hoặc mở link này. Bạn sẽ được hỏi xác nhận trước khi bắt đầu.";
+    });
+    peer.on("connection", c => {
+      if (ext.conn) { c.on("open", () => { c.send({ t: "busy" }); setTimeout(() => c.close(), 500); }); return; }
+      wire(c);
+    });
+    peer.on("call", call => {
+      if (!ext.on || call.peer !== ext.conn?.peer) return call.close();
+      call.answer(compStream()); onCall(call);
+    });
+    peer.on("error", e => { $("share-st").textContent = "Lỗi kết nối (" + e.type + "). Hãy đóng và thử lại."; });
+  } catch (e) { $("share-st").textContent = e.message; }
+}
+$("share-copy").onclick = async () => {
+  const url = $("share-link").textContent; if (!url) return;
+  try { await navigator.clipboard.writeText(url); toast("Đã sao chép link"); } catch { toast("Không sao chép được, hãy dùng mã QR"); }
+};
+$("share-close").onclick = () => { showPanel(null); if (!ext.on && !ext.conn) { ext.peer?.destroy(); ext.peer = null; } };
+
+function wire(c) {
+  ext.conn = c;
+  c.on("data", onData);
+  c.on("close", () => endExt(ext.on ? "Màn hình bên kia đã ngắt kết nối" : null));
+  c.on("error", () => endExt("Mất kết nối"));
+}
+function onData(d) {
+  if (!d || typeof d !== "object") return;
+  if (d.t === "hello" && ext.side === 0 && !ext.on) {
+    $("ask-dev").textContent = String(d.dev || "Một thiết bị").slice(0, 40);
+    showPanel("ask");
+  } else if (d.t === "accept" && joinId && !ext.on) {
+    if (d.win) ext.win = { x: clamp(num(d.win.x), 0, 2), y: clamp(num(d.win.y), 0, 1) };
+    startExt(1); onCall(ext.peer.call(joinId, compStream()));
+  } else if (d.t === "reject") { $("wait-st").textContent = "Màn hình 1 đã từ chối kết nối."; ext.conn?.close(); ext.conn = null; }
+  else if (d.t === "busy") { $("wait-st").textContent = "Màn hình 1 đang kết nối với thiết bị khác."; }
+  else if (d.t === "cur") remoteCur(num(d.x), num(d.y), !!d.p);
+  else if (d.t === "win" && !ext.winDrag) { ext.win = { x: clamp(num(d.x), 0, 2), y: clamp(num(d.y), 0, 1) }; renderWin(); }
+  else if (d.t === "bye") endExt("Màn hình bên kia đã ngắt kết nối");
+}
+$("ask-yes").onclick = () => { send({ t: "accept", win: ext.win }); startExt(0); };
+$("ask-no").onclick = () => {
+  send({ t: "reject" }); const c = ext.conn; ext.conn = null; setTimeout(() => c?.close(), 400);
+  showPanel("share"); toast("Đã từ chối");
+};
+
+// Màn hình 2: mở link mời
+async function joinHost() {
+  showPanel("wait"); $("wait-st").textContent = "Đang kết nối tới màn hình 1…";
+  try { await loadScript(PEER_JS); } catch (e) { $("wait-st").textContent = e.message; return; }
+  ext.side = 1;
+  const peer = ext.peer = new Peer(window.SMARTCAM_PEER || {});
+  peer.on("open", () => {
+    const c = peer.connect(joinId, { reliable: true }); wire(c);
+    c.on("open", () => { c.send({ t: "hello", dev: devName() }); $("wait-st").textContent = "Đang chờ màn hình 1 xác nhận…"; });
+  });
+  peer.on("error", e => {
+    $("wait-st").textContent = e.type === "peer-unavailable" ? "Link không còn hiệu lực. Hãy xin link mới từ màn hình 1." : "Lỗi kết nối (" + e.type + ").";
+  });
+}
+
+function startExt(side) {
+  ext.on = true; ext.side = side; showPanel(null); toggleMenu(false);
+  const me = side + 1, other = 2 - side;
+  $("ext-lbl").textContent = `Màn hình ${me} · đã nối với màn hình ${other}`;
+  $("pip-lbl").textContent = "Màn hình " + other; $("rcur-lbl").textContent = "Tay màn hình " + other;
+  ["extbar", "pip", "win"].forEach(i => $(i).classList.remove("hidden"));
+  renderWin(); toast("Đã mở rộng màn hình");
+}
+function onCall(call) {
+  ext.call = call;
+  call.on("stream", st => { const v = $("pip-v"); v.srcObject = st; v.play().catch(() => {}); });
+}
+function endExt(msg) {
+  if (!ext.on && !ext.conn && !msg) return;
+  send({ t: "bye" });
+  try { ext.call?.close(); } catch {} try { ext.conn?.close(); } catch {}
+  ext.call = ext.conn = null; ext.on = false; ext.winDrag = false;
+  ["extbar", "pip", "win"].forEach(i => $(i).classList.add("hidden")); $("rcur").style.display = "none";
+  $("pip-v").srcObject = null;
+  if (joinId) { showPanel("wait"); $("wait-st").textContent = msg || "Đã ngắt kết nối."; }
+  else { showPanel(null); ext.peer?.destroy(); ext.peer = null; }
+  if (msg) toast(msg);
+}
+$("ext-end").onclick = () => endExt("Đã ngắt kết nối");
+
+// Hình nhỏ gửi sang màn hình bên kia: video + hiệu ứng + cửa sổ chung + con trỏ
+function compStream() {
+  if (!ext.comp) {
+    ext.comp = document.createElement("canvas"); ext.comp.width = 320; ext.comp.height = 240;
+    ext.stream = ext.comp.captureStream(15);
+  }
+  return ext.stream;
+}
+function drawComp() {
+  const c = ext.comp; if (!c || !video.videoWidth) return;
+  const g = c.getContext("2d"), W = c.width, H = c.height, vw = video.videoWidth, vh = video.videoHeight;
+  const sc = Math.max(W / vw, H / vh), dw = vw * sc, dh = vh * sc;
+  g.save(); if (facing === "user") { g.translate(W, 0); g.scale(-1, 1); }
+  g.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh); g.drawImage(cv, (W - dw) / 2, (H - dh) / 2, dw, dh); g.restore();
+  const wx = ext.win.x - ext.side;
+  if (wx > -0.5 && wx < 1.5) {
+    const ww = 240 / innerWidth * W, wh = 160 / innerHeight * H;
+    g.fillStyle = "rgba(70,160,245,.9)"; g.fillRect(wx * W - ww / 2, ext.win.y * H - wh / 2, ww, wh);
+  }
+  if (cur.style.display === "block") { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(ext.lx / innerWidth * W, cy / innerHeight * H, 6, 0, 7); g.stroke(); }
+}
+
+function sendCur(x, y, p) {
+  const now = performance.now(); if (now - ext.tCur < 40 && x >= 0) return; ext.tCur = now;
+  send({ t: "cur", x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, p });
+}
+function remoteCur(x, y, p) {
+  const el = $("rcur");
+  if (x < 0 || Math.floor(x) !== ext.side) { el.style.display = "none"; return; }
+  el.style.display = "block"; el.classList.toggle("pinch", p);
+  el.style.transform = `translate(${(x - ext.side) * innerWidth}px,${y * innerHeight}px)`;
+}
+function renderWin() {
+  const w = ext.win, el = $("win");
+  el.style.transform = `translate(${(w.x - ext.side) * innerWidth - 120}px,${w.y * innerHeight - 80}px)`;
+  el.classList.toggle("drag", ext.winDrag);
+  $("win-st").textContent = `Đang ở màn hình ${Math.floor(Math.min(1.999, w.x)) + 1}. Chụm ngón cái và ngón trỏ để kéo sang màn hình bên kia.`;
+}
+function dragWin(X, Y, pinch) {
+  const w = ext.win;
+  if (pinch) {
+    if (!ext.winDrag && Math.abs(X - w.x) < 120 / innerWidth && Math.abs(Y - w.y) < 80 / innerHeight) { ext.winDrag = true; ext.off = [w.x - X, w.y - Y]; }
+    if (!ext.winDrag) return false;
+    w.x = clamp(X + ext.off[0], 0.04, 1.96); w.y = clamp(Y + ext.off[1], 0.08, 0.92); renderWin();
+    const now = performance.now(); if (now - ext.tWin > 40) { ext.tWin = now; send({ t: "win", x: w.x, y: w.y }); }
+    return true;
+  }
+  if (ext.winDrag) { ext.winDrag = false; renderWin(); send({ t: "win", x: w.x, y: w.y }); }
+  return false;
+}
+addEventListener("resize", () => ext.on && renderWin());
+addEventListener("pagehide", () => send({ t: "bye" }));
+if (joinId) {
+  $("start").textContent = "Bật camera và kết nối";
+  $("intro").querySelector("p").textContent = "Bạn đang mở link để trở thành màn hình 2. Sau khi bật camera, màn hình 1 sẽ được hỏi xác nhận.";
 }
 
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
