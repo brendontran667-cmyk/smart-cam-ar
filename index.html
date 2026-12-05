@@ -54,6 +54,22 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #sub{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:3;width:min(92vw,640px);text-align:center;pointer-events:none}
 #sub span{display:inline;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(17px,4.4vw,22px);line-height:1.6;padding:3px 10px;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #sub i{font-style:normal;color:#b9c4cf}
+/* Nút nổi điều khiển bằng cử chỉ */
+#orb{position:fixed;left:0;top:0;z-index:3;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.85);
+ background:radial-gradient(circle at 35% 30%,#7affd0,#14a678 70%);color:#04130d;font-weight:800;font-size:13px;touch-action:none;
+ box-shadow:0 6px 24px rgba(46,230,166,.45);transition:transform .15s,box-shadow .15s;will-change:left,top}
+#orb.hot{transform:scale(1.12)}#orb.drag{transform:scale(1.18);box-shadow:0 10px 34px rgba(46,230,166,.8)}
+#orb[aria-expanded=true]{background:radial-gradient(circle at 35% 30%,#fff,#9af5d6 70%)}
+#menu{position:fixed;z-index:3;display:flex;flex-direction:column;gap:10px;width:min(260px,70vw)}
+#menu button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:16px;text-align:left;
+ border:1px solid rgba(255,255,255,.18);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:relative;overflow:hidden}
+#menu button b{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:rgba(46,230,166,.16);color:var(--acc)}
+#menu button small{display:block;color:var(--mute);font-size:12px}
+#menu button.hot{border-color:var(--acc)}
+#menu button::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--acc)}
+#cur{position:fixed;left:0;top:0;z-index:4;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;
+ border:3px solid #fff;background:conic-gradient(var(--acc) var(--p,0%),transparent 0);box-shadow:0 0 0 2px rgba(0,0,0,.35);display:none}
+#cur.pinch{width:22px;height:22px;margin:-11px 0 0 -11px;background:#ffb547}
 #help{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:4;width:min(92vw,380px)}
 #help h2{font-size:15px;margin:0 0 6px}#help ul{margin:0;padding-left:18px}#help li{margin:2px 0}#help q{color:var(--acc)}
 .icon{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--panel);display:grid;place-items:center}
@@ -128,6 +144,13 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </ul>
  <p id="micnote" style="margin:8px 0 0;color:var(--mute)">Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google trên Chrome, Apple trên Safari) để chuyển thành chữ.</p>
 </div>
+<button id="orb" class="hidden" aria-haspopup="true" aria-expanded="false" aria-label="Mở danh sách tính năng">Menu</button>
+<div id="menu" class="hidden" role="menu">
+ <button role="menuitem" data-f="Trợ lí AI"><b>A</b><span>Nói chuyện với trợ lí AI<small>Sắp có</small></span></button>
+ <button role="menuitem" data-f="Kết nối màn hình"><b>B</b><span>Kết nối màn hình<small>Sắp có</small></span></button>
+ <button role="menuitem" data-f="Nghe nhạc"><b>C</b><span>Nghe nhạc<small>Sắp có</small></span></button>
+</div>
+<div id="cur"></div>
 <div id="flash"></div>
 <div class="card" id="toast">Đã lưu ảnh</div>
 
@@ -170,7 +193,7 @@ $("start").onclick = async () => {
     err.textContent = "Đang xin quyền camera…"; await openCam();
     err.textContent = "Đang tải mô hình khuôn mặt và bàn tay (~12 MB)…"; await initModel();
     $("intro").classList.add("hidden");
-    ["stage", "hud", "bar"].forEach(i => $(i).classList.remove("hidden"));
+    ["stage", "hud", "bar", "orb"].forEach(i => $(i).classList.remove("hidden"));
     requestAnimationFrame(loop);
   } catch (e) {
     btn.disabled = false;
@@ -286,6 +309,7 @@ function loop() {
   faces.forEach(lm => draw(lm));
   let nh = 0;
   if (handsOn) { const hr = hands.recognizeForVideo(video, performance.now()); nh = hr.landmarks.length; drawHands(hr); }
+  else handUI(null);
   $("nf").textContent = faces.length; $("nh").textContent = nh;
   $("noface").style.display = faces.length || nh ? "none" : "block";
   if (faces.length) hud(res.faceBlendshapes?.[0], res.facialTransformationMatrixes?.[0]);
@@ -404,12 +428,127 @@ function drawHands(hr) {
     const ys = lm.map(p => p.y), top = Math.min(...ys) * cv.height;
     label((left ? "Tay trái" : "Tay phải") + (gn ? " · " + gn : ""), lm[9].x * cv.width, top - 8, col);
   });
+  handUI(hr.landmarks[pickHand(hr.landmarks)]);
   // Giữ chữ V khoảng 1 giây để tự chụp ảnh
   const now = performance.now();
   if (victory && now > vCool) {
     if (!vSince) { vSince = now; toast("Giữ chữ V để chụp…"); }
     else if (now - vSince > 1000) { vSince = 0; vCool = now + 3000; snap(); }
   } else if (!victory) vSince = 0;
+}
+
+// ---------- Nút nổi điều khiển bằng cử chỉ ----------
+const orb = $("orb"), menu = $("menu"), cur = $("cur");
+const DWELL = 800;
+let orbX, orbY, cx = -1, cy = -1, dragging = false, dragOff = [0, 0], dwellT = null, dwellStart = 0, consumed = null;
+function placeOrb(x, y) {
+  const r = 38;
+  orbX = Math.min(innerWidth - r, Math.max(r, x)); orbY = Math.min(innerHeight - r, Math.max(r, y));
+  orb.style.left = orbX - r + "px"; orb.style.top = orbY - r + "px";
+  placeMenu();
+}
+function placeMenu() {
+  if (menu.classList.contains("hidden")) return;
+  const w = menu.offsetWidth, h = menu.offsetHeight, W = innerWidth, H = innerHeight, g = 50;
+  let x, y;
+  if (orbX + g + w < W - 8) x = orbX + g;            // bên phải nút
+  else if (orbX - g - w > 8) x = orbX - g - w;       // bên trái nút
+  if (x !== undefined) y = Math.min(H - h - 8, Math.max(8, orbY - h / 2));
+  else {                                              // màn hình hẹp: đặt trên hoặc dưới nút
+    x = Math.min(W - w - 8, Math.max(8, orbX - w / 2));
+    y = orbY + g + h < H - 8 ? orbY + g : Math.max(8, orbY - g - h);
+  }
+  menu.style.left = x + "px"; menu.style.top = y + "px";
+}
+function toggleMenu(open = menu.classList.contains("hidden")) {
+  menu.classList.toggle("hidden", !open); orb.setAttribute("aria-expanded", open); placeMenu();
+}
+function feature(btn) {
+  toast(btn.dataset.f + ": chưa kích hoạt, chờ lệnh của bạn");
+  btn.animate([{ transform: "scale(.95)" }, { transform: "scale(1)" }], 200);
+}
+let saved = null; try { saved = JSON.parse(localStorage.getItem("orbPos")); } catch {}
+placeOrb(saved ? saved[0] * innerWidth : innerWidth - 60, saved ? saved[1] * innerHeight : innerHeight * 0.42);
+const savePos = () => { try { localStorage.setItem("orbPos", JSON.stringify([orbX / innerWidth, orbY / innerHeight])); } catch {} };
+addEventListener("resize", () => placeOrb(orbX, orbY));
+
+// Chuột / cảm ứng: kéo để di chuyển, chạm để mở danh sách
+let pd = null;
+orb.addEventListener("pointerdown", e => { pd = { x: e.clientX, y: e.clientY, ox: orbX, oy: orbY, moved: false }; orb.setPointerCapture(e.pointerId); });
+orb.addEventListener("pointermove", e => {
+  if (!pd) return; const dx = e.clientX - pd.x, dy = e.clientY - pd.y;
+  if (Math.hypot(dx, dy) > 6) { pd.moved = true; orb.classList.add("drag"); }
+  if (pd.moved) placeOrb(pd.ox + dx, pd.oy + dy);
+});
+orb.addEventListener("pointerup", () => { if (pd && !pd.moved) toggleMenu(); if (pd?.moved) savePos(); pd = null; orb.classList.remove("drag"); });
+orb.addEventListener("keydown", e => { if (e.key === "Escape") toggleMenu(false); });
+orb.onclick = e => { if (e.detail === 0) toggleMenu(); }; // bàn phím (Enter/Space)
+menu.addEventListener("click", e => { const b = e.target.closest("button"); if (b) feature(b); });
+
+// Đổi toạ độ chuẩn hoá của video sang toạ độ màn hình (video đang object-fit: cover, có thể bị lật)
+function toScreen(p) {
+  const W = innerWidth, H = innerHeight, vw = video.videoWidth, vh = video.videoHeight;
+  const sc = Math.max(W / vw, H / vh), dw = vw * sc, dh = vh * sc;
+  let x = (W - dw) / 2 + p.x * dw; const y = (H - dh) / 2 + p.y * dh;
+  if (facing === "user") x = W - x;
+  return [x, y];
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// Ưu tiên tay đang chỉ hoặc đang chụm
+function pickHand(all) {
+  let best = 0, bs = -1;
+  all.forEach((lm, i) => { const sc = (isPointing(lm) ? 2 : 0) + (isPinch(lm) ? 3 : 0); if (sc > bs) { bs = sc; best = i; } });
+  return best;
+}
+const hsize = lm => dist(lm[0], lm[9]);
+const isPinch = lm => dist(lm[4], lm[8]) < hsize(lm) * 0.32;
+// Ngón trỏ duỗi, ngón giữa/áp út/út gập
+function isPointing(lm) {
+  const w = lm[0], ext = (tip, pip) => dist(lm[tip], w) > dist(lm[pip], w) * 1.15;
+  return ext(8, 6) && !ext(12, 10) && !ext(16, 14) && !ext(20, 18);
+}
+function hit(el, x, y, pad = 0) {
+  const r = el.getBoundingClientRect();
+  return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+}
+function setDwell(target, now) {
+  if (target === consumed) { cur.style.setProperty("--p", "0%"); return null; }
+  if (target !== dwellT) { dwellT && dwellT.style.removeProperty("--p"); dwellT = target; dwellStart = now; consumed = null; }
+  if (!target) { cur.style.setProperty("--p", "0%"); return null; }
+  const f = Math.min(1, (now - dwellStart) / DWELL), pc = Math.round(f * 100) + "%";
+  cur.style.setProperty("--p", pc); if (target !== orb) target.style.setProperty("--p", pc);
+  if (f >= 1) { consumed = target; target.style.removeProperty("--p"); return target; }
+  return null;
+}
+function handUI(lm) {
+  document.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
+  if (!lm || !handsOn) {
+    cur.style.display = "none"; cx = -1;
+    if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
+    setDwell(null, 0); consumed = null; return;
+  }
+  const pinch = isPinch(lm);
+  // điểm điều khiển: đầu ngón trỏ, hoặc giữa ngón cái và ngón trỏ khi đang chụm
+  const p = pinch ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[8];
+  const [tx, ty] = toScreen(p);
+  if (cx < 0) { cx = tx; cy = ty; } else { cx += (tx - cx) * 0.45; cy += (ty - cy) * 0.45; }
+  cur.style.display = "block"; cur.style.transform = `translate(${cx}px,${cy}px)`; cur.classList.toggle("pinch", pinch);
+  const now = performance.now();
+  if (pinch) {
+    setDwell(null, now);
+    if (!dragging && hit(orb, cx, cy, 30)) { dragging = true; dragOff = [orbX - cx, orbY - cy]; orb.classList.add("drag"); }
+    if (dragging) placeOrb(cx + dragOff[0], cy + dragOff[1]);
+    return;
+  }
+  if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); consumed = orb; dwellT = orb; }
+  let target = null;
+  if (isPointing(lm)) {
+    if (hit(orb, cx, cy, 12)) target = orb;
+    else if (!menu.classList.contains("hidden")) for (const b of menu.children) if (hit(b, cx, cy)) target = b;
+  }
+  if (target) target.classList.add("hot");
+  const fired = setDwell(target, now);
+  if (fired === orb) toggleMenu(); else if (fired) feature(fired);
 }
 
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
