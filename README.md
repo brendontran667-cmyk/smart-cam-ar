@@ -7,14 +7,15 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
   - Lần đầu: 1) đăng kí họ và tên, biệt danh, ngày sinh, số điện thoại, giới tính, quốc gia (nhập chữ hoặc nói, có chế độ hỏi lần lượt bằng giọng nói); 2) quét khuôn mặt (5 mẫu); 3) xác nhận khuôn mặt; 4) đồng ý chia sẻ thông tin cho nhà phát triển; 5) dùng website.
   - Lần sau: quét khuôn mặt để đăng nhập ngay (ngưỡng khớp 0,5).
   - "Tài khoản của tôi" (chip tên ở góc trên hoặc trong Menu): xem thông tin, đăng xuất, xoá tài khoản.
-  - Hiện tài khoản được lưu trong trình duyệt (localStorage) của từng máy; sắp nối lên Firebase Firestore (chỉ ghi, không ai đọc được ngoài nhà phát triển). Nhận diện bằng ảnh tĩnh có thể bị đánh lừa bằng ảnh chụp, chưa có kiểm tra người thật.
+  - Tài khoản lưu trong trình duyệt (localStorage) để đăng nhập, và được gửi lên Firebase Firestore (project smartcamar-9397e, collection `accounts`) qua REST sau khi người dùng đồng ý. Quy tắc trong `firestore.rules` chỉ cho website tạo mới và đánh dấu xoá (bằng deleteKey), không cho đọc; nhà phát triển xem trong Firebase Console. Xoá tài khoản sẽ ghi đè tài liệu trên máy chủ, chỉ còn dấu đã xoá. Nhận diện bằng ảnh tĩnh có thể bị đánh lừa bằng ảnh chụp, chưa có kiểm tra người thật.
 - Bộ lọc AR được thu gọn: mặc định không hiệu ứng; mở bằng nút lấp lánh ở thanh dưới hoặc mục "E. Bộ lọc AR" trong Menu, hoặc nói "bộ lọc".
 - Hiệu ứng AR: Lưới 3D, Đường nét (mắt, môi, mày, mống mắt), Kính râm, Tai mèo, Mặt nạ neon, Không hiệu ứng
 - Chỉ số thời gian thực: cười, há mồm, nháy mắt trái/phải, nhướn mày, góc quay/gật/nghiêng đầu, FPS
 - Đổi camera trước/sau, bật/tắt điểm mốc, chụp ảnh (lưu PNG kèm hiệu ứng)
 - Theo dõi 2 bàn tay (21 điểm mỗi tay) bằng MediaPipe Gesture Recognizer: phân biệt tay trái/phải, nhận cử chỉ Like, Dislike, Chữ V, Xoè tay, Nắm tay, Chỉ lên, I love you. Giữ chữ V khoảng 1 giây để tự chụp ảnh. Nút "Theo dõi tay" để bật/tắt.
 - Nút nổi "Menu" điều khiển bằng cử chỉ: chụm ngón cái và ngón trỏ gần nút để kéo nó đi từ xa, thả tay ra để đặt; chỉ một ngón trỏ vào nút khoảng 0,8 giây để mở danh sách tính năng A. Nói chuyện với trợ lí AI, B. Kết nối màn hình, C. Nghe nhạc, D. Tạo bảng trắng. A và C hiện chỉ là nút tượng trưng, chưa thực thi. Chuột/cảm ứng cũng kéo và bấm được.
-- D. Tạo bảng trắng (khi không kết nối màn hình): mở bảng thông minh ngay trên máy đang dùng camera, có ô camera nhỏ ở góc. Chụm ngón cái và ngón trỏ để vẽ hoặc kéo ghi chú, chỉ ngón trỏ giữ 0,8 giây để bấm nút; chuột/cảm ứng cũng dùng được. Nút "Đóng bảng" hoặc lệnh giọng nói "đóng bảng" để quay lại camera.
+- D. Tạo bảng trắng (khi không kết nối màn hình) và bảng ở màn hình 2: không vẽ tay; thêm Ghi chú, Lịch làm việc (tự sắp theo giờ), Việc cần làm (đánh dấu xong). Điều khiển và nhập chữ bằng giọng nói qua nút "Nói lệnh": "thêm ghi chú …", "thêm lịch … lúc 9 giờ 30 ngày mai", "thêm việc …", "hoàn thành việc 1", "chọn ghi chú 2" rồi "viết …", "xoá ghi chú 2", "xoá hết", "đưa thanh công cụ xuống dưới", "đóng bảng". Nút "Lệnh?" hiện danh sách lệnh.
+- Kéo thả bố cục: thanh công cụ bảng (dấu ⠿), các panel, ô chỉ số, chip tài khoản, ô camera nhỏ, thanh kết nối đều kéo được bằng chụm tay hoặc chuột/cảm ứng; vị trí được nhớ cho lần sau.
 - Kết nối màn hình (nút B): mở rộng sang màn hình thứ 2 như PC gắn 2 màn hình. Chỉ cần 1 trong 2 máy có camera.
   1. Màn hình 1 chọn B (hoặc nút "Kết nối màn hình 2" trên bảng nếu máy không dùng camera): hiện mã QR và link mời.
   2. Màn hình 2 mở link, bấm "Kết nối làm màn hình 2". Máy này không bị xin quyền camera.

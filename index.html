@@ -94,11 +94,25 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #rcur span{position:absolute;left:30px;top:-4px;font-size:11px;white-space:nowrap;background:rgba(0,0,0,.65);padding:1px 6px;border-radius:6px}
 /* Bảng thông minh */
 #board{position:fixed;inset:0;z-index:1;background-color:#f6f5f1;background-image:radial-gradient(#c9c6bd 1.2px,transparent 1.3px);background-size:26px 26px;color:#1d1d1f;touch-action:none}
+#board,[data-drag]{-webkit-user-select:none;user-select:none}.nbody{-webkit-user-select:text;user-select:text}
 #bc{position:absolute;inset:0;width:100%;height:100%}
 #btools{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px);padding:8px;color:var(--ink)}
 #btools .gbtn{min-height:44px;padding:0 12px;font-size:13px}
-#btools .sw{width:44px;padding:0;display:grid;place-items:center}
-#btools .sw i{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px solid #fff}
+#btools .grip{display:grid;place-items:center;width:30px;font-size:20px;color:var(--mute);cursor:grab}
+#btools #b-mic[aria-pressed=true]{background:#ff4d6d;border-color:#ff4d6d;color:#fff}
+#bhelp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(92vw,400px)}
+#bhelp h2{font-size:17px;margin:0 0 6px}#bhelp ul{margin:0;padding-left:18px;font-size:14px}#bhelp q{color:var(--acc)}#bhelp p{font-size:13px;color:var(--mute)}
+#metrics{pointer-events:auto}
+[data-drag].gdrag{outline:3px solid #ffb547;outline-offset:2px;z-index:7!important}
+.note.sel{outline:3px solid #2f7cf6;outline-offset:2px}
+.note.sched,.note.todo{width:270px;min-height:170px;background:#fff;border:1px solid #dcd8cf;border-radius:14px}
+.note.sched .nhead{background:#7c4dff;color:#fff;border-radius:13px 13px 0 0}
+.note.todo .nhead{background:#1f9d55;color:#fff;border-radius:13px 13px 0 0}
+.note ol,.note ul.tlist{margin:0;padding:8px 12px 10px 30px;font-size:14px;line-height:1.5}
+.note ul.tlist{list-style:none;padding-left:12px}
+.note li.done{text-decoration:line-through;color:#8a8a8a}
+.note li b{font-variant-numeric:tabular-nums;color:#7c4dff;margin-right:6px}
+.note .empty{color:#8a8a8a;font-size:13px;padding:8px 12px}
 #btools [aria-pressed=true]{background:var(--acc);color:#04130d;border-color:var(--acc)}
 .note{position:absolute;z-index:2;width:200px;min-height:150px;border-radius:6px;background:#ffe27a;box-shadow:0 8px 20px rgba(0,0,0,.18);display:flex;flex-direction:column}
 .note.npanel{width:280px;min-height:190px;background:#fff;border:1px solid #dcd8cf;border-radius:14px}
@@ -166,8 +180,8 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </div>
 
 <div id="hud" class="hidden">
- <div class="card" id="stats" role="button" tabindex="0" title="Ẩn/hiện chỉ số">FPS <b id="fps">0</b> · Mặt <b id="nf">0</b> · Tay <b id="nh">0</b> ▾</div>
- <div class="card" id="metrics">
+ <div class="card" id="stats" data-drag role="button" tabindex="0" title="Ẩn/hiện chỉ số">FPS <b id="fps">0</b> · Mặt <b id="nf">0</b> · Tay <b id="nh">0</b> ▾</div>
+ <div class="card" id="metrics" data-drag>
   <div class="m"><span>Cười</span><div class="bar"><i id="b-smile"></i></div><span id="v-smile">0</span></div>
   <div class="m"><span>Há mồm</span><div class="bar"><i id="b-jaw"></i></div><span id="v-jaw">0</span></div>
   <div class="m"><span>Nháy trái</span><div class="bar"><i id="b-bl"></i></div><span id="v-bl">0</span></div>
@@ -222,7 +236,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </div>
 <div id="cur"></div>
 <div id="fguide" class="hidden"></div>
-<button class="gbtn hidden" id="user"><img id="user-img" alt=""><span id="user-nick"></span></button>
+<button class="gbtn hidden" id="user" data-drag><img id="user-img" alt=""><span id="user-nick"></span></button>
 <div class="card hidden" id="acct" role="dialog" aria-label="Tài khoản">
  <div class="steps hidden" id="a-steps"><span data-s="info">1. Thông tin</span><span data-s="scan">2. Quét mặt</span><span data-s="confirm">3. Xác nhận</span><span data-s="consent">4. Đồng ý</span></div>
  <section id="a-load"><h2>Đang chuẩn bị</h2><p id="a-load-st">Đang tải mô hình nhận diện khuôn mặt (~7 MB)…</p></section>
@@ -263,7 +277,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
    <p style="color:inherit;margin-top:0">Để dùng Smart Cam AR, bạn đồng ý chia sẻ với nhà phát triển các thông tin sau:</p>
    <ul><li>Họ và tên, biệt danh, ngày sinh, số điện thoại, giới tính, quốc gia.</li><li>Mẫu nhận diện khuôn mặt (một dãy số đặc trưng) và ảnh khuôn mặt nhỏ dùng để đăng nhập.</li></ul>
    <p style="color:inherit">Mục đích: tạo tài khoản cá nhân và đăng nhập bằng khuôn mặt. Nhà phát triển có nghĩa vụ bảo vệ thông tin cá nhân của bạn, không bán hay chia sẻ cho bên thứ ba khi chưa có sự đồng ý của bạn. Bạn có thể xoá tài khoản và toàn bộ dữ liệu bất cứ lúc nào trong mục "Tài khoản của tôi".</p>
-   <p style="color:inherit" id="a-store-note">Hiện tại dữ liệu chỉ được lưu trong trình duyệt trên thiết bị này.</p>
+   <p style="color:inherit" id="a-store-note">Dữ liệu được lưu trong trình duyệt trên thiết bị này để đăng nhập, và gửi tới cơ sở dữ liệu Firebase (Google) của nhà phát triển. Website không đọc lại được dữ liệu từ máy chủ; chỉ nhà phát triển xem được. Khi bạn xoá tài khoản, thông tin trên máy chủ cũng bị xoá.</p>
   </div>
   <label class="chk"><input type="checkbox" id="a-agree"> Tôi đã đọc và đồng ý chia sẻ thông tin cá nhân cho nhà phát triển.</label>
   <div class="acts"><button class="gbtn ok" id="a-agree-yes" disabled>Đồng ý và bắt đầu</button><button class="gbtn no" id="a-agree-no">Không đồng ý</button></div>
@@ -296,24 +310,35 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div id="board" class="hidden">
  <canvas id="bc"></canvas>
  <div id="notes"></div>
- <div class="card" id="btools" role="toolbar" aria-label="Công cụ bảng">
-  <button class="gbtn sw" data-c="#1d1d1f" aria-pressed="true" aria-label="Bút đen" style="--c:#1d1d1f"><i></i></button>
-  <button class="gbtn sw" data-c="#e5484d" aria-pressed="false" aria-label="Bút đỏ" style="--c:#e5484d"><i></i></button>
-  <button class="gbtn sw" data-c="#2f7cf6" aria-pressed="false" aria-label="Bút xanh dương" style="--c:#2f7cf6"><i></i></button>
-  <button class="gbtn sw" data-c="#1f9d55" aria-pressed="false" aria-label="Bút xanh lá" style="--c:#1f9d55"><i></i></button>
-  <button class="gbtn" data-c="erase" aria-pressed="false">Tẩy</button>
-  <button class="gbtn ok hidden" id="b-lock" aria-pressed="false">Vẽ toàn khung</button>
+ <div class="card" id="btools" role="toolbar" aria-label="Công cụ bảng" data-drag>
+  <span class="grip" title="Chụm tay vào đây để kéo thanh công cụ">⠿</span>
+  <button class="gbtn" id="b-mic" aria-pressed="false">Nói lệnh</button>
   <button class="gbtn" id="b-note">+ Ghi chú</button>
-  <button class="gbtn" id="b-panel">+ Panel</button>
-  <button class="gbtn" id="b-undo">Hoàn tác</button>
+  <button class="gbtn" id="b-sched">+ Lịch làm việc</button>
+  <button class="gbtn" id="b-todo">+ Việc cần làm</button>
+  <button class="gbtn" id="b-help" aria-expanded="false">Lệnh?</button>
+  <button class="gbtn ok hidden" id="b-lock" aria-pressed="false">Điều khiển toàn khung</button>
   <button class="gbtn no" id="b-clear">Xoá hết</button>
   <button class="gbtn no hidden" id="b-wbclose">Đóng bảng</button>
   <button class="gbtn ok solo" id="b-share">Kết nối màn hình 2</button>
   <button class="gbtn solo" id="b-cam">Bật camera</button>
  </div>
 </div>
-<div class="card hidden" id="extbar"><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-lock" aria-pressed="false">Vẽ toàn khung</button><button class="gbtn" id="ext-swap">Chuyển camera</button><button class="gbtn no" id="ext-end">Ngắt</button></div>
-<div id="pip" class="hidden"><video id="pip-v" playsinline muted autoplay></video><span id="pip-lbl">Màn hình 2</span></div>
+<div class="card hidden" id="bhelp">
+ <h2>Lệnh giọng nói trên bảng</h2>
+ <ul>
+  <li><q>thêm ghi chú</q> mua sữa cho mẹ</li>
+  <li><q>thêm lịch</q> họp nhóm lúc 9 giờ 30 ngày mai</li>
+  <li><q>thêm việc</q> gửi báo cáo</li>
+  <li><q>hoàn thành việc 1</q></li>
+  <li><q>chọn ghi chú 2</q>, rồi <q>viết</q> nội dung thêm vào</li>
+  <li><q>xoá ghi chú 2</q>, <q>xoá cái này</q>, <q>xoá hết</q></li>
+  <li><q>đóng bảng</q></li>
+ </ul>
+ <p>Chụm ngón cái và ngón trỏ lên tiêu đề panel hoặc vào dấu ⠿ để kéo. Chỉ ngón trỏ giữ 0,8 giây để bấm.</p>
+</div>
+<div class="card hidden" id="extbar" data-drag><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-lock" aria-pressed="false">Điều khiển toàn khung</button><button class="gbtn" id="ext-swap">Chuyển camera</button><button class="gbtn no" id="ext-end">Ngắt</button></div>
+<div id="pip" class="hidden" data-drag><video id="pip-v" playsinline muted autoplay></video><span id="pip-lbl">Màn hình 2</span></div>
 <div id="rcur"><span id="rcur-lbl">Tay màn hình 2</span></div>
 <div id="flash"></div>
 <div class="card" id="toast">Đã lưu ảnh</div>
@@ -451,6 +476,7 @@ const CMDS = [
 ];
 const NAMES = { glasses: "Kính râm", cat: "Tai mèo", mask: "Mặt nạ neon", contour: "Đường nét", mesh: "Lưới 3D", none: "Không hiệu ứng" };
 function runCmd(text) {
+  if (!$("board").classList.contains("hidden") && boardCmd(text)) return;
   const t = norm(text);
   for (const [re, fn] of CMDS) if (re.test(t)) { const before = mode; fn(); if (mode !== before) toast("Hiệu ứng: " + NAMES[mode]); return; }
 }
@@ -481,13 +507,14 @@ function startRec() {
   rec.onend = () => { if (listening) try { rec.start(); } catch {} };
   rec.start();
 }
-function stopRec() { listening = false; $("mic").setAttribute("aria-pressed", false); try { rec?.stop(); } catch {} }
-$("mic").onclick = () => {
+function stopRec() { listening = false; $("mic").setAttribute("aria-pressed", false); $("b-mic").setAttribute("aria-pressed", false); try { rec?.stop(); } catch {} }
+function toggleMic() {
   if (!SR) { toast("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Safari."); return; }
   if (listening) { stopRec(); toast("Đã tắt micro"); return; }
-  listening = true; $("mic").setAttribute("aria-pressed", true); toast("Đang nghe… hãy nói");
+  listening = true; $("mic").setAttribute("aria-pressed", true); $("b-mic").setAttribute("aria-pressed", true); toast("Đang nghe… hãy nói");
   try { startRec(); } catch (e) { stopRec(); toast("Không bật được micro"); }
-};
+}
+$("mic").onclick = toggleMic;
 $("hbtn").onclick = () => { const h = $("help"), open = h.classList.toggle("hidden"); $("hbtn").setAttribute("aria-expanded", !open); };
 
 function loop() {
@@ -739,6 +766,7 @@ function handUI(lm, gname) {
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
     if (ext.on) sendCur(-1, 0, false, false);
     if (wb) boardPointer(null, 0, false, false, cur);
+    gEnd();
     setDwell(null, 0); consumed = null; return;
   }
   const pinch = pinchOf(lm), pointing = isPointing(lm), tnow = performance.now();
@@ -773,10 +801,14 @@ function handUI(lm, gname) {
   if (wb) { boardPointer(lx, cy, pinch, pointing, cur); return; }
   if (pinch) {
     setDwell(null, now);
-    if (!dragging && hit(orb, lx, cy, 30)) { dragging = true; dragOff = [orbX - lx, orbY - cy]; orb.classList.add("drag"); }
-    if (dragging) placeOrb(lx + dragOff[0], cy + dragOff[1]);
+    if (!dragging && !gdrag) {
+      if (hit(orb, lx, cy, 30)) { dragging = true; dragOff = [orbX - lx, orbY - cy]; orb.classList.add("drag"); }
+      else { const d = dragAt(lx, cy); if (d) gStart(d, lx, cy); }
+    }
+    if (dragging) placeOrb(lx + dragOff[0], cy + dragOff[1]); else gMove(lx, cy);
     return;
   }
+  gEnd();
   if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); consumed = orb; dwellT = orb; }
   let target = null;
   if (pointing) {
@@ -788,81 +820,183 @@ function handUI(lm, gname) {
   if (fired === orb) toggleMenu(); else if (fired) fired.click();
 }
 
-// ---------- Bảng thông minh ----------
+// ---------- Bảng thông minh (không vẽ tay; điều khiển bằng giọng nói và cử chỉ) ----------
 const bc = $("bc"), bx = bc.getContext("2d"), notesEl = $("notes");
-const strokes = []; let pen = "#1d1d1f", curStroke = null, noteDrag = null, noteN = 0;
-function boardResize() {
-  const d = devicePixelRatio || 1;
-  bc.width = Math.round(innerWidth * d); bc.height = Math.round(innerHeight * d);
-  bx.setTransform(d, 0, 0, d, 0, 0); redraw();
-}
+let noteDrag = null, selNote = null;
+const KINDS = { note: "Ghi chú", sched: "Lịch làm việc", todo: "Việc cần làm" };
+const cnt = { note: 0, sched: 0, todo: 0 };
+function boardResize() { const d = devicePixelRatio || 1; bc.width = Math.round(innerWidth * d); bc.height = Math.round(innerHeight * d); }
 addEventListener("resize", () => role === "board" && boardResize());
-function strokeStyle(st) {
-  bx.globalCompositeOperation = st.c === "erase" ? "destination-out" : "source-over";
-  bx.strokeStyle = st.c === "erase" ? "#000" : st.c; bx.lineWidth = st.c === "erase" ? 36 : 4; bx.lineCap = bx.lineJoin = "round";
-}
-function drawStroke(st) {
-  const W = innerWidth, H = innerHeight, q = st.pts; if (!q.length) return;
-  strokeStyle(st); bx.beginPath(); bx.moveTo(q[0][0] * W, q[0][1] * H);
-  for (let k = 1; k < q.length - 1; k++) { const mx = (q[k][0] + q[k + 1][0]) / 2 * W, my = (q[k][1] + q[k + 1][1]) / 2 * H; bx.quadraticCurveTo(q[k][0] * W, q[k][1] * H, mx, my); }
-  const l = q[q.length - 1]; bx.lineTo(l[0] * W + 0.01, l[1] * H); bx.stroke();
-  bx.globalCompositeOperation = "source-over";
-}
-function redraw() { bx.clearRect(0, 0, innerWidth, innerHeight); strokes.forEach(drawStroke); }
-function penDown(x, y) { curStroke = { c: pen, pts: [[x / innerWidth, y / innerHeight]] }; strokes.push(curStroke); }
-function penMove(x, y) {
-  if (!curStroke) return;
-  const q = curStroke.pts, a = q[q.length - 1], nx = x / innerWidth, ny = y / innerHeight;
-  if (Math.hypot((nx - a[0]) * innerWidth, (ny - a[1]) * innerHeight) < 1.5) return;
-  q.push([nx, ny]);
-  strokeStyle(curStroke); bx.beginPath(); bx.moveTo(a[0] * innerWidth, a[1] * innerHeight); bx.lineTo(x, y); bx.stroke();
-  bx.globalCompositeOperation = "source-over";
-}
-function penUp() { if (curStroke) { curStroke = null; redraw(); } }
-$("btools").addEventListener("click", e => {
-  const b = e.target.closest("[data-c]"); if (!b) return;
-  pen = b.dataset.c;
-  for (const x of $("btools").querySelectorAll("[data-c]")) x.setAttribute("aria-pressed", x === b);
-});
-$("b-undo").onclick = () => { strokes.pop(); redraw(); };
-$("b-clear").onclick = () => { strokes.length = 0; redraw(); notesEl.textContent = ""; toast("Đã xoá bảng"); };
-$("b-note").onclick = () => addNote(false);
-$("b-panel").onclick = () => addNote(true);
+$("b-clear").onclick = () => { notesEl.textContent = ""; selNote = null; for (const k in cnt) cnt[k] = 0; toast("Đã xoá bảng"); };
+$("b-note").onclick = () => selectNote(addNote("note"));
+$("b-sched").onclick = () => selectNote(addNote("sched"));
+$("b-todo").onclick = () => selectNote(addNote("todo"));
 $("b-share").onclick = () => openShare();
 $("b-cam").onclick = async () => { try { await becomeCam(); } catch (e) { toast(camErr(e)); } };
-function addNote(panel) {
-  noteN++;
-  const n = document.createElement("div"); n.className = "note" + (panel ? " npanel" : "");
+$("b-mic").onclick = () => toggleMic();
+$("b-help").onclick = () => { const o = $("bhelp").classList.toggle("hidden"); $("b-help").setAttribute("aria-expanded", !o); };
+function addNote(kind, text = "") {
+  const no = ++cnt[kind];
+  const n = document.createElement("div"); n.className = "note" + (kind === "note" ? "" : " " + kind);
+  n.dataset.kind = kind; n.dataset.no = no;
   const head = document.createElement("div"); head.className = "nhead";
-  const t = document.createElement("span"); t.textContent = (panel ? "Panel " : "Ghi chú ") + noteN;
+  const t = document.createElement("span"); t.textContent = KINDS[kind] + " " + no;
   const x = document.createElement("button"); x.className = "gbtn"; x.textContent = "×"; x.setAttribute("aria-label", "Xoá");
-  x.onclick = () => n.remove();
-  head.append(t, x);
-  const body = document.createElement("div"); body.className = "nbody"; body.contentEditable = "true";
-  body.textContent = panel ? "Nội dung panel\n• Việc cần làm\n• Ghi chú thêm" : "Viết gì đó…";
-  n.append(head, body); notesEl.append(n);
-  const w = panel ? 280 : 200, h = panel ? 190 : 150;
-  const px = innerWidth / 2 - w / 2 + ((noteN * 37) % 160) - 80, py = innerHeight / 2 - h / 2 + ((noteN * 53) % 140) - 70;
-  moveNote(n, px, py);
+  x.onclick = () => { if (selNote === n) selNote = null; n.remove(); };
+  head.append(t, x); n.append(head);
+  if (kind === "note") {
+    const body = document.createElement("div"); body.className = "nbody"; body.contentEditable = "true";
+    body.textContent = text || "Nói \"viết …\" để thêm chữ, hoặc gõ vào đây."; if (!text) body.dataset.ph = "1";
+    body.addEventListener("focus", () => { if (body.dataset.ph) { body.textContent = ""; delete body.dataset.ph; } });
+    n.append(body);
+  } else {
+    const list = document.createElement(kind === "sched" ? "ol" : "ul"); if (kind === "todo") list.className = "tlist";
+    list.style.listStyle = kind === "sched" ? "none" : ""; if (kind === "sched") list.style.paddingLeft = "12px";
+    const em = document.createElement("div"); em.className = "empty";
+    em.textContent = kind === "sched" ? "Nói \"thêm lịch họp nhóm lúc 9 giờ\"" : "Nói \"thêm việc gửi báo cáo\"";
+    n.append(list, em);
+  }
+  notesEl.append(n);
+  const w = kind === "note" ? 200 : 270, h = 170, k = notesEl.children.length;
+  moveNote(n, innerWidth / 2 - w / 2 + ((k * 47) % 200) - 100, innerHeight * 0.32 + ((k * 61) % 160) - 60);
   head.addEventListener("pointerdown", e => {
     if (e.target.closest("button")) return;
     const r = n.getBoundingClientRect(); noteDrag = { n, dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
-    head.setPointerCapture(e.pointerId); n.classList.add("drag"); notesEl.append(n);
+    head.setPointerCapture(e.pointerId); n.classList.add("drag"); notesEl.append(n); selectNote(n);
   });
   head.addEventListener("pointermove", e => { if (noteDrag?.id === e.pointerId) moveNote(n, e.clientX - noteDrag.dx, e.clientY - noteDrag.dy); });
   head.addEventListener("pointerup", () => { if (noteDrag) { noteDrag.n.classList.remove("drag"); noteDrag = null; } });
+  n.addEventListener("pointerdown", () => selectNote(n));
+  if (text && kind !== "note") addItem(n, text);
   return n;
 }
+function selectNote(n) { document.querySelectorAll(".note.sel").forEach(e => e.classList.remove("sel")); selNote = n || null; n?.classList.add("sel"); return n; }
 function moveNote(n, x, y) {
   x = clamp(x, -n.offsetWidth + 60, innerWidth - 60); y = clamp(y, 0, innerHeight - 40);
   n.style.left = x + "px"; n.style.top = y + "px";
 }
-// Chuột / cảm ứng trên bảng
-bc.addEventListener("pointerdown", e => { bc.setPointerCapture(e.pointerId); penDown(e.clientX, e.clientY); });
-bc.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") penMove(e.clientX, e.clientY); });
-bc.addEventListener("pointerup", penUp); bc.addEventListener("pointercancel", penUp);
+// Thêm một dòng vào lịch (sắp xếp theo giờ) hoặc danh sách việc
+function addItem(n, text, time) {
+  const list = n.querySelector("ol,ul"); n.querySelector(".empty")?.remove();
+  const li = document.createElement("li");
+  if (n.dataset.kind === "sched") {
+    const b = document.createElement("b"); b.textContent = time || "--:--"; li.dataset.t = time || "99:99"; li.append(b, document.createTextNode(text));
+    const after = [...list.children].find(x => x.dataset.t > li.dataset.t); list.insertBefore(li, after || null);
+  } else {
+    const c = document.createElement("input"); c.type = "checkbox"; c.style.marginRight = "8px"; c.onchange = () => li.classList.toggle("done", c.checked);
+    li.append(c, document.createTextNode(text)); list.append(li);
+  }
+  return li;
+}
+const NUMW = { "một": 1, "hai": 2, "ba": 3, "bốn": 4, "năm": 5, "sáu": 6, "bảy": 7, "tám": 8, "chín": 9, "mười": 10 };
+const numOf = w => (w ? (/^\d+$/.test(w) ? +w : NUMW[w] || 0) : 0);
+const findNote = (kind, no) => [...notesEl.children].filter(n => !kind || n.dataset.kind === kind).find(n => !no || +n.dataset.no === no) || null;
+const kindOf = w => (/lịch/.test(w) ? "sched" : /việc|danh sách/.test(w) ? "todo" : /ghi chú|note/.test(w) ? "note" : null);
+// Tách giờ ra khỏi câu: "họp nhóm lúc 9 giờ 30 chiều ngày mai"
+function parseTime(t) {
+  let time = "", day = "";
+  const m = t.match(/(?:lúc|vào)?\s*(\d{1,2})\s*(?:giờ|h|:)\s*(\d{1,2}|rưỡi|kém \d{1,2})?(?:\s*phút)?\s*(sáng|trưa|chiều|tối)?/i);
+  if (m) {
+    let h = +m[1], mi = m[2] === "rưỡi" ? 30 : /kém/.test(m[2] || "") ? -(+m[2].replace(/\D/g, "")) : +(m[2] || 0);
+    if (mi < 0) { h -= 1; mi += 60; }
+    if (/chiều|tối/i.test(m[3] || "") && h < 12) h += 12;
+    time = String(h % 24).padStart(2, "0") + ":" + String(mi % 60).padStart(2, "0");
+    t = t.replace(m[0], " ");
+  }
+  const d = t.match(/(hôm nay|ngày mai|ngày kia|thứ (hai|ba|tư|năm|sáu|bảy)|chủ nhật)/i);
+  if (d) { day = d[0]; t = t.replace(d[0], " "); }
+  return { text: t.replace(/\s+/g, " ").replace(/^\s*(là|về)\s+/i, "").trim(), time, day };
+}
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+// Lệnh giọng nói khi đang mở bảng. Trả về true nếu đã xử lý.
+function boardCmd(raw) {
+  const t = raw.trim().replace(/[.!?]+$/, ""), l = t.toLowerCase();
+  const rest = re => { const m = l.match(re); return m ? t.slice(t.length - m[m.length - 1].length).trim() : null; };
+  let x, m;
+  if ((x = rest(/^(?:thêm|tạo|ghi)\s+(?:một\s+)?ghi chú\s*(.*)$/)) !== null) { const n = selectNote(addNote("note", x ? cap(x) : "")); toast("Đã thêm " + n.firstChild.firstChild.textContent); return true; }
+  if ((x = rest(/^(?:thêm|tạo)\s+(?:một\s+)?(?:lịch làm việc|lịch hẹn|lịch|cuộc họp)\s*(.*)$/)) !== null) {
+    let n = selNote?.dataset.kind === "sched" ? selNote : findNote("sched");
+    if (!n) n = addNote("sched");
+    selectNote(n);
+    if (x) { const p = parseTime(x); addItem(n, cap(p.text || "Công việc") + (p.day ? " · " + p.day : ""), p.time); toast("Đã thêm lịch" + (p.time ? " lúc " + p.time : "")); }
+    return true;
+  }
+  if ((x = rest(/^(?:thêm|tạo)\s+(?:một\s+)?(?:việc cần làm|việc|danh sách việc)\s*(.*)$/)) !== null) {
+    let n = selNote?.dataset.kind === "todo" ? selNote : findNote("todo");
+    if (!n) n = addNote("todo");
+    selectNote(n); if (x) { addItem(n, cap(x)); toast("Đã thêm việc"); }
+    return true;
+  }
+  if ((m = l.match(/^(?:hoàn thành|xong|đánh dấu)\s+(?:việc\s+)?(?:số\s+)?(\d+|\S+)$/))) {
+    const n = selNote?.dataset.kind === "todo" ? selNote : findNote("todo"), li = n?.querySelectorAll("li")[numOf(m[1]) - 1];
+    if (li) { const c = li.querySelector("input"); c.checked = !c.checked; li.classList.toggle("done", c.checked); toast(c.checked ? "Đã hoàn thành" : "Bỏ đánh dấu"); } else toast("Không tìm thấy việc số " + m[1]);
+    return true;
+  }
+  if ((m = l.match(/^chọn\s+(ghi chú|lịch(?: làm việc)?|việc(?: cần làm)?|danh sách việc)\s*(?:số\s+)?(\d+|\S+)?$/))) {
+    const n = findNote(kindOf(m[1]), numOf(m[2])); if (n) { selectNote(n); toast("Đã chọn " + n.firstChild.firstChild.textContent); } else toast("Không tìm thấy");
+    return true;
+  }
+  if ((x = rest(/^(?:viết|ghi|nhập)\s+(.+)$/)) !== null) {
+    const n = selNote || findNote("note") || addNote("note"); selectNote(n);
+    if (n.dataset.kind === "note") { const b = n.querySelector(".nbody"); if (b.dataset.ph) { b.textContent = ""; delete b.dataset.ph; } b.textContent += (b.textContent ? " " : "") + cap(x); }
+    else if (n.dataset.kind === "sched") { const p = parseTime(x); addItem(n, cap(p.text) + (p.day ? " · " + p.day : ""), p.time); }
+    else addItem(n, cap(x));
+    return true;
+  }
+  if (/^(xoá|xóa)\s+(hết|tất cả|bảng|toàn bộ)/.test(l)) { $("b-clear").click(); return true; }
+  if ((m = l.match(/^(?:xoá|xóa)\s+(cái này|ghi chú|lịch(?: làm việc)?|việc(?: cần làm)?|danh sách việc)\s*(?:số\s+)?(\d+|\S+)?$/))) {
+    const n = m[1] === "cái này" ? selNote : findNote(kindOf(m[1]), numOf(m[2]));
+    if (n) { if (selNote === n) selNote = null; toast("Đã xoá " + n.firstChild.firstChild.textContent); n.remove(); } else toast("Không tìm thấy");
+    return true;
+  }
+  if ((m = l.match(/^(?:đưa|di chuyển|chuyển)\s+thanh công cụ\s+(?:lên|xuống)?\s*(trên|dưới|lên|xuống|trái|phải)/))) {
+    const tb = $("btools"), w = tb.offsetWidth, h = tb.offsetHeight, d = m[1];
+    placeAt(tb, /trái/.test(d) ? 8 : /phải/.test(d) ? innerWidth - w - 8 : (innerWidth - w) / 2, /dưới|xuống/.test(d) ? innerHeight - h - 12 : /trên|lên/.test(d) ? 10 : tb.getBoundingClientRect().top);
+    saveLayout(tb); return true;
+  }
+  return false;
+}
 
-// Con trỏ tay (từ camera của máy kia) trên bảng: chụm để vẽ hoặc kéo ghi chú, chỉ ngón trỏ để bấm nút
+// ---------- Kéo thả bố cục (chuột, cảm ứng và cử chỉ chụm tay) ----------
+const LKEY = "smartcam.layout";
+let layout = {}; try { layout = JSON.parse(localStorage.getItem(LKEY)) || {}; } catch {}
+function placeAt(el, x, y) {
+  el.style.position = "fixed"; el.style.right = "auto"; el.style.bottom = "auto"; el.style.transform = "none";
+  el.style.left = clamp(x, 0, Math.max(0, innerWidth - el.offsetWidth)) + "px"; el.style.top = clamp(y, 0, Math.max(0, innerHeight - el.offsetHeight)) + "px";
+}
+function saveLayout(el) {
+  const r = el.getBoundingClientRect(); layout[el.id] = [r.left / innerWidth, r.top / innerHeight];
+  try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch {}
+}
+function applyLayout(el) { const p = layout[el.id]; if (p && el.offsetWidth) placeAt(el, p[0] * innerWidth, p[1] * innerHeight); }
+function applyAll() { for (const id in layout) { const el = $(id); if (el && el !== gdrag?.el && !el.closest(".hidden")) applyLayout(el); } }
+let layT = 0;
+new MutationObserver(ms => {
+  if (layT || !ms.some(m => m.target.id && (m.target.id in layout || /hidden/.test(m.oldValue || "") !== m.target.classList.contains("hidden")))) return;
+  layT = requestAnimationFrame(() => { layT = 0; applyAll(); });
+}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+addEventListener("resize", applyAll);
+let gdrag = null;
+const dragAt = (x, y) => [...document.querySelectorAll("[data-drag]")].filter(e => !e.closest(".hidden") && e.getClientRects().length).reverse().find(e => hit(e, x, y)) || null;
+function gStart(el, x, y) { const r = el.getBoundingClientRect(); gdrag = { el, dx: x - r.left, dy: y - r.top, moved: false }; el.classList.add("gdrag"); }
+function gMove(x, y) { if (gdrag) { gdrag.moved = true; placeAt(gdrag.el, x - gdrag.dx, y - gdrag.dy); } }
+function gEnd() { if (!gdrag) return; gdrag.el.classList.remove("gdrag"); if (gdrag.moved) saveLayout(gdrag.el); gdrag = null; }
+// Chuột/cảm ứng: giữ và kéo phần nền của khối (không phải nút)
+let pdrag = null, swallow = false;
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest("[data-drag]");
+  if (!el || el === orb || e.target.closest("input,select,textarea,[contenteditable],#btools button,#extbar button")) return;
+  pdrag = { el, x: e.clientX, y: e.clientY, on: false };
+});
+document.addEventListener("pointermove", e => {
+  if (!pdrag) return;
+  if (!pdrag.on && Math.hypot(e.clientX - pdrag.x, e.clientY - pdrag.y) > 8) { pdrag.on = true; gStart(pdrag.el, pdrag.x, pdrag.y); }
+  if (pdrag.on) gMove(e.clientX, e.clientY);
+});
+document.addEventListener("pointerup", () => { if (pdrag?.on) { gEnd(); swallow = true; setTimeout(() => swallow = false, 50); } pdrag = null; });
+document.addEventListener("click", e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+// Con trỏ tay trên bảng (của máy kia, hoặc của chính máy này ở chế độ D): chụm để kéo panel/thanh công cụ, chỉ ngón trỏ để bấm nút
 let rPinch = false;
 function boardPointer(x, y, pinch, pointing, ind = $("rcur")) {
   document.querySelectorAll("#board .hot, #extbar .hot, .panel .hot").forEach(e => e.classList.remove("hot"));
@@ -873,10 +1007,10 @@ function boardPointer(x, y, pinch, pointing, ind = $("rcur")) {
     if (!rPinch) {
       rPinch = true;
       const el = document.elementFromPoint(x, y), n = el?.closest(".note");
-      if (n && !el.closest("button")) { const r = n.getBoundingClientRect(); noteDrag = { n, dx: x - r.left, dy: y - r.top, id: "hand" }; n.classList.add("drag"); notesEl.append(n); }
-      else if (el === bc) penDown(x, y);
+      if (n && !el.closest("button")) { const r = n.getBoundingClientRect(); noteDrag = { n, dx: x - r.left, dy: y - r.top, id: "hand" }; n.classList.add("drag"); notesEl.append(n); selectNote(n); }
+      else { const d = dragAt(x, y); if (d) gStart(d, x, y); }
     } else if (noteDrag?.id === "hand") moveNote(noteDrag.n, x - noteDrag.dx, y - noteDrag.dy);
-    else penMove(x, y);
+    else gMove(x, y);
     return;
   }
   if (rPinch) { endRemotePinch(); rPinch = false; }
@@ -886,7 +1020,7 @@ function boardPointer(x, y, pinch, pointing, ind = $("rcur")) {
   const fired = setDwell(target, now, ind);
   if (fired) fired.click();
 }
-function endRemotePinch() { penUp(); if (noteDrag?.id === "hand") { noteDrag.n.classList.remove("drag"); noteDrag = null; } }
+function endRemotePinch() { gEnd(); if (noteDrag?.id === "hand") { noteDrag.n.classList.remove("drag"); noteDrag = null; } }
 
 // ---------- Kết nối màn hình: mở rộng sang màn hình thứ 2 ----------
 // Hai trình duyệt nối trực tiếp với nhau bằng WebRTC (PeerJS); máy chủ PeerJS chỉ dùng để hai bên tìm thấy nhau.
@@ -928,7 +1062,7 @@ function openWB() {
   $("b-wbclose").classList.remove("hidden");
   const v = $("pip-v"); v.srcObject = stream; v.classList.toggle("mirror", facing === "user"); v.play().catch(() => {});
   $("pip-lbl").textContent = "Camera"; $("pip").classList.remove("hidden");
-  toast("Chụm ngón cái và ngón trỏ để vẽ, chỉ ngón trỏ giữ để bấm nút");
+  toast("Bấm \"Nói lệnh\" rồi nói: thêm ghi chú…, thêm lịch…, thêm việc…");
 }
 function closeWB() {
   if (!wb) return;
@@ -1100,11 +1234,12 @@ function drawComp() {
     g.fillStyle = "#f6f5f1"; g.fillRect(0, 0, W, H);
     g.drawImage(bc, ox, oy, innerWidth * sc, innerHeight * sc);
     for (const n of notesEl.children) {
-      const r = n.getBoundingClientRect(), panel = n.classList.contains("npanel");
-      g.fillStyle = panel ? "#fff" : "#ffe27a"; g.fillRect(ox + r.left * sc, oy + r.top * sc, r.width * sc, r.height * sc);
-      if (panel) { g.fillStyle = "#2f7cf6"; g.fillRect(ox + r.left * sc, oy + r.top * sc, r.width * sc, 34 * sc); }
+      const r = n.getBoundingClientRect(), k = n.dataset.kind;
+      g.fillStyle = k === "note" ? "#ffe27a" : "#fff"; g.fillRect(ox + r.left * sc, oy + r.top * sc, r.width * sc, r.height * sc);
+      if (k !== "note") { g.fillStyle = k === "sched" ? "#7c4dff" : "#1f9d55"; g.fillRect(ox + r.left * sc, oy + r.top * sc, r.width * sc, 34 * sc); }
       g.fillStyle = "#1d1d1f"; g.font = "9px sans-serif";
-      g.fillText(n.querySelector(".nbody").textContent.slice(0, 24), ox + (r.left + 10) * sc, oy + (r.top + 60) * sc);
+      const lines = k === "note" ? [n.querySelector(".nbody").textContent] : [...n.querySelectorAll("li")].map(li => li.textContent);
+      lines.slice(0, 4).forEach((tx, q) => g.fillText(tx.slice(0, 26), ox + (r.left + 10) * sc, oy + (r.top + 58 + q * 22) * sc));
     }
     const rc = $("rcur"); if (rc.style.display === "block") { g.strokeStyle = "#ff63e4"; g.lineWidth = 2; g.beginPath(); g.arc(ox + rcx * sc, oy + rcy * sc, 6, 0, 7); g.stroke(); }
   }
@@ -1122,14 +1257,14 @@ function drawRegionBox() {
   const [rw, rh] = drawRegion(), W = cv.width, H = cv.height;
   ctx.save(); ctx.setLineDash([14, 10]); ctx.lineWidth = Math.max(2, W / 300); ctx.strokeStyle = "#ffb547";
   ctx.strokeRect((0.5 - rw / 2) * W, (0.5 - rh / 2) * H, rw * W, rh * H); ctx.restore();
-  label("Vùng vẽ · xoè tay để thoát", W / 2, (0.5 - rh / 2) * H + Math.max(14, W / 40) * 2.2, "#ffb547");
+  label("Vùng điều khiển · xoè tay để thoát", W / 2, (0.5 - rh / 2) * H + Math.max(14, W / 40) * 2.2, "#ffb547");
 }
 function setLock(on, remote) {
   if (!ext.on) on = false;
   ext.lock = on; pinchOn = false; fX.reset(); fY.reset();
-  for (const id of ["ext-lock", "b-lock"]) { $(id).setAttribute("aria-pressed", on); $(id).textContent = on ? "Thoát vẽ" : "Vẽ toàn khung"; }
+  for (const id of ["ext-lock", "b-lock"]) { $(id).setAttribute("aria-pressed", on); $(id).textContent = on ? "Thoát toàn khung" : "Điều khiển toàn khung"; }
   if (!remote) send({ t: "lock", on });
-  if (ext.on) toast(on ? "Vẽ toàn khung: cả khung camera dành cho bảng" : "Đã thoát chế độ vẽ toàn khung");
+  if (ext.on) toast(on ? "Điều khiển toàn khung: cả khung camera dành cho bảng" : "Đã thoát chế độ toàn khung");
 }
 $("ext-lock").onclick = () => setLock(!ext.lock);
 $("b-lock").onclick = () => setLock(!ext.lock);
@@ -1228,8 +1363,45 @@ function startLogin() {
   };
   tick();
 }
+// ---------- Gửi tài khoản cho nhà phát triển (Firebase Firestore, qua REST) ----------
+// Quy tắc bảo mật trên Firestore chỉ cho phép TẠO tài khoản mới và đánh dấu xoá bằng deleteKey; không ai đọc được từ website.
+const FB = { apiKey: "AIzaSyDDbaFT7Dxvy_fmptxDM3Lt74kBcCiI-qs", projectId: "smartcamar-9397e" };
+const FS_URL = id => `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/accounts${id}key=${FB.apiKey}`;
+function fsVal(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === "string") return { stringValue: v };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(fsVal) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fsVal(x)])) } };
+}
+const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
+async function shareToDeveloper(a) {
+  if (a.consent.sharedToDeveloper) return true;
+  a.deleteKey ||= rnd(16);
+  const doc = { name: a.name, nick: a.nick, dob: a.dob, phone: a.phone, gender: a.gender, country: a.country,
+    desc: a.desc.map(v => ({ v: v.map(x => Math.round(x * 1e5) / 1e5) })), thumb: a.thumb,
+    consent: { agreed: true, agreedAt: a.consent.agreedAt, version: a.consent.version }, createdAt: a.createdAt, deleteKey: a.deleteKey, app: "smart-cam-ar" };
+  try {
+    const r = await fetch(FS_URL("?documentId=" + encodeURIComponent(a.id) + "&"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: fsVal(doc).mapValue.fields }) });
+    if (!r.ok && r.status !== 409) throw new Error("HTTP " + r.status);
+    a.consent.sharedToDeveloper = true; a.consent.sharedAt = new Date().toISOString();
+    saveAccounts(loadAccounts().map(x => (x.id === a.id ? a : x)));
+    return true;
+  } catch (e) { console.warn("Chưa gửi được tài khoản lên Firebase:", e.message); return false; }
+}
+async function deleteFromDeveloper(a) {
+  if (!a.consent.sharedToDeveloper || !a.deleteKey) return true;
+  try {
+    // Ghi đè toàn bộ tài liệu: chỉ còn dấu đã xoá, mọi thông tin cá nhân và dữ liệu khuôn mặt bị xoá khỏi máy chủ
+    const r = await fetch(FS_URL("/" + encodeURIComponent(a.id) + "?"), { method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: fsVal({ deleted: true, deleteKey: a.deleteKey, deletedAt: new Date().toISOString() }).mapValue.fields }) });
+    return r.ok;
+  } catch { return false; }
+}
 function login(a) {
   clearTimeout(acct.scanT);
+  if (!a.consent.sharedToDeveloper) shareToDeveloper(a);
   acct.me = a; try { sessionStorage.setItem("smartcam.me", a.id); } catch {}
   aStep(null); mainUI(true);
   $("user-img").src = a.thumb; $("user-nick").textContent = a.nick;
@@ -1363,7 +1535,7 @@ function openMe() {
   const a = acct.me; if (!a) return;
   $("me-title").textContent = a.nick; $("me-thumb").src = a.thumb;
   const [y, m, d] = a.dob.split("-");
-  $("me-info").textContent = `Họ và tên: ${a.name}\nNgày sinh: ${d}/${m}/${y}\nSố điện thoại: ${a.phone}\nGiới tính: ${a.gender}\nQuốc gia: ${a.country}\nĐồng ý chia sẻ lúc: ${new Date(a.consent.agreedAt).toLocaleString("vi-VN")}`;
+  $("me-info").textContent = `Họ và tên: ${a.name}\nNgày sinh: ${d}/${m}/${y}\nSố điện thoại: ${a.phone}\nGiới tính: ${a.gender}\nQuốc gia: ${a.country}\nĐồng ý chia sẻ lúc: ${new Date(a.consent.agreedAt).toLocaleString("vi-VN")}\nĐã gửi cho nhà phát triển: ${a.consent.sharedToDeveloper ? "rồi" : "chưa (sẽ thử lại khi đăng nhập)"}`;
   mainUI(false); $("user").classList.add("hidden"); aStep("me");
 }
 $("user").onclick = openMe;
@@ -1372,7 +1544,9 @@ $("me-out").onclick = () => { acct.me = null; try { sessionStorage.removeItem("s
 let delArm = 0;
 $("me-del").onclick = () => {
   if (Date.now() - delArm > 4000) { delArm = Date.now(); $("me-del").textContent = "Bấm lần nữa để xoá"; setTimeout(() => $("me-del").textContent = "Xoá tài khoản", 4000); return; }
-  saveAccounts(loadAccounts().filter(a => a.id !== acct.me.id)); acct.me = null; toast("Đã xoá tài khoản và dữ liệu khuôn mặt");
+  const gone = acct.me;
+  saveAccounts(loadAccounts().filter(a => a.id !== gone.id)); acct.me = null;
+  deleteFromDeveloper(gone).then(ok => toast(ok ? "Đã xoá tài khoản và dữ liệu khuôn mặt, cả trên máy chủ" : "Đã xoá trên máy này; chưa xoá được trên máy chủ, hãy liên hệ nhà phát triển"));
   if (loadAccounts().length) startLogin(); else startRegister();
 };
 
