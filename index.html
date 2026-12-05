@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart Cam AR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--ink:#eef3f7;--mute:#8a96a3;--acc:#2ee6a6;--warn:#ffb547;--panel:rgba(12,16,22,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#stage{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+#wrap{position:relative;width:100%;height:100%}
+video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror{transform:scaleX(-1)}
+/* Màn hình bắt đầu */
+#intro{position:fixed;inset:0;display:grid;place-items:center;padding:24px;z-index:5;
+ background:radial-gradient(circle at 50% 40%,#123029 0,#07090d 60%)}
+#intro .box{max-width:440px;text-align:center}
+#intro h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+#intro p{color:var(--mute);margin:0 0 28px}
+.ring{width:140px;height:140px;margin:0 auto 28px;border-radius:50%;border:2px dashed var(--acc);display:grid;place-items:center;animation:spin 8s linear infinite}
+.ring svg{animation:spin 8s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ring,.ring svg{animation:none}}
+.primary{background:var(--acc);color:#04130d;border:0;border-radius:999px;padding:14px 30px;font-weight:800;min-height:48px}
+.primary:disabled{opacity:.6;cursor:wait}
+#err{color:var(--warn);margin-top:18px;font-size:14px;min-height:1.5em}
+/* HUD */
+#hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:3;pointer-events:none}
+#stats{pointer-events:auto;cursor:pointer;min-height:40px}
+#metrics.off{display:none}
+.card{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 14px;font-size:13px}
+#stats b{color:var(--acc);font-variant-numeric:tabular-nums}
+#metrics{width:min(220px,48vw)}
+.m{display:grid;grid-template-columns:5em 1fr 2em;gap:6px;align-items:center;margin:3px 0}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .08s}
+.m span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+#pose{margin-top:6px;color:var(--mute);font-variant-numeric:tabular-nums}
+/* Thanh điều khiển */
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 12px max(14px,env(safe-area-inset-bottom));z-index:3;
+ display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+#modes{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:none}
+#modes button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:var(--panel);white-space:nowrap}
+#modes button[aria-pressed=true]{background:var(--acc);color:#04130d;border-color:var(--acc);font-weight:600}
+.row{display:flex;align-items:center;gap:28px}
+.icon{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--panel);display:grid;place-items:center}
+#shot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.15)}
+#shot:active{background:#fff}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .35s}
+#toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s}
+#noface{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:none;text-align:center}
+.hidden{display:none!important}
+@media(max-width:600px){#hud .card{font-size:11px;padding:7px 9px}#metrics{width:150px}}
+</style>
+</head>
+<body>
+<div id="intro">
+ <div class="box">
+  <div class="ring"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#2ee6a6" stroke-width="2.5" stroke-linecap="round"><ellipse cx="32" cy="34" rx="18" ry="22"/><circle cx="25" cy="30" r="2.5"/><circle cx="39" cy="30" r="2.5"/><path d="M25 43q7 5 14 0"/><path d="M6 14V6h8M58 14V6h-8M6 50v8h8M58 50v8h-8"/></svg></div>
+  <h1>Smart Cam AR</h1>
+  <p>Theo dõi 478 điểm trên khuôn mặt theo thời gian thực, ngay trong trình duyệt. Hình ảnh không rời khỏi thiết bị của bạn.</p>
+  <button class="primary" id="start">Bật camera</button>
+  <div id="err" role="status"></div>
+ </div>
+</div>
+
+<div id="stage" class="hidden">
+ <div id="wrap">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="fx"></canvas>
+ </div>
+</div>
+
+<div id="hud" class="hidden">
+ <div class="card" id="stats" role="button" tabindex="0" title="Ẩn/hiện chỉ số">FPS <b id="fps">0</b> · Mặt <b id="nf">0</b> ▾</div>
+ <div class="card" id="metrics">
+  <div class="m"><span>Cười</span><div class="bar"><i id="b-smile"></i></div><span id="v-smile">0</span></div>
+  <div class="m"><span>Há mồm</span><div class="bar"><i id="b-jaw"></i></div><span id="v-jaw">0</span></div>
+  <div class="m"><span>Nháy trái</span><div class="bar"><i id="b-bl"></i></div><span id="v-bl">0</span></div>
+  <div class="m"><span>Nháy phải</span><div class="bar"><i id="b-br"></i></div><span id="v-br">0</span></div>
+  <div class="m"><span>Nhướn</span><div class="bar"><i id="b-brow"></i></div><span id="v-brow">0</span></div>
+  <div id="pose">Quay 0° · Gật 0° · Nghiêng 0°</div>
+ </div>
+</div>
+
+<div class="card" id="noface">Đưa khuôn mặt vào khung hình</div>
+
+<div id="bar" class="hidden">
+ <div id="modes" role="group" aria-label="Hiệu ứng">
+  <button data-m="mesh" aria-pressed="true">Lưới 3D</button>
+  <button data-m="contour" aria-pressed="false">Đường nét</button>
+  <button data-m="glasses" aria-pressed="false">Kính râm</button>
+  <button data-m="cat" aria-pressed="false">Tai mèo</button>
+  <button data-m="mask" aria-pressed="false">Mặt nạ neon</button>
+  <button data-m="none" aria-pressed="false">Không hiệu ứng</button>
+ </div>
+ <div class="row">
+  <button class="icon" id="flip" aria-label="Đổi camera trước/sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
+  <button id="shot" aria-label="Chụp ảnh"></button>
+  <button class="icon" id="pts" aria-label="Bật/tắt điểm mốc" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+ </div>
+</div>
+<div id="flash"></div>
+<div class="card" id="toast">Đã lưu ảnh</div>
+
+<script type="module">
+import { FaceLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
+{
+const $ = id => document.getElementById(id);
+const video = $("cam"), cv = $("fx"), ctx = cv.getContext("2d");
+const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+let landmarker, stream, facing = "user", mode = "mesh", showPts = false, lastTime = -1, frames = 0, fpsT = performance.now();
+const du = new DrawingUtils(ctx);
+const C = FaceLandmarker;
+
+async function initModel() {
+  const fs = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm");
+  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 2,
+    outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
+  try { landmarker = await FaceLandmarker.createFromOptions(fs, opts("GPU")); }
+  catch { landmarker = await FaceLandmarker.createFromOptions(fs, opts("CPU")); }
+}
+
+async function openCam() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+    video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  video.srcObject = stream;
+  await video.play();
+  const mir = facing === "user";
+  video.classList.toggle("mirror", mir); cv.classList.toggle("mirror", mir);
+}
+
+$("start").onclick = async () => {
+  const btn = $("start"), err = $("err");
+  if (!navigator.mediaDevices?.getUserMedia) { err.textContent = "Trình duyệt không hỗ trợ camera. Hãy mở trang qua https:// hoặc localhost."; return; }
+  btn.disabled = true;
+  try {
+    err.textContent = "Đang xin quyền camera…"; await openCam();
+    err.textContent = "Đang tải mô hình nhận diện (~4 MB)…"; await initModel();
+    $("intro").classList.add("hidden");
+    ["stage", "hud", "bar"].forEach(i => $(i).classList.remove("hidden"));
+    requestAnimationFrame(loop);
+  } catch (e) {
+    btn.disabled = false;
+    err.textContent = e.name === "NotAllowedError" ? "Bạn đã từ chối quyền camera. Hãy cho phép trong cài đặt trình duyệt rồi thử lại."
+      : e.name === "NotFoundError" ? "Không tìm thấy camera trên thiết bị." : "Lỗi: " + e.message;
+  }
+};
+
+$("modes").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  mode = b.dataset.m;
+  for (const x of $("modes").children) x.setAttribute("aria-pressed", x === b);
+});
+const tg = () => $("metrics").classList.toggle("off");
+$("stats").onclick = tg; $("stats").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } };
+$("pts").onclick = () => { showPts = !showPts; $("pts").setAttribute("aria-pressed", showPts); };
+$("flip").onclick = async () => {
+  facing = facing === "user" ? "environment" : "user";
+  try { await openCam(); } catch { facing = facing === "user" ? "environment" : "user"; await openCam(); }
+};
+
+$("shot").onclick = () => {
+  const o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height;
+  const g = o.getContext("2d");
+  if (facing === "user") { g.translate(o.width, 0); g.scale(-1, 1); }
+  g.drawImage(video, 0, 0, o.width, o.height); g.drawImage(cv, 0, 0);
+  $("flash").style.opacity = 1; setTimeout(() => $("flash").style.opacity = 0, 80);
+  o.toBlob(b => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b);
+    a.download = "smartcam-" + Date.now() + ".png"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    $("toast").style.opacity = 1; setTimeout(() => $("toast").style.opacity = 0, 1500);
+  }, "image/png");
+};
+
+function loop() {
+  requestAnimationFrame(loop);
+  if (video.readyState < 2 || video.currentTime === lastTime) return;
+  lastTime = video.currentTime;
+  if (cv.width !== video.videoWidth) { cv.width = video.videoWidth; cv.height = video.videoHeight; }
+  const res = landmarker.detectForVideo(video, performance.now());
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const faces = res.faceLandmarks || [];
+  faces.forEach(lm => draw(lm));
+  $("nf").textContent = faces.length;
+  $("noface").style.display = faces.length ? "none" : "block";
+  if (faces.length) hud(res.faceBlendshapes?.[0], res.facialTransformationMatrixes?.[0]);
+  frames++;
+  const now = performance.now();
+  if (now - fpsT > 500) { $("fps").textContent = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
+}
+
+const P = (lm, i) => ({ x: lm[i].x * cv.width, y: lm[i].y * cv.height });
+
+function draw(lm) {
+  const lw = Math.max(1, cv.width / 900);
+  if (mode === "mesh") {
+    du.drawConnectors(lm, C.FACE_LANDMARKS_TESSELATION, { color: "rgba(46,230,166,.35)", lineWidth: lw });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_FACE_OVAL, { color: "#2ee6a6", lineWidth: lw * 2 });
+  } else if (mode === "contour") {
+    const s = { lineWidth: lw * 2.5 };
+    du.drawConnectors(lm, C.FACE_LANDMARKS_FACE_OVAL, { ...s, color: "#e0e0e0" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_LIPS, { ...s, color: "#ff5c8a" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_EYE, { ...s, color: "#2ee6a6" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_RIGHT_EYE, { ...s, color: "#2ee6a6" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_EYEBROW, { ...s, color: "#ffb547" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_RIGHT_EYEBROW, { ...s, color: "#ffb547" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_IRIS, { ...s, color: "#5cc8ff" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_RIGHT_IRIS, { ...s, color: "#5cc8ff" });
+  } else if (mode === "glasses") glasses(lm);
+  else if (mode === "cat") cat(lm);
+  else if (mode === "mask") mask(lm);
+  if (showPts) {
+    ctx.fillStyle = "#fff";
+    for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * cv.width, p.y * cv.height, lw * 1.2, 0, 7); ctx.fill(); }
+  }
+}
+
+// Hệ toạ độ gắn với khuôn mặt: gốc ở giữa hai mắt, xoay theo đường nối hai mắt
+function frame(lm) {
+  const a = P(lm, 33), b = P(lm, 263);
+  const d = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
+  const c = P(lm, 168);
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(ang);
+  return d;
+}
+
+function glasses(lm) {
+  const d = frame(lm), r = d * 0.3;
+  const g = ctx.createLinearGradient(0, -r, 0, r);
+  g.addColorStop(0, "rgba(20,20,30,.92)"); g.addColorStop(1, "rgba(60,40,90,.85)");
+  ctx.lineWidth = d * 0.05; ctx.strokeStyle = "#111";
+  for (const s of [-1, 1]) {
+    ctx.beginPath(); ctx.roundRect(s * d * 0.5 - r * 1.1, -r * 0.8, r * 2.2, r * 1.6, r * 0.6);
+    ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(s * d * 0.5 - r * 0.45, -r * 0.35, r * 0.35, r * 0.15, -0.4, 0, 7);
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(s * (d * 0.5 + r * 1.1), -r * 0.4); ctx.lineTo(s * d * 0.95, -r * 0.2); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(-d * 0.5 + r * 1.1, -r * 0.2); ctx.quadraticCurveTo(0, -r * 0.6, d * 0.5 - r * 1.1, -r * 0.2); ctx.stroke();
+  ctx.restore();
+}
+
+function cat(lm) {
+  const d = frame(lm), top = P(lm, 10), c = P(lm, 168);
+  // khoảng cách từ giữa mắt lên đỉnh trán, tính trong hệ đã xoay
+  const up = Math.hypot(top.x - c.x, top.y - c.y);
+  for (const s of [-1, 1]) {
+    const bx = s * d * 0.75, by = -up * 1.05;
+    ctx.beginPath(); ctx.moveTo(bx - s * d * 0.45, by + d * 0.15); ctx.lineTo(bx + s * d * 0.1, by - d * 0.85); ctx.lineTo(bx + s * d * 0.35, by + d * 0.05); ctx.closePath();
+    ctx.fillStyle = "#3a2a24"; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx - s * d * 0.25, by + d * 0.05); ctx.lineTo(bx + s * d * 0.08, by - d * 0.55); ctx.lineTo(bx + s * d * 0.2, by); ctx.closePath();
+    ctx.fillStyle = "#ff9fb8"; ctx.fill();
+  }
+  ctx.restore();
+  // mũi và ria
+  const n = P(lm, 4), a = P(lm, 33), b = P(lm, 263), ang = Math.atan2(b.y - a.y, b.x - a.x);
+  ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.ellipse(0, 0, d * 0.13, d * 0.09, 0, 0, 7); ctx.fillStyle = "#ff6f91"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = d * 0.02; ctx.lineCap = "round";
+  for (const s of [-1, 1]) for (const k of [-1, 0, 1]) {
+    ctx.beginPath(); ctx.moveTo(s * d * 0.25, d * 0.18 + k * d * 0.06); ctx.lineTo(s * d * 0.85, d * 0.1 + k * d * 0.16); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function mask(lm) {
+  const lw = Math.max(1.5, cv.width / 500);
+  ctx.save(); ctx.shadowBlur = 18; ctx.shadowColor = "#ff2bd6";
+  du.drawConnectors(lm, C.FACE_LANDMARKS_CONTOURS, { color: "#ff63e4", lineWidth: lw });
+  ctx.shadowColor = "#2ee6ff";
+  du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_IRIS, { color: "#7ff3ff", lineWidth: lw });
+  du.drawConnectors(lm, C.FACE_LANDMARKS_RIGHT_IRIS, { color: "#7ff3ff", lineWidth: lw });
+  ctx.restore();
+}
+
+function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
+
+function hud(bs, mx) {
+  if (bs) {
+    const m = {}; for (const c of bs.categories) m[c.categoryName] = c.score;
+    const mir = facing === "user";
+    setBar("smile", ((m.mouthSmileLeft || 0) + (m.mouthSmileRight || 0)) / 2);
+    setBar("jaw", m.jawOpen || 0);
+    // mô hình đặt tên theo góc nhìn của người trong ảnh
+    setBar("bl", mir ? m.eyeBlinkLeft || 0 : m.eyeBlinkRight || 0);
+    setBar("br", mir ? m.eyeBlinkRight || 0 : m.eyeBlinkLeft || 0);
+    setBar("brow", m.browInnerUp || 0);
+  }
+  if (mx) {
+    const r = mx.data, deg = x => Math.round(x * 180 / Math.PI);
+    const pitch = Math.atan2(r[6], r[10]), yaw = Math.asin(-Math.max(-1, Math.min(1, r[2]))), roll = Math.atan2(r[1], r[0]);
+    $("pose").textContent = `Quay ${deg(yaw)}° · Gật ${deg(pitch)}° · Nghiêng ${deg(roll)}°`;
+  }
+}
+}
+</script>
+</body>
+</html>
