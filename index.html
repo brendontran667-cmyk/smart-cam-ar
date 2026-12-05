@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07090d;--ink:#eef3f7;--mute:#8a96a3;--acc:#2ee6a6;--warn:#ffb547;--panel:rgba(12,16,22,.72)}
+:root{--bg:#12100e;--ink:#f7e7ce;--mute:#b3a493;--acc:#df7741;--acc2:#e3b173;--deep:#dc6330;--on:#2a1206;--grad:linear-gradient(135deg,#e3b173,#dc6330);--warn:#ffb547;--panel:rgba(24,18,14,.78)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -18,15 +18,19 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mirror{transform:scaleX(-1)}
 /* Màn hình bắt đầu */
 #intro{position:fixed;inset:0;display:grid;place-items:center;padding:24px;z-index:5;
- background:radial-gradient(circle at 50% 40%,#123029 0,#07090d 60%)}
+ background:radial-gradient(circle at 50% 38%,#3a2416 0,#12100e 62%)}
 #intro .box{max-width:440px;text-align:center}
 #intro h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
 #intro p{color:var(--mute);margin:0 0 28px}
+#intro .brand{display:block;width:min(78vw,360px);height:auto;margin:0 auto 18px;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){#intro .brand{animation:none}}
+#intro h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ring{width:140px;height:140px;margin:0 auto 28px;border-radius:50%;border:2px dashed var(--acc);display:grid;place-items:center;animation:spin 8s linear infinite}
 .ring svg{animation:spin 8s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ring,.ring svg{animation:none}}
-.primary{background:var(--acc);color:#04130d;border:0;border-radius:999px;padding:14px 30px;font-weight:800;min-height:48px}
+.primary{background:var(--grad);color:var(--on);border:0;border-radius:999px;padding:14px 30px;font-weight:800;min-height:48px}
 .primary:disabled{opacity:.6;cursor:wait}
 #err{color:var(--warn);margin-top:18px;font-size:14px;min-height:1.5em}
 /* HUD */
@@ -46,7 +50,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 #modes{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:none}
 #modes button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:var(--panel);white-space:nowrap}
-#modes button[aria-pressed=true]{background:var(--acc);color:#04130d;border-color:var(--acc);font-weight:600}
+#modes button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
 .row{display:flex;align-items:center;gap:clamp(12px,5vw,28px)}
 #mic[aria-pressed=true]{background:#ff4d6d;border-color:#ff4d6d;color:#fff;animation:pulse 1.4s ease-out infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,109,.6)}100%{box-shadow:0 0 0 16px rgba(255,77,109,0)}}
@@ -56,14 +60,15 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #sub i{font-style:normal;color:#b9c4cf}
 /* Nút nổi điều khiển bằng cử chỉ */
 #orb{position:fixed;left:0;top:0;z-index:3;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.85);
- background:radial-gradient(circle at 35% 30%,#7affd0,#14a678 70%);color:#04130d;font-weight:800;font-size:13px;touch-action:none;
- box-shadow:0 6px 24px rgba(46,230,166,.45);transition:transform .15s,box-shadow .15s;will-change:left,top}
-#orb.hot{transform:scale(1.12)}#orb.drag{transform:scale(1.18);box-shadow:0 10px 34px rgba(46,230,166,.8)}
-#orb[aria-expanded=true]{background:radial-gradient(circle at 35% 30%,#fff,#9af5d6 70%)}
+ background:url(assets/logo-mark-160.png) center 46%/46% no-repeat,radial-gradient(circle at 35% 30%,#3a2a20,#16110d 75%);color:var(--ink);color:var(--on);font-weight:800;font-size:13px;touch-action:none;
+ box-shadow:0 6px 24px rgba(223,119,65,.45);transition:transform .15s,box-shadow .15s;will-change:left,top}
+#orb.hot{transform:scale(1.12)}#orb.drag{transform:scale(1.18);box-shadow:0 10px 34px rgba(223,119,65,.8)}
+#orb[aria-expanded=true]{background:url(assets/logo-mark-160.png) center 46%/46% no-repeat,radial-gradient(circle at 35% 30%,#5a3a26,#2a1a10 75%)}
+#orb{border-color:var(--acc2);font-size:0}
 #menu{position:fixed;z-index:3;display:flex;flex-direction:column;gap:10px;width:min(260px,70vw)}
 #menu button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:16px;text-align:left;
  border:1px solid rgba(255,255,255,.18);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:relative;overflow:hidden}
-#menu button b{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:rgba(46,230,166,.16);color:var(--acc)}
+#menu button b{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:rgba(223,119,65,.16);color:var(--acc)}
 #menu button small{display:block;color:var(--mute);font-size:12px}
 #menu button.hot{border-color:var(--acc)}
 #menu button::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--acc)}
@@ -76,7 +81,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .panel p{margin:6px 0;color:var(--mute);font-size:14px}
 .panel .acts{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .gbtn{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);font-weight:600;position:relative;overflow:hidden}
-.gbtn.ok{background:var(--acc);color:#04130d;border-color:var(--acc)}
+.gbtn.ok{background:var(--grad);color:var(--on);border-color:var(--acc)}
 .gbtn.no{border-color:#ff4d6d;color:#ffb3c0}
 .gbtn.hot{outline:3px solid #fff;outline-offset:2px}
 .gbtn::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--p,0%);background:#fff}
@@ -113,7 +118,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .note li.done{text-decoration:line-through;color:#8a8a8a}
 .note li b{font-variant-numeric:tabular-nums;color:#7c4dff;margin-right:6px}
 .note .empty{color:#8a8a8a;font-size:13px;padding:8px 12px}
-#btools [aria-pressed=true]{background:var(--acc);color:#04130d;border-color:var(--acc)}
+#btools [aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .note{position:absolute;z-index:2;width:200px;min-height:150px;border-radius:6px;background:#ffe27a;box-shadow:0 8px 20px rgba(0,0,0,.18);display:flex;flex-direction:column}
 .note.npanel{width:280px;min-height:190px;background:#fff;border:1px solid #dcd8cf;border-radius:14px}
 .nhead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 4px 4px 12px;font-weight:700;font-size:14px;cursor:grab;touch-action:none;border-bottom:1px solid rgba(0,0,0,.08)}
@@ -170,9 +175,15 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mres b{display:block;font-size:14px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mres small{color:var(--mute);font-size:12px}
 .mres.hot,.mres:hover{background:rgba(255,255,255,.08);border-color:var(--acc)}
-.mres.on{background:rgba(46,230,166,.14)}
+.mres.on{background:rgba(223,119,65,.14)}
 .mres{position:relative;overflow:hidden}.mres::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--acc)}
 #m-key{display:flex;gap:6px;padding:0 10px 10px}
+#emo{position:fixed;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 96px);z-index:3;width:min(200px,46vw);padding:10px 12px}
+#emo small{display:block;color:var(--mute);font-size:11px}
+#emo b{display:block;font-size:20px;line-height:1.2;margin:2px 0 6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#emo .er{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+#emo .er i{height:5px;border-radius:3px;background:var(--grad);display:block}
+@media(max-width:600px){#emo{top:calc(max(12px,env(safe-area-inset-top)) + 92px);width:150px}#emo b{font-size:17px}}
 #help{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:4;width:min(92vw,380px)}
 #help h2{font-size:15px;margin:0 0 6px}#help ul{margin:0;padding-left:18px}#help li{margin:2px 0}#help q{color:var(--acc)}
 .icon{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--panel);display:grid;place-items:center}
@@ -188,11 +199,11 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <body>
 <div id="intro">
  <div class="box">
-  <div class="ring"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#2ee6a6" stroke-width="2.5" stroke-linecap="round"><ellipse cx="32" cy="34" rx="18" ry="22"/><circle cx="25" cy="30" r="2.5"/><circle cx="39" cy="30" r="2.5"/><path d="M25 43q7 5 14 0"/><path d="M6 14V6h8M58 14V6h-8M6 50v8h8M58 50v8h-8"/></svg></div>
+  <img class="brand" src="assets/logo-full.png" alt="3DARCHTECH" width="900" height="480">
   <h1>Smart Cam AR</h1>
   <p>Theo dõi 478 điểm trên khuôn mặt và 21 điểm trên mỗi bàn tay theo thời gian thực, ngay trong trình duyệt. Hình ảnh không rời khỏi thiết bị của bạn.</p>
   <button class="primary" id="start">Bật camera</button>
-  <p style="margin:16px 0 0"><button class="gbtn" id="nocam" style="color:var(--ink)">Dùng không cần camera (bảng thông minh)</button></p>
+  <p style="margin:16px 0 0"><button class="gbtn" id="nocam" style="color:var(--ink)">Dùng không cần camera</button></p>
   <div id="err" role="status"></div>
  </div>
 </div>
@@ -216,6 +227,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </div>
 </div>
 
+<div class="card hidden" id="emo" data-drag aria-live="polite"><small>Cảm xúc</small><b id="emo-top">…</b><div id="emo-list"></div></div>
 <div class="card" id="noface">Đưa khuôn mặt hoặc bàn tay vào khung hình</div>
 
 <div id="bar" class="hidden">
@@ -269,7 +281,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <section id="a-login" class="hidden">
   <h2>Đăng nhập bằng khuôn mặt</h2>
   <p id="a-login-st">Nhìn thẳng vào camera, giữ khuôn mặt trong khung.</p>
-  <div class="acts"><button class="gbtn" id="a-new">Tạo tài khoản mới</button></div>
+  <div class="acts"><button class="gbtn ok hidden" id="a-relogin">Đăng nhập bằng khuôn mặt</button><button class="gbtn" id="a-new">Tạo tài khoản mới</button></div>
  </section>
  <section id="a-info" class="hidden">
   <h2>Đăng kí tài khoản</h2>
@@ -429,7 +441,7 @@ function becomeBoard() {
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
   handUI(null); toggleMenu(false);
   $("intro").classList.add("hidden");
-  ["stage", "hud", "bar", "orb", "noface"].forEach(i => $(i).classList.add("hidden"));
+  ["stage", "hud", "bar", "orb", "noface", "emo"].forEach(i => $(i).classList.add("hidden"));
   $("noface").style.display = "none";
   $("board").classList.remove("hidden"); boardResize();
   roleChanged();
@@ -456,7 +468,7 @@ const tg = () => $("metrics").classList.toggle("off");
 $("stats").onclick = tg; $("stats").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } };
 function toggleFx(open = $("modes").classList.contains("hidden")) {
   $("modes").classList.toggle("hidden", !open); $("fxbtn").setAttribute("aria-expanded", open);
-  $("fxbtn").style.background = open ? "var(--acc)" : ""; $("fxbtn").style.color = open ? "#04130d" : "";
+  $("fxbtn").style.background = open ? "var(--acc)" : ""; $("fxbtn").style.color = open ? "#2a1206" : "";
 }
 $("fxbtn").onclick = () => toggleFx();
 const setHands = v => { handsOn = v; $("handbtn").setAttribute("aria-pressed", v); if (!v) $("nh").textContent = 0; };
@@ -492,6 +504,11 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec, listening = false, finals = [], subT;
 const norm = t => t.toLowerCase().normalize("NFC").replace(/[.,!?]/g, " ");
 const CMDS = [
+  [/^đăng xuất|^thoát tài khoản/, () => doLogout()],
+  [/^đăng nhập/, () => { if (!acct.me && acct.step === "login") startLogin(true); }],
+  [/^phóng to|^to hơn/, () => zoomBy(1.2)],
+  [/^thu nhỏ|^nhỏ hơn/, () => zoomBy(1 / 1.2)],
+  [/cảm xúc (của tôi|thế nào|gì)|tôi đang (vui|buồn|thế nào)/, () => { const e = emo.top; speak(e ? "Bạn đang " + e.toLowerCase() : "Tôi chưa thấy rõ khuôn mặt của bạn"); }],
   [/chụp|cheese|chi(i|z)/, () => { toast("Chụp ảnh"); setTimeout(snap, 300); }],
   [/kính/, () => setMode("glasses")],
   [/tai mèo|con mèo|\bmèo\b/, () => setMode("cat")],
@@ -583,14 +600,14 @@ const P = (lm, i) => ({ x: lm[i].x * cv.width, y: lm[i].y * cv.height });
 function draw(lm) {
   const lw = Math.max(1, cv.width / 900);
   if (mode === "mesh") {
-    du.drawConnectors(lm, C.FACE_LANDMARKS_TESSELATION, { color: "rgba(46,230,166,.35)", lineWidth: lw });
-    du.drawConnectors(lm, C.FACE_LANDMARKS_FACE_OVAL, { color: "#2ee6a6", lineWidth: lw * 2 });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_TESSELATION, { color: "rgba(223,119,65,.35)", lineWidth: lw });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_FACE_OVAL, { color: "#df7741", lineWidth: lw * 2 });
   } else if (mode === "contour") {
     const s = { lineWidth: lw * 2.5 };
     du.drawConnectors(lm, C.FACE_LANDMARKS_FACE_OVAL, { ...s, color: "#e0e0e0" });
     du.drawConnectors(lm, C.FACE_LANDMARKS_LIPS, { ...s, color: "#ff5c8a" });
-    du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_EYE, { ...s, color: "#2ee6a6" });
-    du.drawConnectors(lm, C.FACE_LANDMARKS_RIGHT_EYE, { ...s, color: "#2ee6a6" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_EYE, { ...s, color: "#df7741" });
+    du.drawConnectors(lm, C.FACE_LANDMARKS_RIGHT_EYE, { ...s, color: "#df7741" });
     du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_EYEBROW, { ...s, color: "#ffb547" });
     du.drawConnectors(lm, C.FACE_LANDMARKS_RIGHT_EYEBROW, { ...s, color: "#ffb547" });
     du.drawConnectors(lm, C.FACE_LANDMARKS_LEFT_IRIS, { ...s, color: "#5cc8ff" });
@@ -688,6 +705,7 @@ function drawHands(hr) {
     const ys = lm.map(p => p.y), top = Math.min(...ys) * cv.height;
     label((left ? "Tay trái" : "Tay phải") + (gn ? " · " + gn : ""), lm[9].x * cv.width, top - 8, col);
   });
+  if (twoHandZoom(hr.landmarks)) { handUI(null); return; }
   const hi = pickHand(hr.landmarks);
   handUI(hr.landmarks[hi], hr.gestures[hi]?.[0]?.categoryName);
   // Giữ chữ V khoảng 1 giây để tự chụp ảnh
@@ -858,6 +876,38 @@ function handUI(lm, gname) {
   if (fired === orb) toggleMenu(); else if (fired) fired.click();
 }
 
+// ---------- Phóng to / thu nhỏ panel bằng hai tay ----------
+// Chụm cả hai tay trên một panel rồi kéo hai tay ra xa (phóng to) hoặc lại gần (thu nhỏ)
+const ZOOMABLE = "#music, .note, #bhelp, #help, #pip, #acct, #metrics, #emo";
+let zoom = null;
+const elScale = el => +(el.dataset.s || 1);
+function setScale(el, sc) {
+  sc = clamp(sc, 0.6, 2.2); el.dataset.s = sc.toFixed(3);
+  if (getComputedStyle(el).position === "fixed" && !el.dataset.placed) { const r = el.getBoundingClientRect(); el.dataset.placed = 1; placeAt(el, r.left, r.top); }
+  el.style.transformOrigin = "top left"; el.style.transform = `scale(${sc})`;
+  if (el.id) { layout[el.id] = layout[el.id] || [el.getBoundingClientRect().left / innerWidth, el.getBoundingClientRect().top / innerHeight]; layout[el.id][2] = sc; try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch {} }
+}
+function zoomTargetAt(x, y) { return [...document.querySelectorAll(ZOOMABLE)].filter(e => !e.closest(".hidden") && e.getClientRects().length).reverse().find(e => hit(e, x, y, 30)) || null; }
+function twoHandZoom(all) {
+  if (all.length < 2 || (ext.on && ext.lock)) { if (zoom) endZoom(); return false; }
+  const pts = all.map(lm => (isPinch(lm) || (zoom && dist(lm[4], lm[8]) < hsize(lm) * 0.45)) ? toScreen({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }) : null);
+  if (!pts[0] || !pts[1]) { if (zoom) endZoom(); return false; }
+  const d = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]), mx = (pts[0][0] + pts[1][0]) / 2, my = (pts[0][1] + pts[1][1]) / 2;
+  if (!zoom) {
+    const el = zoomTargetAt(mx, my) || zoomTargetAt(pts[0][0], pts[0][1]) || zoomTargetAt(pts[1][0], pts[1][1]);
+    if (!el) return false;
+    gEnd(); zoom = { el, d0: Math.max(40, d), s0: elScale(el) }; el.classList.add("gdrag"); toast("Kéo hai tay ra xa để phóng to, lại gần để thu nhỏ");
+  }
+  setScale(zoom.el, zoom.s0 * d / zoom.d0);
+  return true;
+}
+function endZoom() { zoom?.el.classList.remove("gdrag"); zoom = null; }
+function zoomBy(f) {
+  const el = !$("music").classList.contains("hidden") ? $("music") : selNote || null;
+  if (!el) { toast("Hãy mở hoặc chọn một panel trước"); return; }
+  setScale(el, elScale(el) * f);
+}
+
 // ---------- Bảng thông minh (không vẽ tay; điều khiển bằng giọng nói và cử chỉ) ----------
 const bc = $("bc"), bx = bc.getContext("2d"), notesEl = $("notes");
 let noteDrag = null, selNote = null;
@@ -999,14 +1049,15 @@ function boardCmd(raw) {
 const LKEY = "smartcam.layout";
 let layout = {}; try { layout = JSON.parse(localStorage.getItem(LKEY)) || {}; } catch {}
 function placeAt(el, x, y) {
-  el.style.position = "fixed"; el.style.right = "auto"; el.style.bottom = "auto"; el.style.transform = "none";
+  el.style.position = "fixed"; el.style.right = "auto"; el.style.bottom = "auto";
+  const sc = elScale(el); el.style.transform = sc !== 1 ? `scale(${sc})` : "none"; el.style.transformOrigin = "top left"; el.dataset.placed = 1;
   el.style.left = clamp(x, 0, Math.max(0, innerWidth - el.offsetWidth)) + "px"; el.style.top = clamp(y, 0, Math.max(0, innerHeight - el.offsetHeight)) + "px";
 }
 function saveLayout(el) {
-  const r = el.getBoundingClientRect(); layout[el.id] = [r.left / innerWidth, r.top / innerHeight];
+  const r = el.getBoundingClientRect(); layout[el.id] = [r.left / innerWidth, r.top / innerHeight, elScale(el)];
   try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch {}
 }
-function applyLayout(el) { const p = layout[el.id]; if (p && el.offsetWidth) placeAt(el, p[0] * innerWidth, p[1] * innerHeight); }
+function applyLayout(el) { const p = layout[el.id]; if (!p || !el.offsetWidth) return; if (p[2]) el.dataset.s = p[2]; placeAt(el, p[0] * innerWidth, p[1] * innerHeight); }
 function applyAll() { for (const id in layout) { const el = $(id); if (el && el !== gdrag?.el && !el.closest(".hidden")) applyLayout(el); } }
 let layT = 0;
 new MutationObserver(ms => {
@@ -1103,7 +1154,7 @@ function openWB() {
   if (role !== "cam") return;
   wb = true; showPanel(null);
   $("board").classList.remove("hidden"); boardResize();
-  ["hud", "bar", "orb"].forEach(i => $(i).classList.add("hidden"));
+  ["hud", "bar", "orb", "emo"].forEach(i => $(i).classList.add("hidden"));
   document.querySelectorAll("#btools .solo").forEach(b => b.classList.add("hidden"));
   $("b-wbclose").classList.remove("hidden");
   const v = $("pip-v"); v.srcObject = stream; v.classList.toggle("mirror", facing === "user"); v.play().catch(() => {});
@@ -1114,7 +1165,7 @@ function closeWB() {
   if (!wb) return;
   wb = false; boardPointer(null, 0, false, false, cur);
   $("board").classList.add("hidden"); $("b-wbclose").classList.add("hidden");
-  if (role === "cam") ["hud", "bar", "orb"].forEach(i => $(i).classList.remove("hidden"));
+  if (role === "cam") ["hud", "bar", "orb", "emo"].forEach(i => $(i).classList.remove("hidden"));
   document.querySelectorAll("#btools .solo").forEach(b => b.classList.toggle("hidden", ext.on));
   if (!ext.on) { $("pip").classList.add("hidden"); $("pip-v").srcObject = null; }
   $("pip-v").classList.remove("mirror");
@@ -1421,9 +1472,21 @@ function musicCmd(raw) {
   if (/^(nhỏ xuống|giảm âm lượng|bé lại)/.test(l)) { setVol(-15); return true; }
   if (/^(lướt|cuộn)\s+(xuống|tiếp)/.test(l)) { $("m-list").scrollBy({ top: 240, behavior: "smooth" }); return true; }
   if (/^(lướt|cuộn)\s+lên/.test(l)) { $("m-list").scrollBy({ top: -240, behavior: "smooth" }); return true; }
-  if (/^(đóng|tắt)\s+(nhạc|trình phát)/.test(l)) { closeMusic(); return true; }
+  if (/^(đóng|tắt|thoát)(\s+(nhạc|trình phát|lại|panel))?$/.test(l)) { closeMusic(); return true; }
   return false;
 }
+
+// Đọc thành tiếng (giọng tiếng Việt của máy nếu có)
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = "vi-VN"; u.rate = 1;
+    const v = speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
 // ---------- Tài khoản: đăng kí và đăng nhập bằng khuôn mặt ----------
 // Dùng face-api (bản @vladmandic) để lấy "mẫu khuôn mặt" 128 số; so khớp bằng khoảng cách Euclid.
@@ -1445,7 +1508,7 @@ function aStep(st) {
 const loadAccounts = () => { try { return JSON.parse(localStorage.getItem(AKEY)) || []; } catch { return []; } };
 const saveAccounts = a => { try { localStorage.setItem(AKEY, JSON.stringify(a)); return true; } catch { toast("Không lưu được: trình duyệt chặn bộ nhớ"); return false; } };
 function mainUI(show) {
-  ["hud", "bar", "orb"].forEach(i => $(i).classList.toggle("hidden", !show));
+  ["hud", "bar", "orb", "emo"].forEach(i => $(i).classList.toggle("hidden", !show));
   $("user").classList.toggle("hidden", !show || !acct.me);
   if (!show) { toggleMenu(false); handUI(null); }
 }
@@ -1475,8 +1538,10 @@ function bestMatch(desc) {
   return [best, bd];
 }
 // Lần sau: quét mặt để đăng nhập ngay
-function startLogin() {
-  aStep("login"); $("a-login-st").textContent = "Nhìn thẳng vào camera, giữ khuôn mặt trong khung.";
+function startLogin(auto = true) {
+  aStep("login"); $("a-relogin").classList.toggle("hidden", auto);
+  if (!auto) { $("fguide").classList.add("hidden"); $("a-login-st").textContent = "Bạn đã đăng xuất. Bấm nút bên dưới (hoặc nói \"đăng nhập\") khi muốn đăng nhập lại."; return; }
+  $("a-login-st").textContent = "Nhìn thẳng vào camera, giữ khuôn mặt trong khung.";
   let miss = 0;
   const tick = async () => {
     if (acct.step !== "login") return;
@@ -1540,8 +1605,9 @@ function login(a) {
   acct.me = a; try { sessionStorage.setItem("smartcam.me", a.id); } catch {}
   aStep(null); mainUI(true);
   $("user-img").src = a.thumb; $("user-nick").textContent = a.nick;
-  toast("Xin chào, " + a.nick + "!");
+  toast("Xin chào, " + a.nick + "!"); speak("Xin chào " + a.nick);
 }
+$("a-relogin").onclick = () => startLogin(true);
 $("a-new").onclick = () => { clearTimeout(acct.scanT); startRegister(); };
 $("a-back-login").onclick = () => startLogin();
 
@@ -1675,7 +1741,12 @@ function openMe() {
 }
 $("user").onclick = openMe;
 $("me-close").onclick = () => { aStep(null); mainUI(true); };
-$("me-out").onclick = () => { acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {} toast("Đã đăng xuất"); startLogin(); };
+function doLogout() {
+  if (!acct.me) { toast("Bạn chưa đăng nhập"); return; }
+  closeMusic(); closeWB(); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
+  toast("Đã đăng xuất"); speak("Tạm biệt"); mainUI(false); startLogin(false);
+}
+$("me-out").onclick = doLogout;
 let delArm = 0;
 $("me-del").onclick = () => {
   if (Date.now() - delArm > 4000) { delArm = Date.now(); $("me-del").textContent = "Bấm lần nữa để xoá"; setTimeout(() => $("me-del").textContent = "Xoá tài khoản", 4000); return; }
@@ -1687,6 +1758,68 @@ $("me-del").onclick = () => {
 
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
 
+// ---------- Nhận biết nét mặt: 30 trạng thái cảm xúc ----------
+// Ước lượng theo luật từ 52 chỉ số nét mặt (blendshape) của MediaPipe và tư thế đầu; không phải mô hình được huấn luyện riêng cho cảm xúc.
+const emo = { ema: {}, top: "", pose: { yaw: 0, pitch: 0, roll: 0 }, t: 0 };
+function emoScores(m) {
+  const g = k => m[k] || 0, A = (a, b) => (g(a) + g(b)) / 2, D = (a, b) => Math.abs(g(a) - g(b)), c = x => Math.max(0, Math.min(1, x));
+  const sm = A("mouthSmileLeft", "mouthSmileRight"), fr = A("mouthFrownLeft", "mouthFrownRight"), bd = A("browDownLeft", "browDownRight");
+  const bu = g("browInnerUp"), bo = A("browOuterUpLeft", "browOuterUpRight"), ew = A("eyeWideLeft", "eyeWideRight"), es = A("eyeSquintLeft", "eyeSquintRight");
+  const eb = A("eyeBlinkLeft", "eyeBlinkRight"), jo = g("jawOpen"), pk = g("mouthPucker"), fu = g("mouthFunnel"), sn = A("noseSneerLeft", "noseSneerRight");
+  const uu = A("mouthUpperUpLeft", "mouthUpperUpRight"), pr = A("mouthPressLeft", "mouthPressRight"), st = A("mouthStretchLeft", "mouthStretchRight");
+  const dm = A("mouthDimpleLeft", "mouthDimpleRight"), cp = g("cheekPuff"), ld = A("eyeLookDownLeft", "eyeLookDownRight"), lu = A("eyeLookUpLeft", "eyeLookUpRight");
+  const ss = g("mouthShrugLower"), su = g("mouthShrugUpper"), rl = (g("mouthRollLower") + g("mouthRollUpper")) / 2, side = Math.max(g("mouthLeft"), g("mouthRight"));
+  const smA = D("mouthSmileLeft", "mouthSmileRight"), wink = D("eyeBlinkLeft", "eyeBlinkRight"), brA = D("browOuterUpLeft", "browOuterUpRight"), upA = D("mouthUpperUpLeft", "mouthUpperUpRight");
+  const P = emo.pose, down = c(P.pitch / 25), tilt = c(Math.abs(P.roll) / 20), look = c((Math.abs(P.yaw) - 10) / 25);
+  const exp = Math.max(sm, fr, bd, bu, bo, ew, jo, pk, sn, uu, pr, st, wink, cp);
+  return {
+    "Bình thản": c(0.75 - exp * 1.4),
+    "Mỉm cười": c(sm * 1.6 * (sm < 0.55 ? 1 : 0.5) * (1 - jo * 2)),
+    "Vui vẻ": c((sm - 0.35) * 1.6 + es * 0.2) * (1 - c(jo * 1.5)),
+    "Hạnh phúc": c(sm * 0.8 + jo * 0.6 - 0.25) * (sm > 0.5 ? 1 : 0.3),
+    "Phấn khích": c(sm * 0.6 + jo * 0.4 + ew * 0.4 + bu * 0.3 - 0.35),
+    "Thích thú": c(sm * 0.7 + es * 0.5 + smA * 0.4 - 0.3),
+    "Hài lòng": c(sm * 0.9 + eb * 0.4 - 0.3) * (1 - c(jo * 2)),
+    "Tự tin": c(smA * 1.6 + sm * 0.3 + c(-P.pitch / 20) * 0.3 - 0.15),
+    "Ngạc nhiên": c(bu * 0.5 + bo * 0.6 + jo * 0.5 + ew * 0.3 - 0.3) * (1 - sm),
+    "Sốc": c(jo * 0.8 + ew * 0.8 + bo * 0.4 - 0.6),
+    "Sợ hãi": c(ew * 0.6 + bu * 0.5 + st * 0.8 - 0.35),
+    "Lo lắng": c(bu * 0.8 + pr * 0.4 + fr * 0.4 + ld * 0.2 - 0.25) * (1 - sm),
+    "Căng thẳng": c(pr * 0.7 + bd * 0.5 + st * 0.5 + rl * 0.3 - 0.3),
+    "Buồn": c(fr * 0.9 + bu * 0.5 + ld * 0.3 + down * 0.2 - 0.25) * (1 - sm),
+    "Thất vọng": c(fr * 0.8 + ss * 0.6 + ld * 0.3 - 0.3) * (1 - sm),
+    "Chán nản": c(ld * 0.4 + c(eb - 0.2) * 0.6 + fr * 0.3 + down * 0.3 - 0.25) * (1 - sm),
+    "Tức giận": c(bd * 0.9 + sn * 0.4 + pr * 0.3 + es * 0.3 - 0.3) * (1 - sm),
+    "Khó chịu": c(bd * 0.6 + side * 0.5 + pr * 0.4 - 0.3),
+    "Ghê tởm": c(sn * 0.9 + uu * 0.7 - 0.3),
+    "Khinh thường": c(upA * 1.4 + smA * 0.8 + sn * 0.3 - 0.25) * (1 - c(sm - 0.4)),
+    "Bối rối": c(brA * 1.3 + bu * 0.3 + bd * 0.3 + tilt * 0.4 + side * 0.3 - 0.3),
+    "Tập trung": c(bd * 0.5 + es * 0.6 + pr * 0.2 - 0.2) * (1 - c(jo * 2)) * (1 - sm),
+    "Suy nghĩ": c(lu * 0.6 + look * 0.3 + side * 0.4 + pr * 0.2 + pk * 0.2 - 0.25),
+    "Nghi ngờ": c(es * 0.5 + brA * 0.8 + side * 0.4 + bd * 0.2 - 0.3),
+    "Buồn ngủ": c((eb - 0.45) * 1.8 + jo * 0.2) * (1 - wink * 2),
+    "Mệt mỏi": c(c(eb - 0.25) * 0.8 + bu * 0.3 + fr * 0.3 + down * 0.4 - 0.25),
+    "Ngại ngùng": c(sm * 0.5 + ld * 0.5 + down * 0.4 + tilt * 0.2 - 0.4),
+    "Tinh nghịch (nháy mắt)": c((wink - 0.35) * 2 + sm * 0.3),
+    "Chu môi": c(pk * 1.2 + fu * 0.4 - 0.25),
+    "Phụng phịu": c(ss * 0.6 + su * 0.3 + cp * 0.8 + fr * 0.4 + pk * 0.2 - 0.35),
+  };
+}
+function emoUpdate(m) {
+  const sc = emoScores(m), a = 0.25;
+  for (const k in sc) emo.ema[k] = (emo.ema[k] ?? sc[k]) * (1 - a) + sc[k] * a;
+  const now = performance.now(); if (now - emo.t < 250) return; emo.t = now;
+  const tops = Object.entries(emo.ema).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  emo.top = tops[0][0]; $("emo-top").textContent = tops[0][0];
+  const L = $("emo-list"); L.textContent = "";
+  for (const [k, v] of tops) {
+    const r = document.createElement("div"); r.className = "er";
+    const n = document.createElement("span"); n.textContent = k;
+    const bar = document.createElement("i"); bar.style.width = Math.max(4, Math.round(v * 100)) + "%";
+    const w = document.createElement("span"); w.append(bar); r.append(n, w); L.append(r);
+  }
+}
+
 function hud(bs, mx) {
   if (bs) {
     const m = {}; for (const c of bs.categories) m[c.categoryName] = c.score;
@@ -1697,11 +1830,13 @@ function hud(bs, mx) {
     setBar("bl", mir ? m.eyeBlinkLeft || 0 : m.eyeBlinkRight || 0);
     setBar("br", mir ? m.eyeBlinkRight || 0 : m.eyeBlinkLeft || 0);
     setBar("brow", m.browInnerUp || 0);
+    emoUpdate(m);
   }
   if (mx) {
     const r = mx.data, deg = x => Math.round(x * 180 / Math.PI);
     const pitch = Math.atan2(r[6], r[10]), yaw = Math.asin(-Math.max(-1, Math.min(1, r[2]))), roll = Math.atan2(r[1], r[0]);
     $("pose").textContent = `Quay ${deg(yaw)}° · Gật ${deg(pitch)}° · Nghiêng ${deg(roll)}°`;
+    emo.pose = { yaw: deg(yaw), pitch: deg(pitch), roll: deg(roll) };
   }
 }
 }

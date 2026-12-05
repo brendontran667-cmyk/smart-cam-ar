@@ -1,8 +1,13 @@
-# Smart Cam AR
+# Smart Cam AR · 3DARCHTECH
+
+Giao diện theo nhận diện thương hiệu 3DARCHTECH (logo trong `assets/`, dải màu cam #E3B173 → #DC6330, chữ kem #F7E7CE). Màn hình mở đầu hiển thị logo công ty.
 
 Trang web một file (`index.html`) dùng camera của thiết bị để theo dõi khuôn mặt bằng Google MediaPipe Face Landmarker (478 điểm mốc, tối đa 2 khuôn mặt). Mọi xử lý chạy trong trình duyệt, hình ảnh không gửi đi đâu.
 
 ## Tính năng
+- Nhận biết nét mặt, 30 trạng thái cảm xúc (Bình thản, Mỉm cười, Vui vẻ, Hạnh phúc, Phấn khích, Thích thú, Hài lòng, Tự tin, Ngạc nhiên, Sốc, Sợ hãi, Lo lắng, Căng thẳng, Buồn, Thất vọng, Chán nản, Tức giận, Khó chịu, Ghê tởm, Khinh thường, Bối rối, Tập trung, Suy nghĩ, Nghi ngờ, Buồn ngủ, Mệt mỏi, Ngại ngùng, Tinh nghịch, Chu môi, Phụng phịu). Ước lượng theo luật từ 52 chỉ số nét mặt của MediaPipe và tư thế đầu, làm mượt theo thời gian; không phải mô hình học sâu chuyên về cảm xúc. Nói "cảm xúc của tôi" để nghe đọc to.
+- Phóng to / thu nhỏ panel: chụm cả hai tay trên panel rồi kéo hai tay ra xa hoặc lại gần; hoặc nói "phóng to", "thu nhỏ". Tỉ lệ được nhớ.
+- Lệnh giọng nói chung: "đăng xuất", "đăng nhập", "đóng" (khi đang nghe nhạc). Khi đăng nhập, trang nói "Xin chào + biệt danh".
 - Tài khoản bằng khuôn mặt (face-api, chạy trong trình duyệt):
   - Lần đầu: 1) đăng kí họ và tên, biệt danh, ngày sinh, số điện thoại, giới tính, quốc gia (nhập chữ hoặc nói, có chế độ hỏi lần lượt bằng giọng nói); 2) quét khuôn mặt (5 mẫu); 3) xác nhận khuôn mặt; 4) đồng ý chia sẻ thông tin cho nhà phát triển; 5) dùng website.
   - Lần sau: quét khuôn mặt để đăng nhập ngay (ngưỡng khớp 0,5).
