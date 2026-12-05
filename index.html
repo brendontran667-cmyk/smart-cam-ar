@@ -83,7 +83,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #share-qr{width:184px;height:184px;margin:10px auto;background:#fff;border-radius:12px;padding:6px}
 #share-qr svg{width:100%;height:100%;display:block}
 #share-link{font-size:12px;color:var(--ink);word-break:break-all;background:rgba(255,255,255,.06);border-radius:8px;padding:6px 8px;margin:8px 0}
-#extbar{position:fixed;left:12px;bottom:168px;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px}
+#extbar{position:fixed;left:12px;right:12px;width:max-content;max-width:calc(100vw - 24px);flex-wrap:wrap;bottom:168px;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px}
 #extbar .gbtn{min-height:40px;font-size:13px;white-space:nowrap;padding:0 12px}
 #extbar>span{font-size:13px}
 #pip{position:fixed;left:12px;bottom:224px;z-index:3;width:min(34vw,240px);border-radius:12px;overflow:hidden;border:2px solid var(--acc);background:#000;box-shadow:0 8px 24px rgba(0,0,0,.5)}
@@ -116,7 +116,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s}
 #noface{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:none;text-align:center}
 .hidden{display:none!important}
-@media(max-width:600px){#hud .card{font-size:11px;padding:7px 9px}#metrics{width:150px}}
+@media(max-width:600px){#hud .card{font-size:11px;padding:7px 9px}#metrics{width:150px}#ext-lbl{display:none}#extbar{padding:6px}}
 </style>
 </head>
 <body>
@@ -216,6 +216,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button class="gbtn sw" data-c="#2f7cf6" aria-pressed="false" aria-label="Bút xanh dương" style="--c:#2f7cf6"><i></i></button>
   <button class="gbtn sw" data-c="#1f9d55" aria-pressed="false" aria-label="Bút xanh lá" style="--c:#1f9d55"><i></i></button>
   <button class="gbtn" data-c="erase" aria-pressed="false">Tẩy</button>
+  <button class="gbtn ok hidden" id="b-lock" aria-pressed="false">Vẽ toàn khung</button>
   <button class="gbtn" id="b-note">+ Ghi chú</button>
   <button class="gbtn" id="b-panel">+ Panel</button>
   <button class="gbtn" id="b-undo">Hoàn tác</button>
@@ -224,7 +225,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button class="gbtn solo" id="b-cam">Bật camera</button>
  </div>
 </div>
-<div class="card hidden" id="extbar"><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-swap">Chuyển camera</button><button class="gbtn no" id="ext-end">Ngắt</button></div>
+<div class="card hidden" id="extbar"><span id="ext-lbl">Màn hình 1</span><button class="gbtn" id="ext-lock" aria-pressed="false">Vẽ toàn khung</button><button class="gbtn" id="ext-swap">Chuyển camera</button><button class="gbtn no" id="ext-end">Ngắt</button></div>
 <div id="pip" class="hidden"><video id="pip-v" playsinline muted autoplay></video><span id="pip-lbl">Màn hình 2</span></div>
 <div id="rcur"><span id="rcur-lbl">Tay màn hình 2</span></div>
 <div id="flash"></div>
@@ -407,6 +408,7 @@ function loop() {
   $("nf").textContent = faces.length; $("nh").textContent = nh;
   $("noface").style.display = faces.length || nh || ext.on ? "none" : "block";
   if (faces.length) hud(res.faceBlendshapes?.[0], res.facialTransformationMatrixes?.[0]);
+  if (ext.on && ext.lock) drawRegionBox();
   if (ext.on) drawComp();
   frames++;
   const now = performance.now();
@@ -523,7 +525,8 @@ function drawHands(hr) {
     const ys = lm.map(p => p.y), top = Math.min(...ys) * cv.height;
     label((left ? "Tay trái" : "Tay phải") + (gn ? " · " + gn : ""), lm[9].x * cv.width, top - 8, col);
   });
-  handUI(hr.landmarks[pickHand(hr.landmarks)]);
+  const hi = pickHand(hr.landmarks);
+  handUI(hr.landmarks[hi], hr.gestures[hi]?.[0]?.categoryName);
   // Giữ chữ V khoảng 1 giây để tự chụp ảnh
   const now = performance.now();
   if (victory && now > vCool) {
@@ -597,6 +600,21 @@ function pickHand(all) {
 }
 const hsize = lm => dist(lm[0], lm[9]);
 const isPinch = lm => dist(lm[4], lm[8]) < hsize(lm) * 0.32;
+// Chụm có độ trễ: bắt đầu khi rất gần, chỉ nhả khi tách hẳn, để nét vẽ không bị đứt
+let pinchOn = false;
+function pinchOf(lm) { const d = dist(lm[4], lm[8]) / hsize(lm); pinchOn = pinchOn ? d < 0.45 : d < 0.3; return pinchOn; }
+// Bộ lọc One Euro: ít rung khi tay di chậm, vẫn bám nhanh khi tay di nhanh
+function oneEuro(minC = 1.0, beta = 0.007, dC = 1) {
+  let xp = null, dxp = 0, tp = 0;
+  const a = (c, dt) => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+  return { reset() { xp = null; }, f(x, t) {
+    if (xp === null) { xp = x; tp = t; dxp = 0; return x; }
+    const dt = Math.max(1e-3, (t - tp) / 1000); tp = t;
+    dxp += a(dC, dt) * ((x - xp) / dt - dxp);
+    xp += a(minC + beta * Math.abs(dxp), dt) * (x - xp); return xp;
+  } };
+}
+const fX = oneEuro(), fY = oneEuro();
 // Ngón trỏ duỗi, ngón giữa/áp út/út gập
 function isPointing(lm) {
   const w = lm[0], ext = (tip, pip) => dist(lm[tip], w) > dist(lm[pip], w) * 1.15;
@@ -616,19 +634,32 @@ function setDwell(target, now, ind = cur) {
   return null;
 }
 const gTargets = () => [...document.querySelectorAll(".gbtn, #menu button")].filter(e => !e.closest(".hidden") && e.getClientRects().length);
-function handUI(lm) {
+function handUI(lm, gname) {
   document.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
   if (!lm || !handsOn) {
-    cur.style.display = "none"; cx = -1;
+    cur.style.display = "none"; cx = -1; pinchOn = false; fX.reset(); fY.reset(); ext.palm = 0;
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
     if (ext.on) sendCur(-1, 0, false, false);
     setDwell(null, 0); consumed = null; return;
   }
-  const pinch = isPinch(lm), pointing = isPointing(lm);
+  const pinch = pinchOf(lm), pointing = isPointing(lm), tnow = performance.now();
   // điểm điều khiển: đầu ngón trỏ, hoặc giữa ngón cái và ngón trỏ khi đang chụm
   const p = pinch ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[8];
+  // Chế độ "Vẽ toàn khung": cả vùng vẽ trên camera (đúng tỉ lệ màn hình kia) ánh xạ vào màn hình kia
+  if (ext.on && ext.lock) {
+    const [rw, rh] = drawRegion();
+    const u = facing === "user" ? 1 - p.x : p.x;
+    const nx = clamp((u - 0.5) / rw + 0.5, 0, 0.999), ny = clamp((p.y - 0.5) / rh + 0.5, 0, 1);
+    const sx = fX.f(nx * 1000, tnow) / 1000, sy = fY.f(ny * 1000, tnow) / 1000;
+    cur.style.display = "none"; cx = 0;
+    sendCur((1 - ext.side) + clamp(sx, 0, 0.999), clamp(sy, 0, 1), pinch, pointing);
+    // xoè bàn tay khoảng 1 giây để thoát chế độ vẽ
+    if (gname === "Open_Palm" && !pinch) { ext.palm ||= tnow; if (tnow - ext.palm > 1000) { ext.palm = 0; setLock(false); } } else ext.palm = 0;
+    return;
+  }
   const [tx, ty] = toScreen(p);
-  if (cx < 0) { cx = tx; cy = ty; } else { cx += (tx - cx) * 0.45; cy += (ty - cy) * 0.45; }
+  if (cx < 0) { fX.reset(); fY.reset(); }
+  cx = fX.f(tx, tnow); cy = fY.f(ty, tnow);
   // Khi mở rộng: chiều ngang khung hình trải trên cả 2 màn hình (màn hình 1 bên trái, màn hình 2 bên phải)
   let lx = cx, onLocal = true;
   if (ext.on) {
@@ -844,6 +875,8 @@ function onData(d) {
   else if (d.t === "role") { if (num(d.cam) !== ext.side && role === "cam") becomeBoard(); else roleChanged(); }
   else if (d.t === "want-cam") { if (role === "board") claimCam(true); }
   else if (d.t === "nocam") toast("Máy bên kia không bật được camera");
+  else if (d.t === "lock") setLock(!!d.on, true);
+  else if (d.t === "aspect") ext.aspect = clamp(num(d.a), 0.3, 3);
   else if (d.t === "bye") endExt("Màn hình bên kia đã ngắt kết nối");
 }
 $("ask-yes").onclick = () => { send({ t: "accept", hostCam: role === "cam" }); startExt(0); };
@@ -884,10 +917,13 @@ $("ext-swap").onclick = () => { if (role === "cam") { send({ t: "want-cam" }); t
 
 function roleChanged() {
   document.querySelectorAll("#btools .solo").forEach(b => b.classList.toggle("hidden", ext.on));
+  $("b-lock").classList.toggle("hidden", !ext.on); $("ext-lock").classList.toggle("hidden", role !== "cam");
+  if (ext.lock) setLock(false);
+  sendAspect();
   $("ext-swap").textContent = role === "cam" ? "Chuyển camera" : "Dùng camera này";
   if (ext.on) {
     const me = ext.side + 1, other = 2 - ext.side;
-    $("ext-lbl").textContent = `Màn hình ${me}` + (role === "board" ? " · bảng" : " · camera");
+    $("ext-lbl").textContent = `Màn hình ${me}`;
     $("pip-lbl").textContent = "Màn hình " + other;
   }
   $("rcur").style.display = "none";
@@ -906,7 +942,7 @@ function endExt(msg) {
   if (!ext.on && !ext.conn && !msg) return;
   send({ t: "bye" });
   try { ext.call?.close(); } catch {} try { ext.conn?.close(); } catch {}
-  ext.call = ext.conn = null; ext.on = false; boardPointer(null);
+  ext.call = ext.conn = null; ext.on = false; ext.lock = false; boardPointer(null);
   ["extbar", "pip"].forEach(i => $(i).classList.add("hidden")); $("rcur").style.display = "none";
   $("pip-v").srcObject = null;
   if (joinId) { showPanel("wait"); $("wait-acts").classList.add("hidden"); $("wait-st").textContent = msg || "Đã ngắt kết nối."; }
@@ -949,6 +985,30 @@ function drawComp() {
 }
 setInterval(() => { if (ext.on && role === "board") drawComp(); }, 66);
 
+// Vùng vẽ trên khung camera: cùng tỉ lệ với màn hình kia, chiếm khoảng 80% khung để tay với tới dễ
+function drawRegion() {
+  const vw = video.videoWidth || 4, vh = video.videoHeight || 3, ba = ext.aspect || 0.6;
+  let rh = 0.8, rw = rh * ba * vh / vw;
+  if (rw > 0.8) { rw = 0.8; rh = rw * vw / (vh * ba); }
+  return [rw, rh];
+}
+function drawRegionBox() {
+  const [rw, rh] = drawRegion(), W = cv.width, H = cv.height;
+  ctx.save(); ctx.setLineDash([14, 10]); ctx.lineWidth = Math.max(2, W / 300); ctx.strokeStyle = "#ffb547";
+  ctx.strokeRect((0.5 - rw / 2) * W, (0.5 - rh / 2) * H, rw * W, rh * H); ctx.restore();
+  label("Vùng vẽ · xoè tay để thoát", W / 2, (0.5 - rh / 2) * H + Math.max(14, W / 40) * 2.2, "#ffb547");
+}
+function setLock(on, remote) {
+  if (!ext.on) on = false;
+  ext.lock = on; pinchOn = false; fX.reset(); fY.reset();
+  for (const id of ["ext-lock", "b-lock"]) { $(id).setAttribute("aria-pressed", on); $(id).textContent = on ? "Thoát vẽ" : "Vẽ toàn khung"; }
+  if (!remote) send({ t: "lock", on });
+  if (ext.on) toast(on ? "Vẽ toàn khung: cả khung camera dành cho bảng" : "Đã thoát chế độ vẽ toàn khung");
+}
+$("ext-lock").onclick = () => setLock(!ext.lock);
+$("b-lock").onclick = () => setLock(!ext.lock);
+const sendAspect = () => { if (ext.on && role === "board") send({ t: "aspect", a: innerWidth / innerHeight }); };
+addEventListener("resize", sendAspect);
 function sendCur(x, y, p, pt) {
   const now = performance.now(); if (now - ext.tCur < 30 && x >= 0) return; ext.tCur = now;
   send({ t: "cur", x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, p, pt });

@@ -14,6 +14,7 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
   3. Màn hình 1 xác nhận Chấp nhận / Từ chối (chỉ ngón trỏ giữ 0,8 giây, hoặc bấm).
   4. Máy có camera hiện camera AR; máy kia hiện bảng thông minh (vẽ tay 4 màu, tẩy, thêm ghi chú và panel, kéo thả, hoàn tác, xoá hết). Nếu màn hình 1 không dùng camera, màn hình 2 được nhắc bật camera của nó.
   5. Chiều ngang khung camera trải trên cả 2 màn hình (nửa trái là màn hình 1, nửa phải là màn hình 2). Trên bảng: chụm ngón cái và ngón trỏ để vẽ hoặc kéo ghi chú, chỉ ngón trỏ giữ 0,8 giây để bấm nút.
+  5b. Nút "Vẽ toàn khung" (trên bảng hoặc trên máy camera): cả vùng vẽ trên camera (khung viền cam, cùng tỉ lệ với màn hình bảng, khoảng 80% khung hình) được ánh xạ vào toàn bộ bảng, nên viết dễ hơn dù hai màn hình khác kích cỡ. Xoè bàn tay khoảng 1 giây hoặc bấm "Thoát vẽ" để quay lại. Con trỏ được làm mượt bằng bộ lọc One Euro, và cử chỉ chụm có độ trễ để nét vẽ không bị đứt.
   6. Nếu cả 2 máy có camera: nút "Chuyển camera" / "Dùng camera này" chuyển vai trò camera sang máy kia, máy còn lại thành bảng.
   7. Mỗi bên có ô nhỏ hiển thị màn hình bên kia. Nút "Ngắt" để ngắt kết nối.
   Có thể mở trang không cần camera bằng nút "Dùng không cần camera (bảng thông minh)" ở màn hình đầu.
