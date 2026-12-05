@@ -314,6 +314,30 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #petp .fhead .gbtn{min-height:40px;width:40px;padding:0}
 #petp .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #petp .gbtn{min-height:44px;font-size:13px}
+/* ===== Online & trò chuyện ===== */
+#chat{position:fixed;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);z-index:5;width:min(94vw,380px);height:min(70vh,560px);display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:24px}
+#chat .chead{display:flex;align-items:center;gap:6px;padding:10px 10px 6px 16px}
+#chat .chead h2{flex:1;margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chat .chead .gbtn{min-height:40px;width:40px;padding:0}
+#ch-st{padding:0 16px;font-size:12px;color:var(--mute);min-height:1.2em}
+#ch-st a{color:var(--acc2)}
+#ch-people{flex:1;overflow-y:auto;padding:6px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.cp{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 12px;border-radius:16px;text-align:left}
+.cp .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--on);background:var(--grad);flex:none;position:relative}
+.cp .av i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#5be37d;border:2px solid #1b1410}
+.cp span{flex:1}.cp small{display:block;color:var(--mute);font-size:11px}
+.cp b.un{min-width:22px;height:22px;border-radius:11px;background:#ff4d6d;color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+#ch-room{flex:1;display:flex;flex-direction:column;min-height:0}
+#ch-msgs{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.cm{max-width:80%;padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.1);font-size:14px;line-height:1.4;overflow-wrap:anywhere;align-self:flex-start}
+.cm small{display:block;font-size:11px;color:var(--mute)}
+.cm.me{align-self:flex-end;background:var(--grad);color:var(--on)}.cm.me small{color:#5a2a10}
+#ch-form{display:flex;gap:6px;padding:8px 10px 12px}
+#ch-in{flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:var(--ink)}
+#ch-form .gbtn{min-height:44px}
+.icon .badge{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;border-radius:9px;background:#5be37d;color:#06210f;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.icon .badge.un{background:#ff4d6d;color:#fff}
+#petbtn[aria-pressed=true]{background:var(--grad);color:var(--on)}
 </style>
 </head>
 <body>
@@ -372,6 +396,8 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button class="icon" id="flip" aria-label="Đổi camera trước/sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg></button>
   <button class="icon" id="mic" aria-label="Bật/tắt micro luôn nghe" aria-pressed="false"><i class="lv"></i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="icon gbtn" id="fxbtn" aria-label="Bộ lọc AR" aria-expanded="false" style="padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
+  <button class="icon" id="petbtn" aria-label="Ẩn/hiện thú cưng" aria-pressed="false" title="Thú cưng"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="10" cy="6" rx="2.2" ry="2.8"/><ellipse cx="14.5" cy="6" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="10" rx="2.2" ry="2.8"/><path d="M12 11c-3 0-6 4-6 6.5S8 21 12 19.5 18 20 18 17.5 15 11 12 11z"/></svg></button>
+  <button class="icon" id="chatbtn" aria-label="Online và trò chuyện" title="Trò chuyện"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="badge hidden">0</span></button>
   <button class="icon" id="lbtn" aria-label="Đặt bố cục về mặc định" title="Bố cục mặc định"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></button>
   <button class="icon" id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
  </div>
@@ -393,6 +419,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <li><q>chụp ảnh</q>, <q>đổi camera</q>, <q>bộ lọc</q>, <q>kính râm</q>, <q>tắt hiệu ứng</q></li>
   <li><q>bảng trắng</q> / <q>đóng bảng</q>, <q>phóng to</q> / <q>thu nhỏ</q></li>
   <li><q>bố cục mặc định</q>, <q>cảm xúc của tôi</q>, <q>đăng xuất</q></li>
+  <li><q>trò chuyện</q>, <q>ai đang online</q>, <q>sảnh chung</q>, rồi <q>nhắn</q> xin chào cả nhà</li>
   <li><q>thú cưng</q>, <q>nặn thú cưng</q>, <q>lại đây</q>, <q>lên đầu</q>, <q>lên vai</q>, <q>bay đi</q>, <q>ẩn thú cưng</q>; khi nặn: <q>tiếp theo</q>, <q>quay lại</q>, <q>hoàn tác</q>, <q>tắt chế độ nặn</q></li>
   <li><q>tắt micro</q> (bật lại bằng nút micro)</li>
  </ul>
@@ -573,6 +600,15 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </div>
  <p style="font-size:12px;color:var(--mute);margin:8px 0 0">Chụm tay vào thú cưng để nhấc lên và thả ở chỗ khác.</p>
 </div>
+<div class="card hidden" id="chat" data-drag role="dialog" aria-label="Trò chuyện">
+ <div class="chead"><h2 id="ch-title">Đang online</h2><button class="gbtn" id="ch-back" aria-label="Danh sách">☰</button><button class="gbtn no" id="ch-close" aria-label="Đóng">✕</button></div>
+ <div id="ch-st" role="status"></div>
+ <div id="ch-people" class="scrolly"></div>
+ <div id="ch-room" class="hidden">
+  <div id="ch-msgs" class="scrolly" aria-live="polite"></div>
+  <form id="ch-form"><input id="ch-in" placeholder="Nhập tin nhắn, hoặc nói “nhắn …”" maxlength="500" autocomplete="off" enterkeyhint="send"><button class="gbtn ok" id="ch-send">Gửi</button></form>
+ </div>
+</div>
 <div id="flash"></div>
 <div class="card" id="toast">Đã lưu ảnh</div>
 
@@ -592,7 +628,8 @@ async function initModel() {
   const fs = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm");
   const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 2,
     outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
-  const hopts = d => ({ baseOptions: { modelAssetPath: HAND_MODEL, delegate: d }, runningMode: "VIDEO", numHands: 2 });
+  const hopts = d => ({ baseOptions: { modelAssetPath: HAND_MODEL, delegate: d }, runningMode: "VIDEO", numHands: 2,
+    minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.4 });
   const make = async (T, o) => { try { return await T.createFromOptions(fs, o("GPU")); } catch { return await T.createFromOptions(fs, o("CPU")); } };
   [landmarker, hands] = await Promise.all([make(FaceLandmarker, opts), make(GestureRecognizer, hopts)]);
 }
@@ -738,14 +775,16 @@ function runCmd(text) {
   const t = norm(text);
   if (CMDS[0][0].test(t)) return CMDS[0][1]();
   if (sc.on) return sculptCmd(t); // đang nặn: chỉ nhận lệnh của chế độ nặn
+  if (chatCmd(t, text)) return;
   if (/thú cưng|lại đây|lên đầu|lên vai|lên tay|bay đi|bay lên/.test(t) && petCmd(t)) return;
   if (!$("music").classList.contains("hidden") && musicCmd(text)) return;
   if (!$("board").classList.contains("hidden") && boardCmd(text)) return;
   { const m = text.match(MUSIC_RE); if (m) { openMusic(); musicSearch(m[2], !/^(tìm|kiếm)/i.test(m[1])); return; } }
   for (const [re, fn] of CMDS) if (re.test(t)) { const before = mode; fn(); if (mode !== before) toast("Hiệu ứng: " + NAMES[mode]); return; }
 }
+const SUBS_ON = false; // phụ đề đang tắt theo yêu cầu
 function renderSub(interim) {
-  const box = $("sub"); box.textContent = "";
+  const box = $("sub"); box.textContent = ""; if (!SUBS_ON) return;
   const last = finals.slice(-2).join(" ");
   if (!last && !interim) return;
   const sp = document.createElement("span"); sp.textContent = last + (last && interim ? " " : "");
@@ -933,6 +972,7 @@ function label(text, x, y, color) {
 function drawHands(hr) {
   const lw = Math.max(2, cv.width / 400);
   let victory = false;
+  hr.landmarks.forEach((lm, i) => { lm.w = hr.worldLandmarks?.[i]; });
   hr.landmarks.forEach((lm, i) => {
     // Nhãn tay của MediaPipe trên video thô khớp với tay thật của người dùng (đã kiểm chứng thực tế)
     const raw = hr.handedness[i]?.[0]?.categoryName, left = raw === "Left";
@@ -947,7 +987,10 @@ function drawHands(hr) {
   lastHandLms = hr.landmarks;
   if (sc.on) { sculptHands(hr); return; }
   if (twoHandZoom(hr.landmarks)) { handUI(null); return; }
-  const hi = pickHand(hr.landmarks);
+  // mất dấu tay dưới 0,3 giây khi đang kéo/chụm: giữ nguyên thao tác, không thả rơi
+  const tn = performance.now();
+  if (!hr.landmarks.length) { lostT ||= tn; if (tn - lostT < 300 && (pt || gdrag || dragging)) return; } else lostT = 0;
+  const hi = pickHand(hr.landmarks, hr.handedness);
   handUI(hr.landmarks[hi], hr.gestures[hi]?.[0]?.categoryName);
   // Giữ chữ V khoảng 1 giây để tự chụp ảnh
   const now = performance.now();
@@ -1015,16 +1058,37 @@ function toScreen(p) {
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Ưu tiên tay đang chỉ hoặc đang chụm
-function pickHand(all) {
+let activeHand = null;
+function pickHand(all, hd) {
+  // đang bấm/kéo bằng tay nào thì giữ nguyên tay đó, không nhảy sang tay kia giữa chừng
+  if ((pt || gdrag || dragging) && activeHand) { const i = hd.findIndex(h => h?.[0]?.categoryName === activeHand); if (i >= 0) return i; }
   let best = 0, bs = -1;
   all.forEach((lm, i) => { const sc = (isPointing(lm) ? 2 : 0) + (isPinch(lm) ? 3 : 0); if (sc > bs) { bs = sc; best = i; } });
+  activeHand = hd[best]?.[0]?.categoryName || null;
   return best;
 }
+let lostT = 0;
 const hsize = lm => dist(lm[0], lm[9]);
-const isPinch = lm => dist(lm[4], lm[8]) < hsize(lm) * 0.32;
-// Chụm có độ trễ: bắt đầu khi rất gần, chỉ nhả khi tách hẳn, để nét vẽ không bị đứt
-let pinchOn = false;
-function pinchOf(lm) { const d = dist(lm[4], lm[8]) / hsize(lm); pinchOn = pinchOn ? d < 0.45 : d < 0.3; return pinchOn; }
+// Độ chụm đo bằng toạ độ 3D thật của bàn tay (world landmarks, đơn vị mét) chia cho cỡ bàn tay:
+// không bị sai khi tay nghiêng, xoay hay đưa xa/gần camera như khi đo trên ảnh 2D.
+const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
+function pinchRatio(lm) { const w = lm.w; return w ? d3(w[4], w[8]) / Math.max(1e-4, d3(w[0], w[9])) : dist(lm[4], lm[8]) / hsize(lm); }
+const isPinch = lm => pinchRatio(lm) < 0.3;
+// Chụm có độ trễ cả về khoảng cách lẫn thời gian: chụm mạnh nhận ngay, chụm vừa cần 2 khung hình;
+// nhả phải tách hẳn trong 3 khung hình liền, để đang kéo không bị rơi vì một khung hình nhiễu.
+let pinchOn = false, pinIn = 0, pinOut = 0;
+function pinchOf(lm) {
+  const d = pinchRatio(lm);
+  if (!pinchOn) { pinIn = d < 0.3 ? pinIn + 1 : 0; if (d < 0.2 || pinIn >= 2) { pinchOn = true; pinOut = 0; } }
+  else { pinOut = d > 0.45 ? pinOut + 1 : 0; if (pinOut >= 3) { pinchOn = false; pinIn = 0; } }
+  return pinchOn;
+}
+// Điểm điều khiển ổn định: giữa khớp gốc và khớp giữa ngón trỏ, gần như đứng yên khi chụm (không "trượt" lúc bấm)
+const anchorOf = lm => ({ x: lm[5].x * 0.5 + lm[6].x * 0.5, y: lm[5].y * 0.5 + lm[6].y * 0.5 });
+// Khuếch đại tầm với: 80% giữa khung hình đã phủ hết màn hình, không phải vươn tay ra sát mép camera
+const reach = p => ({ x: clamp((p.x - 0.5) / 0.8 + 0.5, 0, 1), y: clamp((p.y - 0.5) / 0.8 + 0.5, 0, 1) });
+const cHist = []; // vị trí con trỏ gần đây, để lúc bắt đầu chụm lấy vị trí ngay trước khi ngón tay khép lại
+const histAt = (t, x, y) => { for (let i = cHist.length - 1; i >= 0; i--) if (cHist[i].t <= t) return [cHist[i].x, cHist[i].y]; return [x, y]; };
 // Bộ lọc One Euro: ít rung khi tay di chậm, vẫn bám nhanh khi tay di nhanh
 function oneEuro(minC = 1.0, beta = 0.007, dC = 1) {
   let xp = null, dxp = 0, tp = 0;
@@ -1036,10 +1100,10 @@ function oneEuro(minC = 1.0, beta = 0.007, dC = 1) {
     xp += a(minC + beta * Math.abs(dxp), dt) * (x - xp); return xp;
   } };
 }
-const fX = oneEuro(), fY = oneEuro();
+const fX = oneEuro(0.8, 0.012), fY = oneEuro(0.8, 0.012);
 // Ngón trỏ duỗi, ngón giữa/áp út/út gập
 function isPointing(lm) {
-  const w = lm[0], ext = (tip, pip) => dist(lm[tip], w) > dist(lm[pip], w) * 1.15;
+  const W = lm.w || lm, w = W[0], D = lm.w ? d3 : dist, ext = (tip, pip) => D(W[tip], w) > D(W[pip], w) * 1.15;
   return ext(8, 6) && !ext(12, 10) && !ext(16, 14) && !ext(20, 18);
 }
 function hit(el, x, y, pad = 0) {
@@ -1100,7 +1164,7 @@ function handUI(lm, gname) {
   }
   const pinch = pinchOf(lm), pointing = isPointing(lm), tnow = performance.now();
   // điểm điều khiển: đầu ngón trỏ, hoặc giữa ngón cái và ngón trỏ khi đang chụm
-  const p = pinch ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[8];
+  const p = anchorOf(lm);
   // Chế độ "Vẽ toàn khung": cả vùng vẽ trên camera (đúng tỉ lệ màn hình kia) ánh xạ vào màn hình kia
   if (ext.on && ext.lock) {
     const [rw, rh] = drawRegion();
@@ -1113,9 +1177,10 @@ function handUI(lm, gname) {
     if (gname === "Open_Palm" && !pinch) { ext.palm ||= tnow; if (tnow - ext.palm > 1000) { ext.palm = 0; setLock(false); } } else ext.palm = 0;
     return;
   }
-  const [tx, ty] = toScreen(p);
-  if (cx < 0) { fX.reset(); fY.reset(); }
+  const [tx, ty] = toScreen(reach(p));
+  if (cx < 0) { fX.reset(); fY.reset(); cHist.length = 0; }
   cx = fX.f(tx, tnow); cy = fY.f(ty, tnow);
+  cHist.push({ t: tnow, x: cx, y: cy }); if (cHist.length > 12) cHist.shift();
   // Khi mở rộng: chiều ngang khung hình trải trên cả 2 màn hình (màn hình 1 bên trái, màn hình 2 bên phải)
   let lx = cx, onLocal = true;
   if (ext.on) {
@@ -1131,6 +1196,7 @@ function handUI(lm, gname) {
   // Chụm: nhả nhanh (dưới 0,42 giây, gần như không di chuyển) = bấm; chụm giữ hoặc kéo đi = di chuyển nút/panel
   if (pinch) {
     setDwell(null, now);
+    if (!pt && !ext.on) { const [hx, hy] = histAt(now - 90, lx, cy); lx = hx; cy = hy; }
     if (!pt) { pt = { x: lx, y: cy, t: now, target: hit(orb, lx, cy, 24) ? orb : targetAt(lx, cy), mode: null }; if (!pt.target && petHit(lx, cy)) pt.mode = "pet"; }
     if (pt.mode === "pet") { petGrab(lx, cy); cur.classList.add("dragm"); tip("Đang bế thú cưng", lx, cy); return; }
     const moved = Math.hypot(lx - pt.x, cy - pt.y);
@@ -1202,7 +1268,7 @@ $("z-in").onclick = () => zStep(1.15); $("z-out").onclick = () => zStep(1 / 1.15
 function zoomTargetAt(x, y) { return [...document.querySelectorAll(ZOOMABLE)].filter(e => e !== orb && !e.closest(".hidden,.away") && e.getClientRects().length).reverse().find(e => hit(e, x, y, 30)) || null; }
 function twoHandZoom(all) {
   if (all.length < 2 || (ext.on && ext.lock)) { if (zoom) endZoom(); return false; }
-  const pts = all.map(lm => (dist(lm[4], lm[8]) < hsize(lm) * (zoom ? 0.5 : 0.38)) ? toScreen({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }) : null);
+  const pts = all.map(lm => (pinchRatio(lm) < (zoom ? 0.5 : 0.38)) ? toScreen({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }) : null);
   if (!pts[0] || !pts[1]) { if (zoom) endZoom(); return false; }
   const d = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]), mx = (pts[0][0] + pts[1][0]) / 2, my = (pts[0][1] + pts[1][1]) / 2;
   if (!zoom) {
@@ -2048,7 +2114,7 @@ function login(a) {
   acct.me = a; try { sessionStorage.setItem("smartcam.me", a.id); } catch {}
   aStep(null); mainUI(true);
   $("user-img").src = a.thumb; $("user-nick").textContent = a.nick;
-  toast("Xin chào, " + a.nick + "!"); greet(a.nick); petLoad();
+  toast("Xin chào, " + a.nick + "!"); greet(a.nick); petLoad(); chatStart();
   if (micPref()) startListening(true);
 }
 $("a-relogin").onclick = () => startLogin(true);
@@ -2193,7 +2259,7 @@ $("user").onclick = openMe;
 $("me-close").onclick = () => { aStep(null); mainUI(true); };
 function doLogout() {
   if (!acct.me) { toast("Bạn chưa đăng nhập"); return; }
-  const gone0 = acct.me; closeMusic(); closeWB(); if (sc.on) closeSculpt(); pet.data = null; petShow(false); $("petp").classList.add("hidden"); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
+  const gone0 = acct.me; chatStop(); closeMusic(); closeWB(); if (sc.on) closeSculpt(); pet.data = null; petShow(false); $("petp").classList.add("hidden"); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
   toast("Đã đăng xuất"); speak("Tạm biệt " + gone0.nick + ", hẹn gặp lại nhé!"); mainUI(false); startLogin(false);
 }
 $("me-out").onclick = doLogout;
@@ -2512,7 +2578,7 @@ function sculptHands(hr) {
   const now = performance.now(), seen = new Set();
   hr.landmarks.slice(0, 2).forEach((lm, i) => {
     const key = hr.handedness[i]?.[0]?.categoryName || "h" + i; seen.add(key);
-    const dd = dist(lm[4], lm[8]) / hsize(lm); scP[key] = scP[key] ? dd < 0.45 : dd < 0.3; const pinch = scP[key];
+    const dd = pinchRatio(lm); scP[key] = scP[key] ? dd < 0.45 : dd < 0.3; const pinch = scP[key];
     const p = pinch ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[8];
     const [tx, ty] = toScreen(p); scF[key] ||= [oneEuro(), oneEuro()];
     const x = scF[key][0].f(tx, now), y = scF[key][1].f(ty, now);
@@ -2574,6 +2640,7 @@ async function petLoad() {
 function petShow(v) {
   pet.vis = v && !!pet.data && !sc.on && g3.ready;
   if (g3.ready && !sc.on) canvasTo(pet.vis ? "live" : "hidden");
+  $("petbtn").setAttribute("aria-pressed", pet.vis);
   $("petp-show").textContent = pet.vis ? "Đang hiện" : "Đang ẩn"; $("petp-show").setAttribute("aria-pressed", pet.vis);
   if (pet.vis && !pet.raf) pet.raf = requestAnimationFrame(petFrame);
 }
@@ -2700,6 +2767,164 @@ function petCmd(t) {
   return false;
 }
 
+// ---------- Online & trò chuyện giữa các tài khoản (Firebase: đăng nhập ẩn danh + Firestore) ----------
+// Chỉ chia sẻ BIỆT DANH và trạng thái online. Không gửi ảnh, mẫu khuôn mặt, số điện thoại hay thông tin khác.
+const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+const FS_NAME = `projects/${FB.projectId}/databases/(default)/documents`;
+const chat = { tok: null, exp: 0, uid: null, room: null, last: {}, lastIn: null, people: [], msgs: {}, unread: {}, nicks: {}, hbT: 0, pollT: 0, on: false, busy: false, err: "" };
+const pad15 = n => String(n).padStart(15, "0");
+// Gọi cùng lúc từ nhiều nơi thì chỉ đăng nhập một lần (tránh tạo nhiều người dùng ẩn danh)
+let authP = null;
+function fbAuth() {
+  if (chat.tok && Date.now() < chat.exp - 60000) return Promise.resolve(chat.tok);
+  return authP ||= fbAuth0().finally(() => { authP = null; });
+}
+async function fbAuth0() {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem("smartcam.fbauth")); } catch {}
+  let j = null;
+  if (saved?.rt) {
+    const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + FB.apiKey, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(saved.rt) });
+    if (r.ok) { const k = await r.json(); j = { idToken: k.id_token, refreshToken: k.refresh_token, localId: k.user_id, expiresIn: k.expires_in }; }
+  }
+  if (!j) {
+    const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + FB.apiKey, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) });
+    const k = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(k.error?.message || "HTTP " + r.status), { auth: true });
+    j = k;
+  }
+  chat.tok = j.idToken; chat.uid = j.localId; chat.exp = Date.now() + (+j.expiresIn || 3600) * 1000;
+  try { localStorage.setItem("smartcam.fbauth", JSON.stringify({ rt: j.refreshToken })); } catch {}
+  return chat.tok;
+}
+async function fsReq(path, opt = {}) {
+  const tok = await fbAuth();
+  const r = await fetch(FS_BASE + path, { ...opt, headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const er = Array.isArray(j) ? j[0]?.error : j.error; throw Object.assign(new Error(er?.message || "HTTP " + r.status), { status: r.status, fs: er?.status }); }
+  return j;
+}
+const fv = d => { const o = { id: d.name.split("/").pop() }; for (const [k, v] of Object.entries(d.fields || {})) o[k] = v.stringValue ?? (v.integerValue != null ? +v.integerValue : null); return o; };
+async function runQuery(sq) { const res = await fsReq(":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: sq }) }); return res.filter(x => x.document).map(x => fv(x.document)); }
+const eq = (f, v) => ({ fieldFilter: { field: { fieldPath: f }, op: "EQUAL", value: { stringValue: v } } });
+const after = id => ({ fieldFilter: { field: { fieldPath: "__name__" }, op: "GREATER_THAN", value: { referenceValue: FS_NAME + "/chats/" + id } } });
+const qChats = (f, id) => ({ from: [{ collectionId: "chats" }], where: { compositeFilter: { op: "AND", filters: [f, after(id)] } }, orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }], limit: 100 });
+function chatErr(e) {
+  const st = $("ch-st"); st.textContent = ""; chat.err = e ? String(e.message || e) : "";
+  if (!e) return;
+  const m = chat.err, link = (t, u) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = t; return a; };
+  if (e.auth && /OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(m)) st.append("Chưa bật đăng nhập ẩn danh trên Firebase. Bật tại ", link("Authentication → Sign-in method → Anonymous", `https://console.firebase.google.com/project/${FB.projectId}/authentication/providers`), ".");
+  else if (/API_KEY_SERVICE_BLOCKED|blocked/i.test(m)) st.append("API key đang chặn dịch vụ đăng nhập. Cho phép Identity Toolkit API và Token Service API trong ", link("Credentials", `https://console.cloud.google.com/apis/credentials?project=${FB.projectId}`), ".");
+  else if (e.fs === "PERMISSION_DENIED") st.append("Firestore chưa cho phép trò chuyện. Hãy dán quy tắc mới (file firestore.rules) vào ", link("Firestore → Rules", `https://console.firebase.google.com/project/${FB.projectId}/firestore/rules`), ".");
+  else if (/index/i.test(m)) { const u = m.match(/https:\/\/\S+/)?.[0]; st.append("Cần tạo chỉ mục Firestore: ", u ? link("bấm vào đây để tạo", u) : m); }
+  else st.textContent = "Chưa kết nối được: " + m;
+}
+function addMsgs(room, list) {
+  const box = chat.msgs[room] ||= [];
+  for (const m of list) { if (box.some(x => x.id === m.id)) continue; box.push(m); if (m.from && m.nick) chat.nicks[m.from] = m.nick; if (!chat.last[room] || m.id > chat.last[room]) chat.last[room] = m.id; }
+  box.sort((a, b) => (a.id < b.id ? -1 : 1)); if (box.length > 200) box.splice(0, box.length - 200);
+}
+const dmRoom = u => "dm_" + [chat.uid, u].sort().join("_");
+const otherOf = room => room.slice(3).split("_").find(u => u !== chat.uid);
+async function heartbeat(off) {
+  if (!acct.me && !off) return;
+  try {
+    await fbAuth();
+    await fsReq(`/presence/${chat.uid}?updateMask.fieldPaths=nick&updateMask.fieldPaths=seen&updateMask.fieldPaths=app`, { method: "PATCH", keepalive: !!off,
+      body: JSON.stringify({ fields: { nick: { stringValue: (acct.me?.nick || chat.nick || "Bạn").slice(0, 30) }, seen: { integerValue: String(off ? 0 : Date.now()) }, app: { stringValue: "smart-cam-ar" } } }) });
+    if (chat.err) chatErr(null);
+  } catch (e) { chatErr(e); }
+}
+async function chatPoll() {
+  if (!chat.on || chat.busy) return; chat.busy = true;
+  try {
+    await fbAuth();
+    const now = Date.now(), since = pad15(now - 86400000);
+    const ppl = await runQuery({ from: [{ collectionId: "presence" }], where: { fieldFilter: { field: { fieldPath: "seen" }, op: "GREATER_THAN", value: { integerValue: String(now - 90000) } } }, limit: 100 });
+    chat.people = ppl.filter(p => p.id !== chat.uid); ppl.forEach(p => chat.nicks[p.id] = p.nick);
+    const lobby = await runQuery(qChats(eq("room", "all"), chat.last.all || since)); addMsgs("all", lobby);
+    if (chat.room !== "all") chat.unread.all = (chat.unread.all || 0) + lobby.filter(m => m.from !== chat.uid && chat.primed).length;
+    const inc = await runQuery(qChats(eq("to", chat.uid), chat.lastIn || since));
+    for (const m of inc) { addMsgs(m.room, [m]); if (!chat.lastIn || m.id > chat.lastIn) chat.lastIn = m.id; if (m.room !== chat.room && chat.primed) chat.unread[m.room] = (chat.unread[m.room] || 0) + 1; }
+    if (chat.room && chat.room !== "all") addMsgs(chat.room, await runQuery(qChats(eq("room", chat.room), chat.last[chat.room] || since)));
+    chat.primed = true; if (chat.err) chatErr(null);
+    renderChat();
+  } catch (e) { chatErr(e); }
+  chat.busy = false;
+}
+function chatStart() {
+  if (chat.on) return; chat.on = true; chat.primed = false;
+  heartbeat(); chatPoll();
+  chat.hbT = setInterval(() => heartbeat(), 25000);
+  chat.pollT = setInterval(chatPoll, 4000);
+}
+function chatStop() {
+  if (!chat.on) return; chat.on = false; clearInterval(chat.hbT); clearInterval(chat.pollT);
+  heartbeat(true); chat.room = null; chat.msgs = {}; chat.unread = {}; chat.last = {}; chat.lastIn = null; $("chat").classList.add("hidden"); renderBadge();
+}
+addEventListener("pagehide", () => { if (chat.on) heartbeat(true); });
+function renderBadge() {
+  const b = $("chatbtn").querySelector(".badge"), un = Object.values(chat.unread).reduce((a, x) => a + x, 0), n = chat.people.length;
+  b.classList.toggle("hidden", !chat.on || (!un && !n)); b.classList.toggle("un", !!un); b.textContent = un || n;
+}
+function renderChat() {
+  renderBadge();
+  if ($("chat").classList.contains("hidden")) return;
+  const inRoom = !!chat.room;
+  $("ch-people").classList.toggle("hidden", inRoom); $("ch-room").classList.toggle("hidden", !inRoom); $("ch-back").classList.toggle("hidden", !inRoom);
+  if (!inRoom) {
+    $("ch-title").textContent = "Đang online (" + chat.people.length + ")";
+    const L = $("ch-people"); L.textContent = "";
+    const row = (room, name, sub, un, letter) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "gbtn cp"; b.onclick = () => openRoom(room);
+      const av = document.createElement("b"); av.className = "av"; av.textContent = letter; if (room !== "all") av.append(document.createElement("i"));
+      const t = document.createElement("span"); t.textContent = name; const s = document.createElement("small"); s.textContent = sub; t.append(s); b.append(av, t);
+      if (un) { const u = document.createElement("b"); u.className = "un"; u.textContent = un; b.append(u); } L.append(b);
+    };
+    row("all", "Sảnh chung", "Mọi người cùng trò chuyện", chat.unread.all, "#");
+    for (const p of chat.people) row(dmRoom(p.id), p.nick || "Ẩn danh", "Đang online · nhắn riêng", chat.unread[dmRoom(p.id)], (p.nick || "?").trim().charAt(0).toUpperCase());
+    // người vừa nhắn riêng nhưng không còn online
+    for (const room in chat.msgs) if (room !== "all" && !chat.people.some(p => dmRoom(p.id) === room)) row(room, chat.nicks[otherOf(room)] || "Ẩn danh", "Ngoại tuyến · tin nhắn riêng", chat.unread[room], "·");
+    if (!chat.people.length && !chat.err) $("ch-st").textContent = "Chưa có ai khác đang online. Bạn vẫn có thể nhắn ở Sảnh chung.";
+    else if (!chat.err) $("ch-st").textContent = "";
+  } else {
+    $("ch-title").textContent = chat.room === "all" ? "Sảnh chung" : (chat.nicks[otherOf(chat.room)] || "Nhắn riêng");
+    const box = $("ch-msgs"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40; box.textContent = "";
+    for (const m of chat.msgs[chat.room] || []) {
+      const d = document.createElement("div"); d.className = "cm" + (m.from === chat.uid ? " me" : "");
+      const s = document.createElement("small"); s.textContent = (m.from === chat.uid ? "Bạn" : m.nick) + " · " + new Date(m.at || 0).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + (m.fail ? " · chưa gửi được" : "");
+      d.append(s, document.createTextNode(m.text)); box.append(d);
+    }
+    if (atEnd || chat.jump) { box.scrollTop = box.scrollHeight; chat.jump = false; }
+    if (!chat.err) $("ch-st").textContent = chat.room === "all" ? chat.people.length + " người khác đang online" : "Chỉ hai bạn đọc được cuộc trò chuyện này";
+  }
+}
+function openChat() { toggleMenu(false); $("chat").classList.remove("hidden"); if (!acct.me) { $("ch-st").textContent = "Hãy đăng nhập để trò chuyện"; return; } chatStart(); renderChat(); }
+function openRoom(room) { chat.room = room; chat.unread[room] = 0; chat.jump = true; renderChat(); chatPoll(); }
+$("ch-back").onclick = () => { chat.room = null; renderChat(); };
+$("ch-close").onclick = () => { $("chat").classList.add("hidden"); chat.room = null; renderBadge(); };
+$("chatbtn").onclick = () => ($("chat").classList.contains("hidden") ? openChat() : $("ch-close").click());
+$("ch-form").onsubmit = e => { e.preventDefault(); sendMsg($("ch-in").value); $("ch-in").value = ""; };
+async function sendMsg(text) {
+  text = (text || "").trim().slice(0, 500); if (!text || !chat.room || !acct.me) return;
+  await fbAuth().catch(e => chatErr(e)); if (!chat.uid) return;
+  const id = pad15(Date.now()) + "_" + rnd(3), room = chat.room, to = room === "all" ? "all" : otherOf(room);
+  const m = { id, room, to, from: chat.uid, nick: acct.me.nick.slice(0, 30), text, at: Date.now() };
+  addMsgs(room, [m]); chat.jump = true; renderChat();
+  try { await fsReq("/chats?documentId=" + id, { method: "POST", body: JSON.stringify({ fields: { room: { stringValue: room }, to: { stringValue: to }, from: { stringValue: chat.uid }, nick: { stringValue: m.nick }, text: { stringValue: text }, at: { integerValue: String(m.at) } } }) }); }
+  catch (e) { m.fail = true; chatErr(e); renderChat(); }
+}
+function chatCmd(t, raw) {
+  if (/^(mở )?(trò chuyện|chat|tin nhắn)|ai đang online|người online/.test(t)) { openChat(); return true; }
+  if (chat.room && !$("chat").classList.contains("hidden") && /^(nhắn|gửi)\s+/.test(t)) { sendMsg(cap(raw.trim().replace(/^(nhắn|gửi)\s+/i, ""))); return true; }
+  if (/^(đóng|tắt) (trò chuyện|chat)/.test(t)) { $("ch-close").click(); return true; }
+  if (/^sảnh chung/.test(t)) { openChat(); openRoom("all"); return true; }
+  return false;
+}
+
+$("petbtn").onclick = () => {
+  if (!pet.data) { openPet(); return; }
+  const v = !pet.vis; setPetPref(v); if (v && !g3.ready) petLoad(); else petShow(v); toast(v ? "Đã hiện thú cưng" : "Đã ẩn thú cưng");
+};
 function setBar(k, v) { $("b-" + k).style.width = Math.round(v * 100) + "%"; $("v-" + k).textContent = Math.round(v * 100); }
 
 // ---------- Nhận biết nét mặt: 100 trạng thái cảm xúc ----------

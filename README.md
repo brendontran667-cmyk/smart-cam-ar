@@ -51,6 +51,13 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - Cử chỉ khi nặn: chụm gần mép để kéo ra/đẩy vào, chỉ ngón trỏ ấn để tạo vết lõm, xoè tay để làm mịn, chụm hai tay ngoài khối để to/nhỏ. Chuột kéo cũng nặn được. Trong lúc nặn, mọi giao diện khác bị khoá cho tới khi bấm "Tắt chế độ nặn".
 - Kĩ năng: Có thể bay (lơ lửng khắp màn hình) và/hoặc Leo trèo (cạnh màn hình, tay, vai, đầu người dùng). Thú cưng được lưu trong trình duyệt theo từng tài khoản; chụm tay vào nó để nhấc lên và thả.
 
+### Online & trò chuyện
+- Nút bong bóng chat trên thanh công cụ: xem ai đang online (chỉ hiện biệt danh), Sảnh chung cho mọi người và nhắn riêng 1–1. Lệnh giọng nói: "trò chuyện", "sảnh chung", "nhắn …".
+- Dùng Firebase Authentication (ẩn danh) + Firestore. Cần: bật Anonymous sign-in trong Firebase Console và dán quy tắc mới trong `firestore.rules`.
+
+### Cử chỉ tay (bản cải tiến)
+- Độ chụm đo bằng toạ độ 3D (world landmarks), có độ trễ thời gian khi nhấn/nhả; con trỏ bám khớp gốc ngón trỏ (không trượt khi chụm); 80% giữa khung hình phủ toàn màn hình; giữ thao tác kéo khi mất dấu tay dưới 0,3 giây; không đổi tay giữa chừng.
+
 ## Cách chạy
 Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
 
