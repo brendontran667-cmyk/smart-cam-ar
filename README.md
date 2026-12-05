@@ -60,7 +60,7 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 
 ### Bản cập nhật 5/12/2026 (thanh công cụ trái, click mới, nghe cùng nhau)
 - **Thanh công cụ cố định bên trái**, không kéo đi được; có ảnh đại diện + biệt danh ở trên cùng; mũi tên dưới cùng để thu gọn / bật ra (ghi nhớ lựa chọn, chấm đỏ khi có tin chưa đọc lúc thu gọn).
-- **Click bằng tay như chuột**: con trỏ đi theo đầu ngón trỏ; chụm ngón cái với ngón GIỮA = nhấn, tách ra = nhả. Nhấn rồi nhả tại chỗ = bấm; nhấn giữ rồi di tay = kéo/lướt. Chụm cái + trỏ, trỏ giữ yên không còn là bấm. Áp dụng cả khi nặn thú cưng và trên bảng.
+- Cử chỉ tay giữ như bản trước (chụm nhanh cái + trỏ = bấm, trỏ giữ yên = bấm, chụm giữ = kéo). Kiểu chụm cái + giữa đã thử rồi bỏ vì khó bấm.
 - Bỏ bảng cảm xúc khuôn mặt và mọi kiểu phóng to/thu nhỏ panel (thanh − / +, hai tay, Ctrl + lăn chuột, lệnh giọng nói).
 - **Điện thoại**: panel thành tấm trượt từ dưới lên, chừa chỗ cho thanh công cụ; nút to hơn; hỗ trợ màn hình ngang; có thể "Thêm vào màn hình chính" (manifest.webmanifest).
 - **Thông báo tin nhắn mới** (nút chuông trong khung trò chuyện): tin nhắn riêng luôn báo; Sảnh chung chỉ báo khi trang đang ở nền; bấm thông báo mở đúng cuộc trò chuyện (sw.js). Giới hạn: trang phải còn mở (tab nền/thu nhỏ được). Muốn báo cả khi đã đóng trang cần Firebase Cloud Messaging + Cloud Functions (gói Blaze) để máy chủ gửi; sw.js đã có sẵn phần nhận "push". Trên iPhone chỉ có thông báo khi đã thêm trang vào màn hình chính (iOS 16.4+).

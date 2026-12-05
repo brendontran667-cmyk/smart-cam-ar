@@ -459,12 +459,11 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  </div>
 <div id="sub" aria-live="polite"></div>
 <div class="card hidden" id="help" data-drag>
- <h2>Cử chỉ tay (như chuột)</h2>
+ <h2>Cử chỉ tay</h2>
  <ul>
-  <li><b>Con trỏ</b> đi theo <b>đầu ngón trỏ</b></li>
-  <li><b>Chụm ngón cái với ngón giữa</b> = nhấn chuột, <b>tách ra</b> = nhả chuột. Nhấn rồi nhả tại chỗ = bấm</li>
-  <li>Nhấn giữ rồi di tay: kéo panel, nút Menu, thú cưng, lướt danh sách</li>
-  <li>Chụm ngón cái với ngón trỏ hay trỏ giữ yên <b>không</b> còn là bấm</li>
+  <li><b>Chụm nhanh</b> ngón cái và ngón trỏ rồi nhả: bấm nút</li>
+  <li><b>Chỉ ngón trỏ</b> giữ yên 0,6 giây: cũng là bấm</li>
+  <li><b>Chụm giữ rồi kéo</b>: di chuyển panel, nút Menu, thú cưng, lướt danh sách</li>
   <li>Thanh công cụ cố định bên trái: mũi tên dưới cùng để thu gọn / mở ra</li>
   <li><b>Chữ V</b> giữ 1 giây: chụp ảnh</li>
  </ul>
@@ -585,7 +584,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <div id="m-jam" class="hidden"><i></i><span id="m-jam-t">Nghe cùng</span><button type="button" class="gbtn" id="m-jam-inv">Mời</button><button type="button" class="gbtn no" id="m-jam-leave">Rời</button></div>
  <form id="m-form"><input id="m-q" placeholder="Nói “tìm bài …” hoặc gõ tên bài" enterkeyhint="search" autocomplete="off"><button type="button" class="gbtn" id="m-mic" aria-pressed="false" aria-label="Micro luôn nghe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="gbtn ok" id="m-go">Tìm</button></form>
  <div id="m-now">
-  <div id="m-player"><div class="ph">Chọn một bài bên dưới: trỏ vào bài rồi chụm ngón cái với ngón giữa.</div></div>
+  <div id="m-player"><div class="ph">Chọn một bài bên dưới: chụm nhanh hoặc chỉ ngón trỏ vào bài.</div></div>
   <div>
    <div id="m-meta"><div><div id="m-title">Chưa phát bài nào</div><div id="m-ch">Nói “tìm bài …” để bắt đầu</div></div></div>
    <div id="m-prog" style="margin-top:8px"><i></i></div><div id="m-time"><span id="m-cur">0:00</span><span id="m-dur">0:00</span></div>
@@ -1127,7 +1126,7 @@ function pickHand(all, hd) {
   // đang bấm/kéo bằng tay nào thì giữ nguyên tay đó, không nhảy sang tay kia giữa chừng
   if ((pt || gdrag || dragging) && activeHand) { const i = hd.findIndex(h => h?.[0]?.categoryName === activeHand); if (i >= 0) return i; }
   let best = 0, bs = -1;
-  all.forEach((lm, i) => { const sc = (isPointing(lm) ? 2 : 0) + (isPress(lm) ? 3 : 0); if (sc > bs) { bs = sc; best = i; } });
+  all.forEach((lm, i) => { const sc = (isPointing(lm) ? 2 : 0) + (isPinch(lm) ? 3 : 0); if (sc > bs) { bs = sc; best = i; } });
   activeHand = hd[best]?.[0]?.categoryName || null;
   return best;
 }
@@ -1137,26 +1136,18 @@ const hsize = lm => dist(lm[0], lm[9]);
 // không bị sai khi tay nghiêng, xoay hay đưa xa/gần camera như khi đo trên ảnh 2D.
 const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
 function pinchRatio(lm) { const w = lm.w; return w ? d3(w[4], w[8]) / Math.max(1e-4, d3(w[0], w[9])) : dist(lm[4], lm[8]) / hsize(lm); }
-// NHẤN CHUỘT = chụm ngón CÁI với ngón GIỮA (đo bằng toạ độ 3D thật của bàn tay, chia cho cỡ bàn tay).
-// Ngón trỏ vẫn duỗi để làm con trỏ, nên lúc bấm con trỏ không bị xê dịch. Chụm cái + trỏ KHÔNG còn là bấm:
-// đầu ngón giữa phải gần ngón cái hơn hẳn đầu ngón trỏ.
-function clickRatios(lm) {
-  const W = lm.w || lm, D = lm.w ? d3 : dist, hs = Math.max(1e-4, D(W[0], W[9]));
-  return [D(W[4], W[12]) / hs, D(W[4], W[8]) / hs];
+const isPinch = lm => pinchRatio(lm) < 0.3;
+// Chụm có độ trễ cả về khoảng cách lẫn thời gian: chụm mạnh nhận ngay, chụm vừa cần 2 khung hình;
+// nhả phải tách hẳn trong 3 khung hình liền, để đang kéo không bị rơi vì một khung hình nhiễu.
+let pinchOn = false, pinIn = 0, pinOut = 0;
+function pinchOf(lm) {
+  const d = pinchRatio(lm);
+  if (!pinchOn) { pinIn = d < 0.3 ? pinIn + 1 : 0; if (d < 0.2 || pinIn >= 2) { pinchOn = true; pinOut = 0; } }
+  else { pinOut = d > 0.45 ? pinOut + 1 : 0; if (pinOut >= 3) { pinchOn = false; pinIn = 0; } }
+  return pinchOn;
 }
-const isPress = lm => { const [m, i] = clickRatios(lm); return m < 0.3 && m < i * 0.7; };
-// Có độ trễ: chụm chắc 2 khung hình (hoặc chụm sát) mới nhấn; tách ra 2 khung hình liền mới nhả
-function pressStep(st, lm) {
-  const [m, i] = clickRatios(lm);
-  if (!st.on) { st.in = m < 0.3 && m < i * 0.7 ? (st.in || 0) + 1 : 0; if (st.in >= 2 || (m < 0.18 && m < i * 0.55)) { st.on = true; st.out = 0; } }
-  else { st.out = m > 0.42 || m > i * 0.95 ? (st.out || 0) + 1 : 0; if (st.out >= 2) { st.on = false; st.in = 0; } }
-  return st.on;
-}
-const pst = {};
-let pinchOn = false;
-function pinchOf(lm) { pinchOn = pressStep(pst, lm); return pinchOn; }
-// Con trỏ = đầu ngón trỏ
-const anchorOf = lm => lm[8];
+// Điểm điều khiển ổn định: giữa khớp gốc và khớp giữa ngón trỏ, gần như đứng yên khi chụm (không "trượt" lúc bấm)
+const anchorOf = lm => ({ x: lm[5].x * 0.5 + lm[6].x * 0.5, y: lm[5].y * 0.5 + lm[6].y * 0.5 });
 // Khuếch đại tầm với: 80% giữa khung hình đã phủ hết màn hình, không phải vươn tay ra sát mép camera
 const reach = p => ({ x: clamp((p.x - 0.5) / 0.8 + 0.5, 0, 1), y: clamp((p.y - 0.5) / 0.8 + 0.5, 0, 1) });
 const cHist = []; // vị trí con trỏ gần đây, để lúc bắt đầu chụm lấy vị trí ngay trước khi ngón tay khép lại
@@ -1182,8 +1173,15 @@ function hit(el, x, y, pad = 0) {
   const r = el.getBoundingClientRect();
   return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
 }
-// Không còn "trỏ giữ yên để bấm": chỉ chụm cái + giữa mới là bấm. Hàm này chỉ xoá vòng tiến trình cũ.
-function setDwell(target, now, ind = cur) { ind.style.setProperty("--p", "0%"); if (dwellT) { dwellT.style.removeProperty("--p"); dwellT = null; } return null; }
+function setDwell(target, now, ind = cur) {
+  if (target === consumed) { ind.style.setProperty("--p", "0%"); return null; }
+  if (target !== dwellT) { dwellT && dwellT.style.removeProperty("--p"); dwellT = target; dwellStart = now; consumed = null; }
+  if (!target) { ind.style.setProperty("--p", "0%"); return null; }
+  const f = Math.min(1, (now - dwellStart) / DWELL), pc = Math.round(f * 100) + "%";
+  ind.style.setProperty("--p", pc); if (target !== orb) target.style.setProperty("--p", pc);
+  if (f >= 1) { consumed = target; target.style.removeProperty("--p"); return target; }
+  return null;
+}
 // Mọi nút trên trang đều bấm được bằng tay. Danh sách được làm mới 4 lần/giây để đỡ tốn tài nguyên.
 const TSEL = "button, .mres, input[type=checkbox], select";
 let tcache = { t: -1e9, list: [] };
@@ -1219,7 +1217,7 @@ let pt = null; // trạng thái một lần chụm: { x, y, t, target, mode: nul
 function handUI(lm, gname) {
   document.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
   if (!lm || !handsOn) {
-    cur.style.display = "none"; cx = -1; pinchOn = false; pst.on = false; pst.in = 0; fX.reset(); fY.reset(); ext.palm = 0;
+    cur.style.display = "none"; cx = -1; pinchOn = false; fX.reset(); fY.reset(); ext.palm = 0;
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
     if (ext.on) sendCur(-1, 0, false, false);
     if (wb) boardPointer(null, 0, false, false, cur);
@@ -1258,39 +1256,43 @@ function handUI(lm, gname) {
   const now = performance.now();
   if (!onLocal) { setDwell(null, now); if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); } return; }
   if (wb) { boardPointer(lx, cy, pinch, pointing, cur); return; }
-  // Như chuột: chụm cái + giữa = NHẤN, tách ra = NHẢ. Nhấn rồi nhả tại chỗ (trên cùng nút) = bấm;
-  // nhấn giữ rồi di tay = kéo (nút nổi Menu, panel, danh sách, thú cưng).
+  // Chụm: nhả nhanh (dưới 0,42 giây, gần như không di chuyển) = bấm; chụm giữ hoặc kéo đi = di chuyển nút/panel
   if (pinch) {
+    setDwell(null, now);
     if (!pt && !ext.on) { const [hx, hy] = histAt(now - 90, lx, cy); lx = hx; cy = hy; }
-    if (!pt) { pt = { x: lx, y: cy, t: now, target: hit(orb, lx, cy, 18) ? orb : targetAt(lx, cy, 22), mode: null }; if (!pt.target && petHit(lx, cy)) pt.mode = "pet"; pt.target?.classList.add("tap"); }
+    if (!pt) { pt = { x: lx, y: cy, t: now, target: hit(orb, lx, cy, 24) ? orb : targetAt(lx, cy), mode: null }; if (!pt.target && petHit(lx, cy)) pt.mode = "pet"; }
     if (pt.mode === "pet") { petGrab(lx, cy); cur.classList.add("dragm"); tip("Đang bế thú cưng", lx, cy); return; }
     const moved = Math.hypot(lx - pt.x, cy - pt.y);
-    if (!pt.mode && moved > TAP_MOVE) {
-      pt.target?.classList.remove("tap");
-      if (hit(orb, pt.x, pt.y, 24)) { pt.mode = "orb"; dragging = true; dragOff = [orbX - pt.x, orbY - pt.y]; orb.classList.add("drag"); }
-      else { const d = dragAt(pt.x, pt.y); if (d) { gStart(d, pt.x, pt.y); pt.mode = gdrag ? "drag" : "none"; } else pt.mode = "none"; }
+    if (!pt.mode && (moved > TAP_MOVE || now - pt.t > TAP_MS)) {
+      if (hit(orb, pt.x, pt.y, 30)) { pt.mode = "orb"; dragging = true; dragOff = [orbX - pt.x, orbY - pt.y]; orb.classList.add("drag"); }
+      else { const d = dragAt(pt.x, pt.y); if (d) { gStart(d, pt.x, pt.y); pt.mode = "drag"; } else pt.mode = "none"; }
     }
     if (pt.mode === "orb") placeOrb(lx + dragOff[0], cy + dragOff[1]); else if (pt.mode === "drag") gMove(lx, cy);
     const dm = pt.mode === "drag" || pt.mode === "orb";
     cur.classList.toggle("dragm", dm);
     if (!pt.mode && pt.target) pt.target.classList.add("hot");
-    tip(dm ? (gdrag?.scroll ? "Đang lướt" : "Đang kéo") : !pt.mode && pt.target ? "Nhả ra để bấm" : "", lx, cy);
+    tip(dm ? (gdrag?.scroll ? "Đang lướt" : "Đang kéo") : !pt.mode ? "Nhả để bấm, giữ để kéo" : "", lx, cy);
     return;
   }
   if (pt) {
     if (pt.mode === "pet") petDrop();
-    const tgt = !pt.mode ? pt.target : null;
-    pt.target?.classList.remove("tap");
+    const quick = !pt.mode && now - pt.t <= TAP_MS, tgt = pt.target;
     pt = null; cur.classList.remove("dragm"); tip("");
     gEnd("hand");
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
-    if (tgt) fire(tgt, lx, cy);
+    if (quick && tgt) { fire(tgt, lx, cy); consumed = tgt; dwellT = tgt; }
   }
   gEnd("hand");
-  // Di con trỏ: chỉ làm sáng nút đang trỏ vào (không tự bấm khi giữ yên)
-  const target = hit(orb, lx, cy, 10) ? orb : targetAt(lx, cy, 22);
-  if (target && target !== orb) target.classList.add("hot");
+  let target = null;
+  if (pointing) target = hit(orb, lx, cy, 14) ? orb : targetAt(lx, cy, 26);
+  // Con trỏ hút nhẹ về giữa nút để dễ nhắm
+  if (target && target !== orb) {
+    const r = target.getBoundingClientRect(), mx = lx + ((r.left + r.right) / 2 - lx) * 0.35, my = cy + ((r.top + r.bottom) / 2 - cy) * 0.35;
+    cur.style.transform = `translate(${mx}px,${my}px)`; target.classList.add("hot");
+  }
   cur.classList.toggle("snap", !!target);
+  const fired = setDwell(target, now);
+  if (fired) { const r = fired.getBoundingClientRect(); fire(fired, (r.left + r.right) / 2, (r.top + r.bottom) / 2); }
 }
 
 let lastEl = null; // khối vừa được kéo gần nhất
@@ -1523,26 +1525,27 @@ function boardPointer(x, y, pinch, pointing, ind = $("rcur")) {
   const now = performance.now();
   if (x === null) { if (rPinch) endRemotePinch(); rPinch = false; rTap = null; setDwell(null, now, ind); return; }
   if (pinch) {
-    if (!rPinch) { rPinch = true; rTap = { x, y, t: now, target: targetAt(x, y, 22), drag: false }; rTap.target?.classList.add("tap"); }
-    else if (!rTap.drag && Math.hypot(x - rTap.x, y - rTap.y) > TAP_MOVE) {
-      // di tay khi đang nhấn = kéo ghi chú / panel / lướt danh sách
-      rTap.drag = true; rTap.target?.classList.remove("tap");
-      const el = document.elementFromPoint(rTap.x, rTap.y), n = el?.closest(".note");
-      if (n && !el.closest("button")) { const r = n.getBoundingClientRect(); noteDrag = { n, dx: rTap.x - r.left, dy: rTap.y - r.top, id: "hand" }; n.classList.add("drag"); notesEl.append(n); selectNote(n); }
-      else { const d = dragAt(rTap.x, rTap.y); if (d) gStart(d, rTap.x, rTap.y); }
-    }
-    if (rTap.drag) { if (noteDrag?.id === "hand") moveNote(noteDrag.n, x - noteDrag.dx, y - noteDrag.dy); else gMove(x, y); }
-    else rTap.target?.classList.add("hot");
+    setDwell(null, now, ind);
+    if (!rPinch) {
+      rPinch = true; rTap = { x, y, t: now, target: targetAt(x, y) };
+      const el = document.elementFromPoint(x, y), n = el?.closest(".note");
+      if (n && !el.closest("button")) { const r = n.getBoundingClientRect(); noteDrag = { n, dx: x - r.left, dy: y - r.top, id: "hand" }; n.classList.add("drag"); notesEl.append(n); selectNote(n); }
+      else { const d = dragAt(x, y); if (d) gStart(d, x, y); }
+    } else if (noteDrag?.id === "hand") moveNote(noteDrag.n, x - noteDrag.dx, y - noteDrag.dy);
+    else gMove(x, y);
     return;
   }
   if (rPinch) {
-    endRemotePinch(); rPinch = false; rTap?.target?.classList.remove("tap");
-    // nhấn rồi nhả tại chỗ = bấm (như chuột)
-    if (rTap?.target && !rTap.drag) fire(rTap.target, x, y);
+    endRemotePinch(); rPinch = false;
+    // chụm rồi nhả nhanh tại chỗ = bấm
+    if (rTap?.target && now - rTap.t <= TAP_MS && Math.hypot(x - rTap.x, y - rTap.y) < TAP_MOVE) { fire(rTap.target, x, y); consumed = rTap.target; dwellT = rTap.target; }
     rTap = null;
   }
-  const target = targetAt(x, y, 22);
+  let target = null;
+  if (pointing) target = targetAt(x, y, 26);
   if (target) target.classList.add("hot");
+  const fired = setDwell(target, now, ind);
+  if (fired) { const r = fired.getBoundingClientRect(); fire(fired, (r.left + r.right) / 2, (r.top + r.bottom) / 2); }
 }
 function endRemotePinch() { gEnd("hand"); if (noteDrag?.id === "hand") { noteDrag.n.classList.remove("drag"); noteDrag = null; } }
 
@@ -1850,7 +1853,7 @@ async function musicSearch(q, autoplay) {
     if (!r.ok) throw Object.assign(new Error(j.error?.message || "HTTP " + r.status), { status: r.status, reason: j.error?.errors?.[0]?.reason });
     mus.items = (j.items || []).filter(it => it.id?.videoId).map(it => ({ id: it.id.videoId, title: decodeHtml(it.snippet.title), ch: decodeHtml(it.snippet.channelTitle), th: it.snippet.thumbnails?.medium?.url || "" }));
     renderResults();
-    $("m-st").textContent = mus.items.length ? mus.items.length + " kết quả. Trỏ vào bài rồi chụm cái + giữa, hoặc nói “phát bài 1”." : "Không tìm thấy bài nào.";
+    $("m-st").textContent = mus.items.length ? mus.items.length + " kết quả. Chụm nhanh vào bài, hoặc nói “phát bài 1”." : "Không tìm thấy bài nào.";
     if (autoplay && mus.items.length) playAt(0, true);
   } catch (e) {
     const st = $("m-st"); st.textContent = "";
@@ -2297,7 +2300,7 @@ const PKEY = () => "smartcam.pet." + (acct.me?.id || "guest");
 const sc = { on: false, step: "type", d: null, undo: [], hands: {}, color: CLAY[0], active: "head", raf: 0 };
 const SC_STEPS = ["head", "body", "limbs", "skills"];
 const HINTS = {
-  head: "Nặn ĐẦU 3D: trỏ đầu ngón trỏ vào khối đất, chụm ngón cái + ngón giữa để nắm rồi kéo ra/đẩy vào. Chỉ ngón trỏ ấn để tạo vết lõm, xoè bàn tay xoa để làm mịn. Chụm vào chỗ trống rồi di tay để XOAY khối; chụm cả hai tay vào chỗ trống, kéo xa/lại gần để to/nhỏ. Dùng được cả hai tay cùng lúc.",
+  head: "Nặn ĐẦU 3D: chụm ngón cái + ngón trỏ lên khối đất rồi kéo ra/đẩy vào. Chỉ ngón trỏ ấn để tạo vết lõm, xoè bàn tay xoa để làm mịn. Chụm vào chỗ trống rồi di tay để XOAY khối; chụm cả hai tay vào chỗ trống, kéo xa/lại gần để to/nhỏ. Dùng được cả hai tay cùng lúc.",
   body: "Nặn THÂN 3D: thao tác như nặn đầu. ",
   limbs: "Tạo CHÂN & BỘ PHẬN (tai, đuôi, sừng…): chụm tay lên đầu hoặc thân rồi kéo ra để mọc một chi; chụm vào đầu tròn của chi để chỉnh lại. Chụm chỗ trống để xoay. Bấm Hoàn tác để bỏ thao tác vừa làm.",
 };
@@ -2533,7 +2536,7 @@ function scInput(key, x, y, pinch, pointing, palm, now) {
     }
   } else if (!pinch && H.pinch) {
     H.pinch = false;
-    if (H.btn && Math.hypot(x - H.x0, y - H.y0) < 30) fire(H.btn, x, y);
+    if (H.btn && now - H.t0 < 600 && Math.hypot(x - H.x0, y - H.y0) < 30) fire(H.btn, x, y);
     if (H.grab?.m && H.grab.m.name === "head") placeFace();
     H.btn = null; H.grab = null; H.orbit = null; H.scale = null;
   }
@@ -2592,18 +2595,18 @@ function sculptHands(hr) {
   const now = performance.now(), seen = new Set();
   hr.landmarks.slice(0, 2).forEach((lm, i) => {
     const key = hr.handedness[i]?.[0]?.categoryName || "h" + i; seen.add(key);
-    // nắm đất / bấm nút = chụm cái + giữa; vị trí luôn là đầu ngón trỏ
-    const pinch = pressStep(scP[key] ||= {}, lm), p = lm[8];
+    const dd = pinchRatio(lm); scP[key] = scP[key] ? dd < 0.45 : dd < 0.3; const pinch = scP[key];
+    const p = pinch ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[8];
     const [tx, ty] = toScreen(p); scF[key] ||= [oneEuro(), oneEuro()];
     const x = scF[key][0].f(tx, now), y = scF[key][1].f(ty, now);
     const palm = hr.gestures[i]?.[0]?.categoryName === "Open_Palm", pointing = isPointing(lm);
     const act = scInput(key, x, y, pinch, pointing, palm, now);
     const c = i === 0 ? cur : $("cur2"); c.style.display = "block"; c.style.transform = `translate(${x}px,${y}px)`;
     c.classList.toggle("pinch", pinch); c.classList.toggle("grab", act === "grab");
-    // trỏ vào nút của chế độ nặn: làm sáng nút; nhấn (chụm cái + giữa) rồi nhả = bấm
-    if (i === 0) { const b = !pinch ? scBtnAt(x, y) : null; document.querySelectorAll("#sculpt .hot").forEach(e => e.classList.remove("hot")); b?.classList.add("hot"); }
+    // chỉ ngón trỏ giữ yên trên nút của chế độ nặn = bấm
+    if (i === 0) { const b = !pinch && pointing ? scBtnAt(x, y) : null; document.querySelectorAll("#sculpt .hot").forEach(e => e.classList.remove("hot")); b?.classList.add("hot"); const f = setDwell(b, now); if (f) fire(f, x, y); }
   });
-  for (const k in sc.hands) if (k !== "mouse" && !seen.has(k)) { scInput(k, 0, 0, false, false, false, now); delete scF[k]; delete scP[k]; }
+  for (const k in sc.hands) if (k !== "mouse" && !seen.has(k)) { scInput(k, 0, 0, false, false, false, now); delete scF[k]; }
   if (hr.landmarks.length < 2) $("cur2").style.display = "none";
   if (!hr.landmarks.length) { cur.style.display = "none"; setDwell(null, now); }
 }
