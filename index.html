@@ -178,6 +178,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <li><q>kính râm</q>, <q>tai mèo</q>, <q>lưới</q>, <q>đường nét</q>, <q>mặt nạ</q></li>
   <li><q>tắt hiệu ứng</q>, <q>đổi camera</q></li>
   <li><q>bật tay</q> / <q>tắt tay</q></li>
+  <li><q>bảng trắng</q> / <q>đóng bảng</q></li>
   <li><q>hiện điểm</q> / <q>ẩn điểm</q>, <q>xoá phụ đề</q></li>
  </ul>
  <p id="micnote" style="margin:8px 0 0;color:var(--mute)">Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của nó (Google trên Chrome, Apple trên Safari) để chuyển thành chữ.</p>
@@ -187,6 +188,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <button role="menuitem" data-f="Trợ lí AI"><b>A</b><span>Nói chuyện với trợ lí AI<small>Sắp có</small></span></button>
  <button role="menuitem" data-f="Kết nối màn hình"><b>B</b><span>Kết nối màn hình<small>Mở rộng sang màn hình thứ 2</small></span></button>
  <button role="menuitem" data-f="Nghe nhạc"><b>C</b><span>Nghe nhạc<small>Sắp có</small></span></button>
+ <button role="menuitem" data-f="Bảng trắng"><b>D</b><span>Tạo bảng trắng<small>Vẽ và ghi chú bằng cử chỉ tay</small></span></button>
 </div>
 <div id="cur"></div>
 <div class="card panel hidden" id="share" role="dialog" aria-label="Kết nối màn hình 2">
@@ -221,6 +223,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button class="gbtn" id="b-panel">+ Panel</button>
   <button class="gbtn" id="b-undo">Hoàn tác</button>
   <button class="gbtn no" id="b-clear">Xoá hết</button>
+  <button class="gbtn no hidden" id="b-wbclose">Đóng bảng</button>
   <button class="gbtn ok solo" id="b-share">Kết nối màn hình 2</button>
   <button class="gbtn solo" id="b-cam">Bật camera</button>
  </div>
@@ -277,6 +280,7 @@ async function becomeCam(say = t => toast(t)) {
   roleChanged();
 }
 function becomeBoard() {
+  closeWB();
   role = "board";
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
   handUI(null); toggleMenu(false);
@@ -313,6 +317,7 @@ $("flip").onclick = flipCam;
 async function flipCam() {
   facing = facing === "user" ? "environment" : "user";
   try { await openCam(); } catch { facing = facing === "user" ? "environment" : "user"; await openCam(); }
+  if (wb) { $("pip-v").srcObject = stream; $("pip-v").classList.toggle("mirror", facing === "user"); }
 }
 
 $("shot").onclick = snap;
@@ -347,6 +352,8 @@ const CMDS = [
   [/đổi camera|camera (sau|trước)|lật camera/, () => flipCam()],
   [/tắt (theo dõi )?tay|ẩn tay/, () => setHands(false)],
   [/(bật|hiện) (theo dõi )?tay|theo dõi tay/, () => setHands(true)],
+  [/đóng bảng|tắt bảng/, () => closeWB()],
+  [/bảng trắng|mở bảng|tạo bảng/, () => openWB()],
   [/hiện điểm|bật điểm/, () => setPts(true)],
   [/ẩn điểm|tắt điểm/, () => setPts(false)],
   [/xoá phụ đề|xóa phụ đề/, () => { finals = []; }],
@@ -406,7 +413,7 @@ function loop() {
   if (handsOn) { const hr = hands.recognizeForVideo(video, performance.now()); nh = hr.landmarks.length; drawHands(hr); }
   else handUI(null);
   $("nf").textContent = faces.length; $("nh").textContent = nh;
-  $("noface").style.display = faces.length || nh || ext.on ? "none" : "block";
+  $("noface").style.display = faces.length || nh || ext.on || wb ? "none" : "block";
   if (faces.length) hud(res.faceBlendshapes?.[0], res.facialTransformationMatrixes?.[0]);
   if (ext.on && ext.lock) drawRegionBox();
   if (ext.on) drawComp();
@@ -581,7 +588,7 @@ orb.addEventListener("pointermove", e => {
 orb.addEventListener("pointerup", () => { if (pd && !pd.moved) toggleMenu(); if (pd?.moved) savePos(); pd = null; orb.classList.remove("drag"); });
 orb.addEventListener("keydown", e => { if (e.key === "Escape") toggleMenu(false); });
 orb.onclick = e => { if (e.detail === 0) toggleMenu(); }; // bàn phím (Enter/Space)
-menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else feature(b); });
+menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else feature(b); });
 
 // Đổi toạ độ chuẩn hoá của video sang toạ độ màn hình (video đang object-fit: cover, có thể bị lật)
 function toScreen(p) {
@@ -640,6 +647,7 @@ function handUI(lm, gname) {
     cur.style.display = "none"; cx = -1; pinchOn = false; fX.reset(); fY.reset(); ext.palm = 0;
     if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); }
     if (ext.on) sendCur(-1, 0, false, false);
+    if (wb) boardPointer(null, 0, false, false, cur);
     setDwell(null, 0); consumed = null; return;
   }
   const pinch = pinchOf(lm), pointing = isPointing(lm), tnow = performance.now();
@@ -671,6 +679,7 @@ function handUI(lm, gname) {
   cur.style.display = onLocal ? "block" : "none"; cur.style.transform = `translate(${lx}px,${cy}px)`; cur.classList.toggle("pinch", pinch);
   const now = performance.now();
   if (!onLocal) { setDwell(null, now); if (dragging) { dragging = false; orb.classList.remove("drag"); savePos(); } return; }
+  if (wb) { boardPointer(lx, cy, pinch, pointing, cur); return; }
   if (pinch) {
     setDwell(null, now);
     if (!dragging && hit(orb, lx, cy, 30)) { dragging = true; dragOff = [orbX - lx, orbY - cy]; orb.classList.add("drag"); }
@@ -764,12 +773,12 @@ bc.addEventListener("pointerup", penUp); bc.addEventListener("pointercancel", pe
 
 // Con trỏ tay (từ camera của máy kia) trên bảng: chụm để vẽ hoặc kéo ghi chú, chỉ ngón trỏ để bấm nút
 let rPinch = false;
-function boardPointer(x, y, pinch, pointing) {
+function boardPointer(x, y, pinch, pointing, ind = $("rcur")) {
   document.querySelectorAll("#board .hot, #extbar .hot, .panel .hot").forEach(e => e.classList.remove("hot"));
   const now = performance.now();
-  if (x === null) { if (rPinch) endRemotePinch(); rPinch = false; setDwell(null, now, $("rcur")); return; }
+  if (x === null) { if (rPinch) endRemotePinch(); rPinch = false; setDwell(null, now, ind); return; }
   if (pinch) {
-    setDwell(null, now, $("rcur"));
+    setDwell(null, now, ind);
     if (!rPinch) {
       rPinch = true;
       const el = document.elementFromPoint(x, y), n = el?.closest(".note");
@@ -783,7 +792,7 @@ function boardPointer(x, y, pinch, pointing) {
   let target = null;
   if (pointing) for (const b of gTargets()) if (hit(b, x, y, 4)) { target = b; break; }
   if (target) target.classList.add("hot");
-  const fired = setDwell(target, now, $("rcur"));
+  const fired = setDwell(target, now, ind);
   if (fired) fired.click();
 }
 function endRemotePinch() { penUp(); if (noteDrag?.id === "hand") { noteDrag.n.classList.remove("drag"); noteDrag = null; } }
@@ -815,8 +824,34 @@ function devName() {
 }
 
 // Màn hình 1: tạo link mời
-async function openShare() {
+// ---------- D. Bảng trắng trên chính máy đang dùng camera ----------
+let wb = false;
+function openWB() {
   toggleMenu(false);
+  if (ext.on) { toast("Đang kết nối màn hình: hãy dùng bảng ở màn hình kia"); return; }
+  if (role !== "cam") return;
+  wb = true; showPanel(null);
+  $("board").classList.remove("hidden"); boardResize();
+  ["hud", "bar", "orb"].forEach(i => $(i).classList.add("hidden"));
+  document.querySelectorAll("#btools .solo").forEach(b => b.classList.add("hidden"));
+  $("b-wbclose").classList.remove("hidden");
+  const v = $("pip-v"); v.srcObject = stream; v.classList.toggle("mirror", facing === "user"); v.play().catch(() => {});
+  $("pip-lbl").textContent = "Camera"; $("pip").classList.remove("hidden");
+  toast("Chụm ngón cái và ngón trỏ để vẽ, chỉ ngón trỏ giữ để bấm nút");
+}
+function closeWB() {
+  if (!wb) return;
+  wb = false; boardPointer(null, 0, false, false, cur);
+  $("board").classList.add("hidden"); $("b-wbclose").classList.add("hidden");
+  if (role === "cam") ["hud", "bar", "orb"].forEach(i => $(i).classList.remove("hidden"));
+  document.querySelectorAll("#btools .solo").forEach(b => b.classList.toggle("hidden", ext.on));
+  if (!ext.on) { $("pip").classList.add("hidden"); $("pip-v").srcObject = null; }
+  $("pip-v").classList.remove("mirror");
+}
+$("b-wbclose").onclick = closeWB;
+
+async function openShare() {
+  toggleMenu(false); closeWB();
   if (ext.on) { toast("Đang mở rộng sang màn hình 2"); return; }
   showPanel("share");
   if (ext.peer && !ext.peer.destroyed) return;

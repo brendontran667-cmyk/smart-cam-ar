@@ -7,7 +7,8 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - Chỉ số thời gian thực: cười, há mồm, nháy mắt trái/phải, nhướn mày, góc quay/gật/nghiêng đầu, FPS
 - Đổi camera trước/sau, bật/tắt điểm mốc, chụp ảnh (lưu PNG kèm hiệu ứng)
 - Theo dõi 2 bàn tay (21 điểm mỗi tay) bằng MediaPipe Gesture Recognizer: phân biệt tay trái/phải, nhận cử chỉ Like, Dislike, Chữ V, Xoè tay, Nắm tay, Chỉ lên, I love you. Giữ chữ V khoảng 1 giây để tự chụp ảnh. Nút "Theo dõi tay" để bật/tắt.
-- Nút nổi "Menu" điều khiển bằng cử chỉ: chụm ngón cái và ngón trỏ gần nút để kéo nó đi từ xa, thả tay ra để đặt; chỉ một ngón trỏ vào nút khoảng 0,8 giây để mở danh sách tính năng A. Nói chuyện với trợ lí AI, B. Kết nối màn hình, C. Nghe nhạc. A và C hiện chỉ là nút tượng trưng, chưa thực thi. Chuột/cảm ứng cũng kéo và bấm được.
+- Nút nổi "Menu" điều khiển bằng cử chỉ: chụm ngón cái và ngón trỏ gần nút để kéo nó đi từ xa, thả tay ra để đặt; chỉ một ngón trỏ vào nút khoảng 0,8 giây để mở danh sách tính năng A. Nói chuyện với trợ lí AI, B. Kết nối màn hình, C. Nghe nhạc, D. Tạo bảng trắng. A và C hiện chỉ là nút tượng trưng, chưa thực thi. Chuột/cảm ứng cũng kéo và bấm được.
+- D. Tạo bảng trắng (khi không kết nối màn hình): mở bảng thông minh ngay trên máy đang dùng camera, có ô camera nhỏ ở góc. Chụm ngón cái và ngón trỏ để vẽ hoặc kéo ghi chú, chỉ ngón trỏ giữ 0,8 giây để bấm nút; chuột/cảm ứng cũng dùng được. Nút "Đóng bảng" hoặc lệnh giọng nói "đóng bảng" để quay lại camera.
 - Kết nối màn hình (nút B): mở rộng sang màn hình thứ 2 như PC gắn 2 màn hình. Chỉ cần 1 trong 2 máy có camera.
   1. Màn hình 1 chọn B (hoặc nút "Kết nối màn hình 2" trên bảng nếu máy không dùng camera): hiện mã QR và link mời.
   2. Màn hình 2 mở link, bấm "Kết nối làm màn hình 2". Máy này không bị xin quyền camera.
