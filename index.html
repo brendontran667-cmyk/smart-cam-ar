@@ -388,10 +388,37 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @keyframes jamp{50%{opacity:.35}}
 #m-jam span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #m-jam .gbtn{min-height:36px;padding:0 12px;font-size:12px}
+#music.guest #m-prev,#music.guest #m-pp,#music.guest #m-next{opacity:.4}
 .cm .jbtn{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:38px;padding:0 14px;font-size:13px;font-weight:700}
 .cm.me .jbtn{color:var(--ink)}
 #ch-note{margin:4px 12px 0;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:center}
 #ch-note .gbtn{min-height:34px;padding:0 12px;font-size:12px;flex:none}
+/* ===== Bạn bè, trạng thái tin nhắn, bản đồ ===== */
+.cp{position:relative}
+.cp .av i.off{background:#8a7d70}
+.cp .acts{display:flex;gap:6px;flex:none}
+.cp .acts .gbtn{min-height:34px;padding:0 10px;font-size:12px;width:auto}
+.cp-row{display:flex;align-items:center;gap:6px}
+.cp-row>.cp{flex:1}
+.cp-row>.gbtn{min-height:34px;padding:0 10px;font-size:12px;flex:none}
+.ch-sec{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:8px 4px 0}
+.cm .st{display:block;text-align:right;font-size:10px;margin-top:2px;opacity:.85}
+.cm.me .st{color:#5a2a10}
+#ch-typing{min-height:18px;padding:0 16px;font-size:12px;color:var(--acc2);font-style:italic}
+#mapp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(94vw,560px);height:min(80vh,640px);display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:24px}
+#mapp .chead{display:flex;align-items:center;gap:6px;padding:10px 10px 6px 16px}
+#mapp .chead h2{flex:1;margin:0;font-size:17px}
+#mapp .chead .gbtn{min-height:40px;width:40px;padding:0}
+#map{flex:1;min-height:200px;margin:0 10px;border-radius:16px;overflow:hidden;background:#2a221c}
+#mp-st{padding:6px 16px 0;font-size:12px;color:var(--mute);min-height:1.2em}
+#mp-share{padding:4px 12px 12px;max-height:34%;overflow-y:auto;font-size:13px}
+#mp-share label{display:flex;align-items:center;gap:10px;min-height:40px;padding:2px 6px;border-radius:12px}
+#mp-share input{width:22px;height:22px;accent-color:var(--acc)}
+.fav{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.5);background:var(--grad) center/cover;display:grid;place-items:center;font-weight:800;color:var(--on);font-size:18px}
+.fav.me{border-color:#5cc8ff}
+.fav-wrap{position:relative}.fav-wrap b{position:absolute;left:50%;top:48px;transform:translateX(-50%);white-space:nowrap;font-size:11px;background:rgba(20,16,12,.8);color:#fff;padding:1px 6px;border-radius:8px}
+.leaflet-container{font-family:inherit}
+@media(max-width:600px),(max-height:500px){#mapp{left:calc(var(--bw,64px) + 4px)!important;right:max(6px,env(safe-area-inset-right))!important;top:auto!important;bottom:max(6px,env(safe-area-inset-bottom))!important;width:auto!important;transform:none!important;height:min(78dvh,640px)}}
 </style>
 </head>
 <body>
@@ -442,6 +469,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button class="icon gbtn" id="fxbtn" aria-label="Bộ lọc AR" aria-expanded="false" style="padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
   <button class="icon" id="petbtn" aria-label="Ẩn/hiện thú cưng" aria-pressed="false" title="Thú cưng"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="10" cy="6" rx="2.2" ry="2.8"/><ellipse cx="14.5" cy="6" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="10" rx="2.2" ry="2.8"/><path d="M12 11c-3 0-6 4-6 6.5S8 21 12 19.5 18 20 18 17.5 15 11 12 11z"/></svg></button>
   <button class="icon" id="chatbtn" aria-label="Online và trò chuyện" title="Trò chuyện"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="badge hidden">0</span></button>
+  <button class="icon" id="mapbtn" aria-label="Bản đồ bạn bè" title="Bản đồ bạn bè"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
   <button class="icon" id="lbtn" aria-label="Đặt bố cục về mặc định" title="Bố cục mặc định"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></button>
   <button class="icon" id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
  </div>
@@ -642,6 +670,12 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </div>
 <div id="cur2"></div>
 <canvas id="p3" class="hidden"></canvas>
+<div class="card hidden" id="mapp" data-drag role="dialog" aria-label="Bản đồ bạn bè">
+ <div class="chead"><h2>Bản đồ bạn bè</h2><button class="gbtn" id="mp-me" aria-label="Về vị trí của tôi" title="Về vị trí của tôi">◎</button><button class="gbtn no" id="mp-close" aria-label="Đóng">✕</button></div>
+ <div id="map"></div>
+ <div id="mp-st" role="status"></div>
+ <div id="mp-share"></div>
+</div>
 <div class="card hidden" id="petp" data-drag role="dialog" aria-label="Thú cưng">
  <div class="fhead"><h2 id="petp-name">Thú cưng</h2><button class="gbtn" id="petp-close" aria-label="Đóng">✕</button></div>
  <div class="acts">
@@ -661,6 +695,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <div id="ch-people" class="scrolly"></div>
  <div id="ch-room" class="hidden">
   <div id="ch-msgs" class="scrolly" aria-live="polite"></div>
+  <div id="ch-typing" aria-live="polite"></div>
   <form id="ch-form"><input id="ch-in" placeholder="Nhập tin nhắn, hoặc nói “nhắn …”" maxlength="500" autocomplete="off" enterkeyhint="send"><button class="gbtn ok" id="ch-send">Gửi</button></form>
  </div>
 </div>
@@ -1879,10 +1914,14 @@ function renderResults() {
 }
 // queue: danh sách đang phát (giữ nguyên khi tìm bài khác, để "bài tiếp" vẫn đúng)
 function playAt(i, fromResults) {
+  if (!jamCanCtl()) return;
   if (fromResults || !mus.queue) mus.queue = mus.items;
   const Q = mus.queue;
   if (!Q || i < 0 || i >= Q.length) return;
-  mus.idx = i; loadVideo(Q[i], 0, true);
+  mus.idx = i;
+  // đang nghe cùng: hẹn giờ bắt đầu sau JAM_LEAD ms để mọi máy kịp nạp bài và cùng phát một lúc
+  if (jam.id) { loadVideo(Q[i], 0, false); jamSchedule(srvNow() + JAM_LEAD, 0); }
+  else loadVideo(Q[i], 0, true);
   document.querySelectorAll(".mres").forEach(b => b.classList.toggle("on", Q === mus.items && +b.dataset.i === i));
   $("m-st").textContent = "Đang phát bài " + (i + 1) + "/" + Q.length;
   jamPush();
@@ -1892,10 +1931,10 @@ function loadVideo(it, start = 0, autoplay = true) {
   const f = document.createElement("iframe");
   f.allow = "autoplay; encrypted-media; picture-in-picture"; f.title = it.title; f.referrerPolicy = "strict-origin-when-cross-origin";
   f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.id)}?autoplay=${autoplay ? 1 : 0}&start=${Math.max(0, Math.floor(start))}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}`;
-  f.onload = () => { ytListen(); ytCmd("setVolume", [mus.vol]); };
+  f.onload = () => { ytListen(); ytCmd("setVolume", [mus.vol]); if (mus.playing) ytCmd("playVideo"); };
   $("m-player").textContent = ""; $("m-player").append(f);
   $("music").classList.remove("idle");
-  mus.it = it; mus.playing = autoplay; mus.cur = start; mus.curAt = performance.now(); mus.dur = 0; setPP(); progress();
+  clearTimeout(jam.startT); mus.it = it; mus.playing = autoplay; mus.cur = start; mus.curAt = performance.now(); mus.dur = 0; setPP(); progress();
   $("m-title").textContent = it.title; $("m-ch").textContent = it.ch || "";
 }
 // Vị trí đang phát (giây), ước lượng giữa hai lần trình phát báo về
@@ -1917,14 +1956,15 @@ addEventListener("message", e => {
   else if (st === 2 && mus.playing) { mus.playing = false; setPP(); jamPush(); }
 });
 function playPause(force) {
+  if (!jamCanCtl()) return;
   if (!mus.it) { if (mus.items.length) playAt(0, true); return; }
   mus.cur = curPos(); mus.curAt = performance.now();
   mus.playing = force ?? !mus.playing; ytCmd(mus.playing ? "playVideo" : "pauseVideo"); setPP(); jamPush();
 }
 const setVol = d => { mus.vol = clamp(mus.vol + d, 0, 100); ytCmd("setVolume", [mus.vol]); ytCmd("unMute"); $("m-vol").textContent = mus.vol; };
 $("m-pp").onclick = () => playPause();
-$("m-next").onclick = () => { const n = mus.queue?.length || 0; if (n) playAt((mus.idx + 1) % n); };
-$("m-prev").onclick = () => { if (mus.it && (mus.cur > 5 || !mus.queue?.length)) { ytCmd("seekTo", [0, true]); mus.cur = 0; mus.curAt = performance.now(); jamPush(); return; } if (mus.queue?.length) playAt(Math.max(0, mus.idx - 1)); };
+$("m-next").onclick = () => { if (!jamCanCtl()) return; const n = mus.queue?.length || 0; if (n) playAt((mus.idx + 1) % n); };
+$("m-prev").onclick = () => { if (!jamCanCtl()) return; if (mus.it && (mus.cur > 5 || !mus.queue?.length)) { ytCmd("seekTo", [0, true]); mus.cur = 0; mus.curAt = performance.now(); jamPush(); return; } if (mus.queue?.length) playAt(Math.max(0, mus.idx - 1)); };
 $("m-vup").onclick = () => setVol(10);
 $("m-vdn").onclick = () => setVol(-10);
 function musicCmd(raw) {
@@ -2276,7 +2316,7 @@ $("user").onclick = openMe;
 $("me-close").onclick = () => { aStep(null); mainUI(true); };
 function doLogout() {
   if (!acct.me) { toast("Bạn chưa đăng nhập"); return; }
-  const gone0 = acct.me; chatStop(); closeMusic(); closeWB(); if (sc.on) closeSculpt(); pet.data = null; petShow(false); $("petp").classList.add("hidden"); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
+  const gone0 = acct.me; chatStop(); closeMap(); closeMusic(); closeWB(); if (sc.on) closeSculpt(); pet.data = null; petShow(false); $("petp").classList.add("hidden"); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
   toast("Đã đăng xuất"); speak("Tạm biệt " + gone0.nick + ", hẹn gặp lại nhé!"); mainUI(false); startLogin(false);
 }
 $("me-out").onclick = doLogout;
@@ -2788,7 +2828,7 @@ function petCmd(t) {
 // Chỉ chia sẻ BIỆT DANH và trạng thái online. Không gửi ảnh, mẫu khuôn mặt, số điện thoại hay thông tin khác.
 const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
 const FS_NAME = `projects/${FB.projectId}/databases/(default)/documents`;
-const chat = { tok: null, exp: 0, uid: null, room: null, last: {}, lastIn: null, people: [], msgs: {}, unread: {}, nicks: {}, hbT: 0, pollT: 0, on: false, busy: false, err: "" };
+const chat = { slow: 0, friends: {}, fp: {}, seenBy: {}, mySeen: {}, tick: 0, typT: 0, typRoom: "", tok: null, exp: 0, uid: null, room: null, last: {}, lastIn: null, people: [], msgs: {}, unread: {}, nicks: {}, hbT: 0, pollT: 0, on: false, busy: false, err: "" };
 const pad15 = n => String(n).padStart(15, "0");
 // Gọi cùng lúc từ nhiều nơi thì chỉ đăng nhập một lần (tránh tạo nhiều người dùng ẩn danh)
 let authP = null;
@@ -2880,6 +2920,12 @@ async function chatPoll() {
       if (chat.primed) notifyMsg(m);   // tin nhắn riêng từ bạn bè: luôn báo (trừ khi đang mở đúng cuộc trò chuyện đó)
     }
     if (chat.room && chat.room !== "all") addMsgs(chat.room, await runQuery(qChats(eq("room", chat.room), chat.last[chat.room] || since)));
+    // bạn bè: danh sách và lời mời (mỗi ~8 giây), trạng thái online của bạn đang ngoại tuyến (mỗi ~16 giây)
+    // (lỗi ở phần bạn bè, vd. chưa dán quy tắc mới, không làm hỏng phần trò chuyện chung)
+    try { if (chat.tick % 2 === 0 || chat.fDirty) await friendsPoll(); if (chat.tick % 6 === 0) await friendPresence(); chat.fErr = ""; }
+    catch (e) { chat.fErr = e.fs === "PERMISSION_DENIED" ? "Chưa dùng được kết bạn: hãy dán quy tắc Firestore mới (firestore.rules)." : /index/i.test(e.message) ? e.message : "Kết bạn: " + e.message; }
+    if (chat.room && chat.room !== "all") await seenSync(chat.room);
+    chat.tick++;
     chat.primed = true; if (chat.err) chatErr(null);
     renderChat();
   } catch (e) { chatErr(e); }
@@ -2889,12 +2935,13 @@ function chatStart() {
   if (chat.on) return; chat.on = true; chat.primed = false;
   heartbeat(); chatPoll();
   chat.hbT = setInterval(() => heartbeat(), 25000);
-  chat.pollT = setInterval(chatPoll, 4000);
+  // 2 giây/lần khi đang mở khung trò chuyện (để thấy "đang nhập", "đã xem", lời mời kết bạn), 4 giây/lần khi không
+  chat.pollT = setInterval(() => { if (!$("chat").classList.contains("hidden") && !document.hidden) chatPoll(); else if (++chat.slow % 2 === 0) chatPoll(); }, 2000);
 }
 function chatStop() {
   jamLeave(true);
   if (!chat.on) return; chat.on = false; clearInterval(chat.hbT); clearInterval(chat.pollT);
-  heartbeat(true); chat.room = null; chat.msgs = {}; chat.unread = {}; chat.last = {}; chat.lastIn = null; $("chat").classList.add("hidden"); renderBadge();
+  heartbeat(true); locStop(true); chat.room = null; chat.msgs = {}; chat.unread = {}; chat.last = {}; chat.lastIn = null; chat.friends = {}; chat.fp = {}; chat.seenBy = {}; chat.mySeen = {}; $("mapp").classList.add("hidden"); $("chat").classList.add("hidden"); renderBadge();
 }
 addEventListener("pagehide", () => { if (chat.on) heartbeat(true); });
 function renderBadge() {
@@ -2910,39 +2957,59 @@ function renderChat() {
   const inRoom = !!chat.room;
   $("ch-people").classList.toggle("hidden", inRoom); $("ch-room").classList.toggle("hidden", !inRoom); $("ch-back").classList.toggle("hidden", !inRoom);
   if (!inRoom) {
-    $("ch-title").textContent = "Đang online (" + chat.people.length + ")";
+    const F = Object.values(chat.friends), friends = F.filter(f => f.status === "accepted"), incoming = F.filter(f => f.status === "pending" && f.from !== chat.uid);
+    $("ch-title").textContent = "Bạn bè (" + friends.filter(f => isOnline(f.other)).length + "/" + friends.length + " online)";
     const L = $("ch-people"); L.textContent = "";
-    const row = (room, name, sub, un, letter) => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "gbtn cp"; b.onclick = () => openRoom(room);
-      const av = document.createElement("b"); av.className = "av"; av.textContent = letter; if (room !== "all") av.append(document.createElement("i"));
+    const sec = t => { const h = document.createElement("div"); h.className = "ch-sec"; h.textContent = t; L.append(h); };
+    const btn = (t, fn, cls = "") => { const b = document.createElement("button"); b.type = "button"; b.className = "gbtn " + cls; b.textContent = t; b.onclick = e => { e.stopPropagation(); fn(b); }; return b; };
+    const row = (room, name, sub, un, letter, online, acts) => {
+      const w = document.createElement("div"); w.className = "cp-row";
+      const b = document.createElement("button"); b.type = "button"; b.className = "gbtn cp"; if (room) b.onclick = () => openRoom(room);
+      const av = document.createElement("b"); av.className = "av"; av.textContent = letter;
+      if (online != null) { const i = document.createElement("i"); if (!online) i.className = "off"; av.append(i); }
       const t = document.createElement("span"); t.textContent = name; const s = document.createElement("small"); s.textContent = sub; t.append(s); b.append(av, t);
-      if (un) { const u = document.createElement("b"); u.className = "un"; u.textContent = un; b.append(u); } L.append(b);
+      if (un) { const u = document.createElement("b"); u.className = "un"; u.textContent = un; b.append(u); }
+      w.append(b, ...(acts || [])); L.append(w);
     };
+    const ini = n => (n || "?").trim().charAt(0).toUpperCase();
     row("all", "Sảnh chung", "Mọi người cùng trò chuyện", chat.unread.all, "#");
-    for (const p of chat.people) row(dmRoom(p.id), p.nick || "Ẩn danh", "Đang online · nhắn riêng", chat.unread[dmRoom(p.id)], (p.nick || "?").trim().charAt(0).toUpperCase());
-    // người vừa nhắn riêng nhưng không còn online
-    for (const room in chat.msgs) if (room !== "all" && !chat.people.some(p => dmRoom(p.id) === room)) row(room, chat.nicks[otherOf(room)] || "Ẩn danh", "Ngoại tuyến · tin nhắn riêng", chat.unread[room], "·");
-    if (!chat.people.length && !chat.err) $("ch-st").textContent = "Chưa có ai khác đang online. Bạn vẫn có thể nhắn ở Sảnh chung.";
-    else if (!chat.err) $("ch-st").textContent = "";
+    if (incoming.length) { sec("Lời mời kết bạn"); for (const f of incoming) row(null, f.nick || "Ẩn danh", "Muốn kết bạn với bạn", 0, ini(f.nick), isOnline(f.other), [btn("Đồng ý", () => friendAccept(f), "ok"), btn("Từ chối", () => friendRemove(f, true), "no")]); }
+    sec("Bạn bè");
+    if (!friends.length) { const e = document.createElement("small"); e.style.cssText = "color:var(--mute);padding:0 6px"; e.textContent = "Chưa có bạn bè. Bấm “Kết bạn” cạnh người đang online bên dưới."; L.append(e); }
+    friends.sort((x, y) => isOnline(y.other) - isOnline(x.other));
+    for (const f of friends) { const r = dmRoom(f.other), ty = typingIn(f.other, r);
+      row(r, f.nick || chat.nicks[f.other] || "Bạn bè", ty ? "Đang nhập…" : statusText(f.other), chat.unread[r], ini(f.nick), isOnline(f.other), [btn("✕", b => { if (b.dataset.arm) friendRemove(f); else { b.dataset.arm = 1; b.textContent = "Huỷ kết bạn?"; setTimeout(() => { b.textContent = "✕"; delete b.dataset.arm; }, 3000); } })]); }
+    const others = chat.people.filter(p => !chat.friends[p.id] || chat.friends[p.id].from === chat.uid && chat.friends[p.id].status === "pending");
+    if (others.length) { sec("Đang online khác");
+      for (const p of others) { const f = chat.friends[p.id], out = f && f.from === chat.uid;
+        row(null, p.nick || "Ẩn danh", out ? "Đã gửi lời mời kết bạn" : f ? "Đã mời bạn kết bạn" : "Đang online", 0, ini(p.nick), true,
+          f ? (out ? [btn("Huỷ lời mời", () => friendRemove(f, true))] : [btn("Đồng ý", () => friendAccept(f), "ok")]) : [btn("+ Kết bạn", b => { b.disabled = true; friendAdd(p); }, "ok")]); } }
+    if (!chat.err && chat.fErr) $("ch-st").textContent = chat.fErr;
+    else if (!chat.err) $("ch-st").textContent = chat.people.length ? chat.people.length + " người khác đang online. Chỉ bạn bè mới nhắn riêng được." : "Chưa có ai khác đang online.";
   } else {
     $("ch-title").textContent = chat.room === "all" ? "Sảnh chung" : (chat.nicks[otherOf(chat.room)] || "Nhắn riêng");
     const box = $("ch-msgs"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40; box.textContent = "";
     for (const m of chat.msgs[chat.room] || []) {
       const d = document.createElement("div"); d.className = "cm" + (m.from === chat.uid ? " me" : "");
-      const s = document.createElement("small"); s.textContent = (m.from === chat.uid ? "Bạn" : m.nick) + " · " + new Date(m.at || 0).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + (m.fail ? " · chưa gửi được" : "");
+      const s = document.createElement("small"); s.textContent = (m.from === chat.uid ? "Bạn" : m.nick) + " · " + new Date(m.at || 0).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
       const jm = m.text.match(JAM_RE);
       d.append(s, document.createTextNode(jm ? m.text.replace(JAM_RE, "").trim() : m.text));
       if (jm) { const jb = document.createElement("button"); jb.type = "button"; jb.className = "gbtn jbtn"; const on = jam.id === jm[1];
         jb.textContent = on ? "🎧 Đang nghe cùng" : "🎧 Tham gia nghe cùng"; jb.disabled = on; jb.onclick = () => jamJoin(jm[1]); d.append(document.createElement("br"), jb); }
+      if (m.from === chat.uid) { const st = document.createElement("span"); st.className = "st"; st.textContent = msgState(m); if (st.textContent) d.append(st); }
       box.append(d);
     }
     if (atEnd || chat.jump) { box.scrollTop = box.scrollHeight; chat.jump = false; }
-    if (!chat.err) $("ch-st").textContent = chat.room === "all" ? chat.people.length + " người khác đang online" : "Chỉ hai bạn đọc được cuộc trò chuyện này";
+    const o = otherOf0(chat.room);
+    if (!chat.err) $("ch-st").textContent = chat.room === "all" ? chat.people.length + " người khác đang online" : statusText(o) + " · chỉ hai bạn đọc được";
+    const typers = chat.room === "all" ? chat.people.filter(p => typingIn(p.id, "all")).map(p => p.nick) : typingIn(o, chat.room) ? [chat.nicks[o] || "Bạn bè"] : [];
+    $("ch-typing").textContent = typers.length ? typers.slice(0, 3).join(", ") + " đang nhập…" : "";
   }
   bellUI();
 }
 function openChat() { toggleMenu(false); $("chat").classList.remove("hidden"); if (!acct.me) { $("ch-st").textContent = "Hãy đăng nhập để trò chuyện"; return; } chatStart(); renderChat(); }
-function openRoom(room) { if (!room) return; chat.room = room; chat.unread[room] = 0; chat.jump = true; renderChat(); chatPoll(); }
+function openRoom(room) { if (!room) return;
+  if (room !== "all" && !isFriend(otherOf0(room))) { toast("Hãy kết bạn trước khi nhắn riêng"); return; } chat.room = room; chat.unread[room] = 0; chat.jump = true; renderChat(); chatPoll(); }
 $("ch-back").onclick = () => { chat.room = null; renderChat(); };
 $("ch-close").onclick = () => { $("chat").classList.add("hidden"); chat.room = null; renderBadge(); };
 $("chatbtn").onclick = () => ($("chat").classList.contains("hidden") ? openChat() : $("ch-close").click());
@@ -2951,10 +3018,12 @@ async function sendMsg(text, room = chat.room) {
   text = (text || "").trim().slice(0, 500); if (!text || !room || !acct.me) return;
   await fbAuth().catch(e => chatErr(e)); if (!chat.uid) return;
   const id = pad15(Date.now()) + "_" + rnd(3), to = room === "all" ? "all" : otherOf(room);
-  const m = { id, room, to, from: chat.uid, nick: acct.me.nick.slice(0, 30), text, at: Date.now() };
-  addMsgs(room, [m]); chat.jump = true; renderChat();
+  if (room !== "all" && !isFriend(to)) { toast("Chỉ nhắn riêng được cho bạn bè"); return; }
+  const m = { id, room, to, from: chat.uid, nick: acct.me.nick.slice(0, 30), text, at: Date.now(), pending: true };
+  addMsgs(room, [m]); chat.jump = true; renderChat(); typing("");
   try { await fsReq("/chats?documentId=" + id, { method: "POST", body: JSON.stringify({ fields: { room: { stringValue: room }, to: { stringValue: to }, from: { stringValue: chat.uid }, nick: { stringValue: m.nick }, text: { stringValue: text }, at: { integerValue: String(m.at) } } }) }); }
-  catch (e) { m.fail = true; chatErr(e); renderChat(); }
+  catch (e) { m.fail = true; chatErr(e); }
+  m.pending = false; renderChat();
 }
 function chatCmd(t, raw) {
   if (/^(rời|thoát|dừng|tắt) (nghe|nhạc) (nhạc )?cùng/.test(t)) { jamLeave(); return true; }
@@ -3019,44 +3088,64 @@ function goRoom(room) {
 // ---------- Nghe nhạc cùng nhau ----------
 // Một "phòng nghe" là tài liệu jams/{id} trên Firestore: bài đang phát, đang phát hay dừng, vị trí và thời điểm (giờ máy chủ).
 // Ai trong phòng cũng chọn bài / dừng / phát được; các máy khác đọc lại mỗi 2 giây và tự tua cho khớp.
-const jam = { id: null, doc: null, t: 0, pushing: 0, seq: 0, applying: false };
-const JAM_KEYS = ["host", "by", "nick", "vid", "title", "ch", "th", "playing", "pos", "at", "rev"];
+const jam = { id: null, doc: null, t: 0, pushing: 0, seq: 0, applying: false, startT: 0 };
+const JAM_LEAD = 2000;
+const jamHost = () => !jam.id || !jam.doc || jam.doc.host === chat.uid;
+// Trong phòng nghe cùng chỉ CHỦ PHÒNG chọn bài / phát / dừng / tua; người nghe tự chạy theo
+function jamCanCtl() { if (jamHost()) return true; toast("Chủ phòng " + (jam.doc?.hnick || "") + " đang điều khiển nhạc"); return false; }
+// Hẹn phát đúng thời điểm (giờ máy chủ) từ vị trí pos giây
+function jamSchedule(atSrv, pos) {
+  clearTimeout(jam.startT);
+  const wait = atSrv - srvNow();
+  mus.playing = false; mus.cur = pos; mus.curAt = performance.now(); setPP();
+  if (wait > 0) $("m-st").textContent = "Cả phòng cùng bắt đầu sau " + Math.ceil(wait / 1000) + " giây…";
+  jam.startT = setTimeout(() => { mus.playing = true; mus.cur = pos; mus.curAt = performance.now(); ytCmd("seekTo", [pos, true]); ytCmd("playVideo"); setPP(); if (mus.queue && mus.idx >= 0) $("m-st").textContent = "Đang phát bài " + (mus.idx + 1) + "/" + mus.queue.length + " cho cả phòng"; }, Math.max(0, wait));
+  if (jamHost()) jamPush({ playing: 1, pos: Math.round(pos * 1000), at: Math.round(atSrv) });
+}
+const JAM_KEYS = ["host", "hnick", "by", "nick", "vid", "title", "ch", "th", "playing", "pos", "at", "rev"];
 const listeners = () => (jam.id ? 1 + chat.people.filter(p => p.jam === jam.id).length : 0);
 function jamUI() {
   const on = !!jam.id; $("m-jam").classList.toggle("hidden", !on); $("m-tog").setAttribute("aria-pressed", on);
-  if (on) { const n = listeners(); $("m-jam-t").textContent = "Nghe cùng nhau · " + n + " người" + (jam.doc?.by && jam.doc.by !== chat.uid && jam.doc.nick ? " · " + jam.doc.nick + " vừa chọn" : ""); }
+  if (on) { const n = listeners(), host = jamHost(); $("m-jam-t").textContent = "Nghe cùng · " + n + " người · " + (host ? "bạn là chủ phòng" : "chủ phòng: " + (jam.doc?.hnick || jam.doc?.nick || "…")); }
+  $("music").classList.toggle("guest", on && !jamHost());
 }
-async function jamPush() {
-  if (!jam.id || jam.applying || !acct.me) return;
+async function jamPush(over) {
+  if (!jam.id || jam.applying || !acct.me || !jamHost()) return;
+  if (!over && jam.startT && mus.it && !mus.playing && jam.doc?.at > srvNow()) return; // đang chờ giờ bắt đầu chung
   const it = mus.it || {};
-  const d = { host: jam.doc?.host || chat.uid, by: chat.uid, nick: acct.me.nick.slice(0, 30), vid: (it.id || "").slice(0, 20), title: (it.title || "").slice(0, 200), ch: (it.ch || "").slice(0, 100), th: (it.th || "").slice(0, 300),
-    playing: mus.playing ? 1 : 0, pos: Math.round(curPos() * 1000), at: Math.round(srvNow()), rev: (jam.doc?.rev || 0) + 1 };
+  const d = { host: jam.doc?.host || chat.uid, hnick: jam.doc?.hnick || acct.me.nick.slice(0, 30), by: chat.uid, nick: acct.me.nick.slice(0, 30), vid: (it.id || "").slice(0, 20), title: (it.title || "").slice(0, 200), ch: (it.ch || "").slice(0, 100), th: (it.th || "").slice(0, 300),
+    playing: mus.playing ? 1 : 0, pos: Math.round(curPos() * 1000), at: Math.round(srvNow()), rev: (jam.doc?.rev || 0) + 1, ...(over || {}) };
   jam.doc = d; jam.pushing++; jam.seq++; jamUI();
   const fields = {}; for (const k of JAM_KEYS) fields[k] = typeof d[k] === "number" ? { integerValue: String(d[k]) } : { stringValue: d[k] };
   try { const t0 = Date.now(); const j = await fsReq(`/jams/${jam.id}?` + JAM_KEYS.map(k => "updateMask.fieldPaths=" + k).join("&"), { method: "PATCH", body: JSON.stringify({ fields }) }); syncClock(t0, j); }
   catch (e) { toast("Chưa đồng bộ được nghe cùng: " + (e.fs === "PERMISSION_DENIED" ? "hãy dán quy tắc Firestore mới" : e.message)); }
   jam.pushing--;
 }
-function jamExpected(d) { return d.pos / 1000 + (d.playing ? Math.max(0, srvNow() - d.at) / 1000 : 0); }
+function jamExpected(d) { return d.pos / 1000 + (d.playing ? (srvNow() - d.at) / 1000 : 0); }
 function jamApply(d, fresh) {
   jam.applying = true;
   const changed = fresh || !jam.doc || d.at !== jam.doc.at || d.by !== jam.doc.by;
   if (d.vid) {
-    const want = jamExpected(d);
+    const want = jamExpected(d), future = d.playing && want < 0;
     if (d.vid !== mus.it?.id) {
       mus.queue = null; mus.idx = -1; document.querySelectorAll(".mres.on").forEach(b => b.classList.remove("on"));
-      loadVideo({ id: d.vid, title: d.title, ch: d.ch, th: d.th }, want, !!d.playing);
-      if (changed && d.by !== chat.uid) $("m-st").textContent = (d.nick || "Ai đó") + " đã chọn bài này cho cả phòng";
-    } else {
-      if (!!d.playing !== mus.playing) { mus.cur = curPos(); mus.curAt = performance.now(); mus.playing = !!d.playing; ytCmd(mus.playing ? "playVideo" : "pauseVideo"); setPP(); }
-      // lệch quá 1,5 giây so với cả phòng thì tua lại cho khớp
-      if (Math.abs(curPos() - want) > 1.5) { ytCmd("seekTo", [want, true]); mus.cur = want; mus.curAt = performance.now(); }
+      loadVideo({ id: d.vid, title: d.title, ch: d.ch, th: d.th }, Math.max(0, want), !!d.playing && !future);
+      if (future) jamSchedule(d.at, d.pos / 1000);
+      else if (changed && d.by !== chat.uid) $("m-st").textContent = (d.nick || "Chủ phòng") + " đang phát bài này cho cả phòng";
+    } else if (future) { if (!jam.startT || changed) jamSchedule(d.at, d.pos / 1000); }
+    else if (!jamHost()) {
+      if (!!d.playing !== mus.playing) { clearTimeout(jam.startT); mus.cur = curPos(); mus.curAt = performance.now(); mus.playing = !!d.playing; ytCmd(mus.playing ? "playVideo" : "pauseVideo"); setPP(); }
+      // lệch quá 0,8 giây so với chủ phòng thì tua lại cho khớp
+      if (Math.abs(curPos() - want) > 0.8) { ytCmd("seekTo", [want, true]); mus.cur = want; mus.curAt = performance.now(); }
     }
   }
   jam.doc = d; jam.applying = false; jamUI();
 }
 async function jamPoll() {
-  if (!jam.id || jam.pushing) return;
+  if (!jam.id || jam.pushing || jam.polling) return; jam.polling = true;
+  try { await jamPoll0(); } finally { jam.polling = false; }
+}
+async function jamPoll0() {
   const seq = jam.seq, id = jam.id;
   try {
     const d = fv(await fsReq("/jams/" + id));
@@ -3064,7 +3153,7 @@ async function jamPoll() {
     jamApply(d);
   } catch (e) { if (e.status === 404) { toast("Phòng nghe cùng đã đóng"); jamLeave(true); } }
 }
-function jamTimer() { clearInterval(jam.t); jam.t = setInterval(jamPoll, 2000); }
+function jamTimer() { clearInterval(jam.t); jam.t = setInterval(jamPoll, 1000); }
 async function jamStart() {
   if (!acct.me) { toast("Hãy đăng nhập để nghe cùng bạn bè"); return; }
   if (jam.id) { openMusic(); jamInvite(); return; }
@@ -3096,12 +3185,190 @@ async function jamJoin(id) {
 }
 function jamLeave(quiet) {
   if (!jam.id) return;
-  clearInterval(jam.t); jam.id = null; jam.doc = null; jamUI(); heartbeat(); renderChat();
+  clearInterval(jam.t); clearTimeout(jam.startT); jam.startT = 0; jam.id = null; jam.doc = null; jamUI(); heartbeat(); renderChat();
   if (!quiet) toast("Đã rời nghe cùng. Nhạc vẫn phát trên máy bạn.");
 }
 $("m-tog").onclick = () => (jam.id ? jamLeave() : jamStart());
 $("m-jam-inv").onclick = () => jamInvite();
 $("m-jam-leave").onclick = () => jamLeave();
+
+
+// ---------- Bạn bè: kết bạn, trạng thái online, đang nhập, đã gửi / đã xem ----------
+// friends/{uidA_uidB} (sắp xếp): { a, b, from, status: "pending" | "accepted", na, nb, at }. Chỉ bạn bè mới nhắn riêng được.
+const otherOf0 = room => (room && room !== "all" ? otherOf(room) : null);
+const pairOf = u => [chat.uid, u].sort().join("_");
+const isFriend = u => chat.friends[u]?.status === "accepted";
+const presOf = u => chat.people.find(p => p.id === u) || chat.fp[u] || null;
+const isOnline = u => { const p = presOf(u); return !!p && p.seen > Date.now() - 90000; };
+function statusText(u) {
+  const p = presOf(u); if (!u) return "";
+  if (isOnline(u)) return "Đang online";
+  if (!p?.seen) return "Ngoại tuyến";
+  const m = Math.round((Date.now() - p.seen) / 60000);
+  return "Hoạt động " + (m < 1 ? "vừa xong" : m < 60 ? m + " phút trước" : m < 1440 ? Math.round(m / 60) + " giờ trước" : Math.round(m / 1440) + " ngày trước");
+}
+// "đang nhập" lưu trong presence: typing = phòng đang nhập, typingAt = lúc gõ gần nhất (giờ máy chủ)
+const typingIn = (u, room) => { const p = presOf(u); return !!p && p.typing === room && p.typingAt > srvNow() - 6000; };
+async function typing(room) {
+  if (!chat.uid || !acct.me) return;
+  const now = Date.now();
+  if (room && room === chat.typRoom && now - chat.typT < 2500) return;
+  if (!room && !chat.typRoom) return;
+  chat.typRoom = room; chat.typT = now;
+  try { await fsReq(`/presence/${chat.uid}?updateMask.fieldPaths=typing&updateMask.fieldPaths=typingAt`, { method: "PATCH", body: JSON.stringify({ fields: { typing: { stringValue: room }, typingAt: { integerValue: String(Math.round(srvNow())) } } }) }); } catch {}
+}
+$("ch-in").addEventListener("input", () => typing($("ch-in").value.trim() && chat.room ? chat.room : ""));
+$("ch-in").addEventListener("blur", () => typing(""));
+// Trạng thái tin của mình: Đang gửi → Đã gửi → Đã xem (tin nhắn riêng)
+function msgState(m) {
+  if (m.fail) return "Chưa gửi được";
+  if (m.pending) return "Đang gửi…";
+  if (m.room === "all") return "Đã gửi";
+  const box = chat.msgs[m.room] || [], mine = box.filter(x => x.from === chat.uid && !x.pending && !x.fail);
+  const seen = chat.seenBy[m.room] && chat.seenBy[m.room] >= m.id;
+  if (seen) return mine.filter(x => chat.seenBy[m.room] >= x.id).pop() === m ? "Đã xem" : "";
+  return "Đã gửi";
+}
+// seen/{room}__{uid} = { room, uid, last }: tin cuối cùng mình đã đọc trong phòng riêng
+async function seenSync(room) {
+  const o = otherOf0(room); if (!o) return;
+  try { const d = fv(await fsReq(`/seen/${room}__${o}`)); chat.seenBy[room] = d.last; } catch {}
+  if (!seeing(room)) return;
+  const last = (chat.msgs[room] || []).filter(m => m.from === o).map(m => m.id).pop();
+  if (last && last !== chat.mySeen[room]) {
+    chat.mySeen[room] = last;
+    try { await fsReq(`/seen/${room}__${chat.uid}`, { method: "PATCH", body: JSON.stringify({ fields: { room: { stringValue: room }, uid: { stringValue: chat.uid }, last: { stringValue: last } } }) }); } catch {}
+  }
+}
+async function friendsPoll() {
+  chat.fDirty = false;
+  const [A, B] = await Promise.all([runQuery({ from: [{ collectionId: "friends" }], where: eq("a", chat.uid), limit: 200 }), runQuery({ from: [{ collectionId: "friends" }], where: eq("b", chat.uid), limit: 200 })]);
+  const prev = chat.friends; chat.friends = {};
+  for (const f of [...A, ...B]) { f.other = f.a === chat.uid ? f.b : f.a; f.nick = f.a === chat.uid ? f.nb : f.na; if (f.nick) chat.nicks[f.other] = f.nick; chat.friends[f.other] = f;
+    if (chat.primed && f.status === "pending" && f.from !== chat.uid && !prev[f.other]) { toast("👋 " + (f.nick || "Ai đó") + " muốn kết bạn với bạn"); if (notifOn() && document.hidden) try { swReg?.showNotification((f.nick || "Ai đó") + " muốn kết bạn", { body: "Mở Smart Cam để đồng ý", icon: "assets/icon-192.png", tag: "friend-" + f.other, data: { room: "" } }); } catch {} }
+    if (chat.primed && f.status === "accepted" && prev[f.other]?.status === "pending" && f.from === chat.uid) toast("🤝 " + (f.nick || "Bạn ấy") + " đã đồng ý kết bạn"); }
+  locPrune();
+}
+async function friendPresence() {
+  const ids = Object.keys(chat.friends).filter(u => !chat.people.some(p => p.id === u));
+  const res = await Promise.allSettled(ids.map(u => fsReq("/presence/" + u)));
+  res.forEach((r, i) => { if (r.status === "fulfilled") chat.fp[ids[i]] = fv(r.value); });
+}
+async function friendAdd(p) {
+  const [a, b] = [chat.uid, p.id].sort(), me = acct.me.nick.slice(0, 30), them = (p.nick || "").slice(0, 30);
+  const d = { a, b, from: chat.uid, status: "pending", na: a === chat.uid ? me : them, nb: b === chat.uid ? me : them };
+  try { await fsReq("/friends?documentId=" + a + "_" + b, { method: "POST", body: JSON.stringify({ fields: { ...Object.fromEntries(Object.entries(d).map(([k, v]) => [k, { stringValue: v }])), at: { integerValue: String(Date.now()) } } }) });
+    toast("Đã gửi lời mời kết bạn tới " + (p.nick || "bạn ấy")); }
+  catch (e) { toast(e.status === 409 ? "Hai bạn đã có lời mời rồi" : "Chưa gửi được lời mời: " + (e.fs === "PERMISSION_DENIED" ? "hãy dán quy tắc Firestore mới" : e.message)); }
+  chat.fDirty = true; chatPoll();
+}
+async function friendAccept(f) {
+  const me = acct.me.nick.slice(0, 30), k = f.a === chat.uid ? "na" : "nb";
+  try { await fsReq(`/friends/${f.a}_${f.b}?updateMask.fieldPaths=status&updateMask.fieldPaths=at&updateMask.fieldPaths=${k}`, { method: "PATCH", body: JSON.stringify({ fields: { status: { stringValue: "accepted" }, at: { integerValue: String(Date.now()) }, [k]: { stringValue: me } } }) });
+    toast("Đã kết bạn với " + (f.nick || "bạn ấy")); }
+  catch (e) { toast("Chưa đồng ý được: " + e.message); }
+  chat.fDirty = true; chatPoll();
+}
+async function friendRemove(f, quiet) {
+  try { await fsReq(`/friends/${f.a}_${f.b}`, { method: "DELETE" }); if (!quiet) toast("Đã huỷ kết bạn với " + (f.nick || "bạn ấy")); }
+  catch (e) { toast("Chưa thực hiện được: " + e.message); }
+  if (chat.room === dmRoom(f.other)) chat.room = null;
+  chat.fDirty = true; chatPoll();
+}
+
+// ---------- Chia sẻ vị trí với bạn bè & bản đồ (Leaflet + OpenStreetMap) ----------
+// locs/{uid} = { to: [uid bạn bè được xem], lat, lng, acc, at, nick, av (ảnh đại diện nhỏ) }. Chỉ những người trong "to" đọc được.
+const LEAF = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
+const loc = { watch: null, pos: null, sentAt: 0, sentPos: null, map: null, marks: {}, t: 0, av: "" };
+const LSKEY = () => "smartcam.locshare." + (acct.me?.id || "guest");
+const shareTo = () => { try { return JSON.parse(localStorage.getItem(LSKEY())) || []; } catch { return []; } };
+function setShareTo(list) { try { localStorage.setItem(LSKEY(), JSON.stringify(list)); } catch {} locStart(); }
+function locPrune() { const to = shareTo(), keep = to.filter(isFriend); if (keep.length !== to.length && chat.primed) setShareTo(keep); else if (to.length && !loc.watch) locStart(); }
+function makeAv() {
+  if (loc.av || !acct.me?.thumb) return Promise.resolve(loc.av);
+  return new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), m = Math.min(im.width, im.height);
+    g.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 64, 64); loc.av = c.toDataURL("image/jpeg", 0.7); ok(loc.av); }; im.onerror = () => ok(""); im.src = acct.me.thumb; });
+}
+function locStart() {
+  const to = shareTo();
+  if (!to.length || !acct.me) { locStop(); return; }
+  if (!navigator.geolocation) { $("mp-st").textContent = "Thiết bị này không hỗ trợ định vị"; return; }
+  if (!loc.watch) loc.watch = navigator.geolocation.watchPosition(p => { loc.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; locPush(); drawMap(); },
+    e => { $("mp-st").textContent = e.code === 1 ? "Bạn đã chặn quyền vị trí. Hãy cho phép trong cài đặt trình duyệt." : "Chưa lấy được vị trí: " + e.message; }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+  loc.sentAt = 0; locPush();
+}
+async function locPush() {
+  const to = shareTo(); if (!loc.pos || !to.length || !chat.uid) return;
+  const now = Date.now(), moved = loc.sentPos ? L0dist(loc.pos, loc.sentPos) : 1e9;
+  if (now - loc.sentAt < 20000 && moved < 25) return;
+  loc.sentAt = now; loc.sentPos = loc.pos; const av = await makeAv();
+  const fields = { to: { arrayValue: { values: to.map(u => ({ stringValue: u })) } }, lat: { doubleValue: loc.pos.lat }, lng: { doubleValue: loc.pos.lng }, acc: { doubleValue: Math.round(loc.pos.acc || 0) },
+    at: { integerValue: String(now) }, nick: { stringValue: acct.me.nick.slice(0, 30) }, av: { stringValue: av } };
+  try { await fsReq(`/locs/${chat.uid}`, { method: "PATCH", body: JSON.stringify({ fields }) }); }
+  catch (e) { $("mp-st").textContent = "Chưa chia sẻ được vị trí: " + (e.fs === "PERMISSION_DENIED" ? "hãy dán quy tắc Firestore mới" : e.message); }
+}
+function locStop(keepPref) {
+  if (loc.watch != null) { navigator.geolocation.clearWatch(loc.watch); loc.watch = null; }
+  if (chat.uid && (loc.sentAt || !keepPref)) fsReq(`/locs/${chat.uid}`, { method: "DELETE" }).catch(() => {});
+  loc.sentAt = 0; loc.sentPos = null; loc.av = "";
+}
+const L0dist = (a, b) => { const R = 6371000, r = Math.PI / 180, x = (b.lng - a.lng) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.hypot(x, y) * R; };
+async function openMap() {
+  if (!acct.me) { toast("Hãy đăng nhập để xem bản đồ bạn bè"); return; }
+  toggleMenu(false); $("mapp").classList.remove("hidden"); chatStart();
+  renderShare();
+  if (!loc.map) {
+    $("mp-st").textContent = "Đang tải bản đồ…";
+    try {
+      if (!document.querySelector(`link[href="${LEAF}leaflet.css"]`)) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = LEAF + "leaflet.css"; document.head.append(l); }
+      await loadScript(LEAF + "leaflet.js");
+    } catch { $("mp-st").textContent = "Không tải được bản đồ. Hãy kiểm tra mạng."; return; }
+    loc.map = L.map("map", { zoomControl: true, attributionControl: true }).setView([16.05, 106.5], 5);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(loc.map);
+  }
+  setTimeout(() => loc.map.invalidateSize(), 60);
+  // xem vị trí của chính mình (kể cả khi chưa chia sẻ cho ai)
+  if (!loc.watch && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { loc.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; drawMap(); }, () => {}, { enableHighAccuracy: true, timeout: 20000 });
+  mapPoll(); clearInterval(loc.t); loc.t = setInterval(() => { if ($("mapp").classList.contains("hidden")) { clearInterval(loc.t); return; } mapPoll(); }, 15000);
+}
+function closeMap() { $("mapp").classList.add("hidden"); clearInterval(loc.t); loc.fitN = 0; }
+$("mapbtn").onclick = () => ($("mapp").classList.contains("hidden") ? openMap() : closeMap());
+$("mp-close").onclick = closeMap;
+$("mp-me").onclick = () => { if (loc.pos && loc.map) loc.map.setView([loc.pos.lat, loc.pos.lng], 15); else toast("Chưa có vị trí của bạn"); };
+async function mapPoll() {
+  const ids = Object.keys(chat.friends).filter(isFriend);
+  const res = await Promise.allSettled(ids.map(u => fsReq("/locs/" + u)));
+  loc.friends = res.map((r, i) => (r.status === "fulfilled" ? { ...fv(r.value), id: ids[i] } : null)).filter(d => d && d.lat != null);
+  drawMap(); renderShare();
+}
+function favIcon(av, nick, me) {
+  const w = document.createElement("div"); w.className = "fav-wrap";
+  const f = document.createElement("div"); f.className = "fav" + (me ? " me" : ""); if (av) f.style.backgroundImage = `url("${av}")`; else f.textContent = (nick || "?").charAt(0).toUpperCase();
+  const b = document.createElement("b"); b.textContent = me ? "Bạn" : nick; w.append(f, b);
+  return L.divIcon({ html: w, className: "", iconSize: [44, 44], iconAnchor: [22, 22] });
+}
+async function drawMap() {
+  if (!loc.map || $("mapp").classList.contains("hidden")) return;
+  const pts = [], seen = new Set();
+  const put = (id, lat, lng, icon, tip) => { seen.add(id); const m = loc.marks[id]; if (m) { m.setLatLng([lat, lng]); m.setIcon(icon); m.setPopupContent(tip); } else loc.marks[id] = L.marker([lat, lng], { icon }).bindPopup(tip).addTo(loc.map); pts.push([lat, lng]); };
+  if (loc.pos) put("me", loc.pos.lat, loc.pos.lng, favIcon(await makeAv(), acct.me.nick, true), "Bạn" + (shareTo().length ? " · đang chia sẻ cho " + shareTo().length + " bạn" : " · chưa chia sẻ"));
+  for (const f of loc.friends || []) { const ago = Math.round((Date.now() - f.at) / 60000); put(f.id, f.lat, f.lng, favIcon(f.av, f.nick), (f.nick || "Bạn bè") + " · " + (isOnline(f.id) ? "đang online" : "ngoại tuyến") + " · cập nhật " + (ago < 1 ? "vừa xong" : ago + " phút trước")); }
+  for (const id in loc.marks) if (!seen.has(id)) { loc.marks[id].remove(); delete loc.marks[id]; }
+  // tự căn khung khi lần đầu mở hoặc khi có thêm người trên bản đồ
+  if (pts.length > (loc.fitN || 0)) { loc.fitN = pts.length; if (pts.length === 1) loc.map.setView(pts[0], 14); else loc.map.fitBounds(pts, { padding: [50, 50], maxZoom: 15 }); }
+  $("mp-st").textContent = (loc.friends?.length ? loc.friends.length + " bạn đang chia sẻ vị trí với bạn" : "Chưa có bạn nào chia sẻ vị trí với bạn") + (loc.pos ? "" : " · đang lấy vị trí của bạn…");
+}
+function renderShare() {
+  const box = $("mp-share"); box.textContent = "";
+  const fr = Object.values(chat.friends).filter(f => f.status === "accepted");
+  const h = document.createElement("div"); h.className = "ch-sec"; h.textContent = fr.length ? "Chia sẻ vị trí của tôi với" : "Kết bạn trong mục Trò chuyện để chia sẻ vị trí"; box.append(h);
+  const to = shareTo();
+  for (const f of fr) {
+    const l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox"; c.checked = to.includes(f.other);
+    c.onchange = () => { const cur = shareTo().filter(u => u !== f.other); if (c.checked) cur.push(f.other); setShareTo(cur); if (!cur.length) toast("Đã tắt chia sẻ vị trí"); else toast("Đang chia sẻ vị trí với " + cur.length + " bạn"); };
+    const t = document.createElement("span"); t.textContent = (f.nick || "Bạn bè") + " · " + statusText(f.other); l.append(c, t); box.append(l);
+  }
+}
 
 $("petbtn").onclick = () => {
   if (!pet.data) { openPet(); return; }

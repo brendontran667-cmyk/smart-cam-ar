@@ -66,6 +66,12 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - **Thông báo tin nhắn mới** (nút chuông trong khung trò chuyện): tin nhắn riêng luôn báo; Sảnh chung chỉ báo khi trang đang ở nền; bấm thông báo mở đúng cuộc trò chuyện (sw.js). Giới hạn: trang phải còn mở (tab nền/thu nhỏ được). Muốn báo cả khi đã đóng trang cần Firebase Cloud Messaging + Cloud Functions (gói Blaze) để máy chủ gửi; sw.js đã có sẵn phần nhận "push". Trên iPhone chỉ có thông báo khi đã thêm trang vào màn hình chính (iOS 16.4+).
 - **Nghe nhạc cùng nhau**: nút hai người trong panel nhạc (hoặc nói "nghe cùng"). Tạo phòng jams/{id} trên Firestore và gửi lời mời vào cuộc trò chuyện đang mở (hoặc Sảnh chung); bạn bè bấm "Tham gia nghe cùng". Ai trong phòng cũng chọn bài / dừng / phát được; các máy đọc lại mỗi 2 giây và tự tua khớp theo giờ máy chủ (lệch dưới 1,5 giây). Nói "rời nghe cùng" để ra. Cần dán `firestore.rules` mới.
 
+### Bản cập nhật 6/12/2026 (bạn bè, bản đồ, nghe cùng do chủ phòng điều khiển)
+- **Nghe cùng nhau**: chỉ chủ phòng chọn bài / phát / dừng; khi chủ phòng mở bài, cả phòng được hẹn bắt đầu cùng lúc sau 2 giây (theo giờ máy chủ), người nghe đọc trạng thái mỗi giây và tự tua nếu lệch quá 0,8 giây.
+- **Kết bạn**: trong Trò chuyện, người đang online có nút "+ Kết bạn"; người nhận "Đồng ý" / "Từ chối"; nút ✕ để huỷ kết bạn. Chỉ bạn bè mới nhắn riêng được (quy tắc Firestore cũng chặn). Bạn bè gắn với lần đăng nhập ẩn danh của trình duyệt: xoá dữ liệu trình duyệt hoặc đổi máy sẽ thành người mới.
+- **Nhắn tin**: chấm online / "Hoạt động x phút trước", "đang nhập…", trạng thái Đang gửi → Đã gửi → Đã xem.
+- **Bản đồ bạn bè** (nút ghim trên thanh công cụ): Leaflet + OpenStreetMap; chọn từng bạn để chia sẻ vị trí, ảnh đại diện hiện trên bản đồ. Vị trí cập nhật mỗi ~20 giây khi di chuyển, chỉ bạn được chọn mới đọc được; đăng xuất là xoá vị trí trên máy chủ.
+
 ## Cách chạy
 Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
 
