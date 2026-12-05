@@ -77,6 +77,10 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - **3D Room** (nút khối lập phương trên thanh công cụ, menu G, hoặc nói "vào phòng 3D"): căn phòng 3D bằng Three.js; mỗi người là một avatar người 3D có tên; bấm chuột hoặc chụm nhanh vào sàn để đi tới đó (tay chân vung khi đi). Vị trí lưu ở Firestore `room3d/{uid}`.
 - **Màn hình lớn** trên tường phát nhạc YouTube chung cho cả phòng ("Chọn nhạc"); ai cũng chọn bài được, người chọn gần nhất là DJ, mọi người bắt đầu cùng lúc và tự tua khớp (phòng nghe `jams/room3d`).
 
+### Bản cập nhật 6/12/2026 (2 chế độ khi vào trang)
+- Màn hình đầu có 2 lựa chọn: **Chế độ AR** (máy có camera: khuôn mặt, cử chỉ tay, bộ lọc, đăng nhập bằng khuôn mặt) và **Chế độ không camera** (trò chuyện, bạn bè, bản đồ, nhạc, 3D Room, thú cưng bằng chuột/cảm ứng). Máy không có camera được tự gợi ý chế độ không camera.
+- Chế độ không camera đăng nhập bằng **biệt danh + mã PIN 4–6 số**, lưu trên máy này (PIN chỉ lưu dạng băm SHA-256). Có màn hình chính với các ô tính năng. Nút "Làm màn hình 2 (bảng thông minh)" vẫn giữ cho tính năng kết nối màn hình.
+
 ## Cách chạy
 Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
 

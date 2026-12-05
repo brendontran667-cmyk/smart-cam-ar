@@ -451,6 +451,34 @@ body.inroom #noface,body.inroom #hud,body.inroom #orb,body.inroom #m-tog,body.in
 #roombtn[aria-pressed=true]{background:var(--grad);color:var(--on)}
 .cv b.un{min-width:22px;height:22px;border-radius:11px;background:#ff4d6d;color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
 @media(max-width:600px){#r-hint{white-space:normal;text-align:center;width:calc(100vw - var(--bw,64px) - 20px);left:calc(var(--bw,64px) + 6px);transform:none}#r-top{left:calc(var(--bw,64px) + 4px);right:6px;transform:none;padding-left:12px}#r-top b{display:none}}
+/* ===== Chọn chế độ & chế độ không camera ===== */
+#pick{display:grid;gap:12px;margin-top:8px}
+.mcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;border-radius:22px;border:1px solid var(--gl-bd);background:var(--glass),rgba(28,22,18,.5);box-shadow:var(--gl-sh);color:var(--ink);transition:transform .15s}
+.mcard:hover,.mcard.hot{transform:translateY(-2px);border-color:var(--acc2)}
+.mcard .ic{width:56px;height:56px;border-radius:18px;flex:none;display:grid;place-items:center;background:var(--grad);color:var(--on)}
+.mcard b{display:block;font-size:18px}
+.mcard small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.mcard .warn{display:block;font-style:normal;color:var(--warn);font-size:12px;margin-top:4px}
+.mcard.dim{opacity:.55}.mcard.rec{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(227,177,115,.3),var(--gl-sh)}
+.mcard:disabled{opacity:.6;cursor:wait}
+.fld.lf{grid-template-columns:minmax(0,1fr)}
+#lite-list{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#lite-list .gbtn{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 4px;border-radius:999px}
+#lite-list img{width:40px;height:40px;border-radius:50%}
+#lite-list .gbtn[aria-pressed=true]{outline:2px solid var(--acc2)}
+body.nocam{background:radial-gradient(circle at 30% 20%,#3a2416 0,#12100e 60%),#12100e}
+body.nocam::before{content:"";position:fixed;inset:0;background:url(assets/logo-mark.png) center/min(40vw,320px) no-repeat;opacity:.06;pointer-events:none}
+body.nocam #orb,body.nocam #menu,body.nocam #hud,body.nocam #stage,body.nocam #noface,body.nocam #flip,body.nocam #fxbtn,body.nocam #modes,body.nocam #cur,
+body.nocam #menu [data-f="Bộ lọc"],body.nocam #menu [data-f="Bảng trắng"],body.nocam #menu [data-f="Kết nối màn hình"]{display:none!important}
+#home{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 24px calc(var(--bw,84px) + 16px);text-align:center;pointer-events:none}
+#home.hidden{display:none}
+#home h2{margin:0;font-size:clamp(24px,6vw,36px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#home p{margin:4px 0 18px;color:var(--mute)}
+#home .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,640px);pointer-events:auto}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 10px;border-radius:22px;border:1px solid var(--gl-bd);background:var(--glass),rgba(28,22,18,.5);box-shadow:var(--gl-sh);color:var(--ink);transition:transform .15s}
+.tile:hover,.tile.hot{transform:translateY(-3px);border-color:var(--acc2)}
+.tile span{font-size:30px}.tile b{font-size:15px}.tile small{color:var(--mute);font-size:12px}
+@media(max-width:600px){#home .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:14px 8px}}
 </style>
 </head>
 <body>
@@ -458,9 +486,12 @@ body.inroom #noface,body.inroom #hud,body.inroom #orb,body.inroom #m-tog,body.in
  <div class="box">
   <img class="brand" src="assets/logo-full.png" alt="3DARCHTECH" width="900" height="480">
   <h1>Smart Cam AR</h1>
-  <p>Theo dõi 478 điểm trên khuôn mặt và 21 điểm trên mỗi bàn tay theo thời gian thực, ngay trong trình duyệt. Hình ảnh không rời khỏi thiết bị của bạn.</p>
-  <button class="primary" id="start">Bật camera</button>
-  <p style="margin:16px 0 0"><button class="gbtn" id="nocam" style="color:var(--ink)">Dùng không cần camera</button></p>
+  <p id="intro-sub">Chọn chế độ phù hợp với thiết bị của bạn</p>
+  <div id="pick">
+   <button class="mcard" id="start"><span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="tx"><b>Chế độ AR</b><small>Cho máy có camera: khuôn mặt, cử chỉ tay, bộ lọc AR, thú cưng. Đăng nhập bằng khuôn mặt.</small><i class="warn hidden" id="nocamdev">Không thấy camera trên máy này</i></span></button>
+   <button class="mcard" id="litebtn"><span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="tx"><b>Chế độ không camera</b><small>Trò chuyện, bạn bè, bản đồ, nghe nhạc, 3D Room. Đăng nhập bằng biệt danh + mã PIN.</small></span></button>
+  </div>
+  <p style="margin:14px 0 0"><button class="gbtn" id="nocam" style="color:var(--mute);font-size:13px">Làm màn hình 2 (bảng thông minh)</button></p>
   <div id="err" role="status"></div>
  </div>
 </div>
@@ -599,6 +630,18 @@ body.inroom #noface,body.inroom #hud,body.inroom #orb,body.inroom #m-tog,body.in
   <label class="chk"><input type="checkbox" id="a-agree"> Tôi đã đọc và đồng ý chia sẻ thông tin cá nhân cho nhà phát triển.</label>
   <div class="acts"><button class="gbtn ok" id="a-agree-yes" disabled>Đồng ý và bắt đầu</button><button class="gbtn no" id="a-agree-no">Không đồng ý</button></div>
  </section>
+ <section id="a-lite" class="hidden">
+  <h2 id="lite-h">Đăng nhập không cần camera</h2>
+  <p id="lite-p">Chọn tài khoản trên máy này rồi nhập mã PIN, hoặc tạo tài khoản mới.</p>
+  <div id="lite-list"></div>
+  <form id="lite-form" novalidate>
+   <div class="fld lf"><label for="lite-nick">Biệt danh</label><input id="lite-nick" maxlength="30" autocomplete="nickname" required></div>
+   <div class="fld lf"><label for="lite-pin">Mã PIN (4–6 chữ số)</label><input id="lite-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" required></div>
+   <div class="fld lf hidden" id="lite-pin2-f"><label for="lite-pin2">Nhập lại mã PIN</label><input id="lite-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></div>
+   <p id="lite-st" role="status" style="color:var(--warn);min-height:1.2em;margin:4px 0"></p>
+   <div class="acts"><button type="submit" class="gbtn ok" id="lite-go">Đăng nhập</button><button type="button" class="gbtn" id="lite-new">Tạo tài khoản mới</button><button type="button" class="gbtn" id="lite-back">Đổi chế độ</button></div>
+  </form>
+ </section>
  <section id="a-me" class="hidden">
   <h2 id="me-title">Tài khoản của tôi</h2>
   <img id="me-thumb" alt="" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)">
@@ -704,6 +747,18 @@ body.inroom #noface,body.inroom #hud,body.inroom #orb,body.inroom #m-tog,body.in
 </div>
 <div id="cur2"></div>
 <canvas id="p3" class="hidden"></canvas>
+<div id="home" class="hidden">
+ <h2 id="home-hi">Xin chào</h2>
+ <p>Chế độ không camera · chọn một tính năng</p>
+ <div class="tiles">
+  <button class="tile" data-go="chat"><span>💬</span><b>Tin nhắn</b><small>Sảnh chung & bạn bè</small></button>
+  <button class="tile" data-go="friends"><span>🤝</span><b>Bạn bè</b><small>Kết bạn, ai đang online</small></button>
+  <button class="tile" data-go="map"><span>📍</span><b>Bản đồ</b><small>Vị trí bạn bè</small></button>
+  <button class="tile" data-go="music"><span>🎵</span><b>Nghe nhạc</b><small>Nghe một mình hoặc cùng nhau</small></button>
+  <button class="tile" data-go="room"><span>🧊</span><b>3D Room</b><small>Gặp nhau, màn hình lớn</small></button>
+  <button class="tile" data-go="pet"><span>🐾</span><b>Thú cưng</b><small>Nặn bằng chuột / cảm ứng</small></button>
+ </div>
+</div>
 <div id="room" class="hidden">
  <div id="r-screen"><div id="r-player"><div class="ph">Màn hình lớn · bấm “Chọn nhạc” để mở bài cho cả phòng</div></div></div>
  <canvas id="r3" aria-label="Sàn căn phòng 3D: bấm để đi tới"></canvas>
@@ -811,6 +866,18 @@ $("start").onclick = async () => {
   } catch (e) { btn.disabled = false; err.textContent = camErr(e); $("nocam").focus(); }
 };
 $("nocam").onclick = () => becomeBoard();
+$("litebtn").onclick = () => becomeNoCam();
+// Máy không có camera: gợi ý chế độ không camera ngay từ đầu
+navigator.mediaDevices?.enumerateDevices?.().then(ds => { if (!ds.some(d => d.kind === "videoinput")) { $("nocamdev").classList.remove("hidden"); $("start").classList.add("dim"); $("litebtn").classList.add("rec"); } }).catch(() => {});
+// Chế độ không camera: không chạy camera/AR/cử chỉ tay; vẫn có trò chuyện, bạn bè, bản đồ, nhạc, 3D Room, thú cưng (dùng chuột/cảm ứng)
+function becomeNoCam() {
+  closeWB(); role = "nocam";
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
+  $("intro").classList.add("hidden"); $("board").classList.add("hidden");
+  document.body.classList.add("nocam");
+  ["stage", "hud", "noface"].forEach(i => $(i).classList.add("hidden")); $("noface").style.display = "none";
+  roleChanged(); liteGate();
+}
 
 $("modes").addEventListener("click", e => {
   const b = e.target.closest("button"); if (b?.dataset.m) setMode(b.dataset.m);
@@ -885,7 +952,7 @@ const norm = t => t.toLowerCase().normalize("NFC").replace(/[.,!?]/g, " ").repla
 const CMDS = [
   [/^(tắt|dừng|ngừng) (micro|mic|nghe)/, () => { stopRec(true); toast("Đã tắt micro. Bấm nút micro để bật lại"); }],
   [/^đăng xuất|^thoát tài khoản/, () => doLogout()],
-  [/^đăng nhập/, () => { if (!acct.me && acct.step === "login") startLogin(true); }],
+  [/^đăng nhập/, () => { if (!acct.me && acct.step === "login") startLogin(true); else if (!acct.me && acct.step === "lite") $("lite-pin").focus(); }],
   [/bố cục mặc định|đặt lại bố cục|sắp xếp lại|về bố cục/, () => resetLayout()],
   [/cảm xúc (của tôi|thế nào|gì)|tôi đang (vui|buồn|thế nào)|trông tôi (thế nào|ra sao)/, () => sayEmotion()],
   [/chụp|cheese|chi(i|z)/, () => { toast("Chụp ảnh"); setTimeout(snap, 300); }],
@@ -1891,9 +1958,9 @@ function remoteCur(x, y, p, pt) {
 }
 addEventListener("pagehide", () => send({ t: "bye" }));
 if (joinId) {
-  $("start").textContent = "Kết nối làm màn hình 2";
+  $("start").querySelector("b").textContent = "Kết nối làm màn hình 2"; $("litebtn").classList.add("hidden");
   $("nocam").parentElement.classList.add("hidden");
-  $("intro").querySelector("p").textContent = "Bạn đang mở link để trở thành màn hình 2. Máy này không cần camera: nó sẽ hiện bảng thông minh để vẽ và ghi chú. Màn hình 1 sẽ được hỏi xác nhận.";
+  $("intro-sub").textContent = "Bạn đang mở link để trở thành màn hình 2. Máy này không cần camera: nó sẽ hiện bảng thông minh để vẽ và ghi chú. Màn hình 1 sẽ được hỏi xác nhận.";
 }
 
 // ---------- C. Nghe nhạc (YouTube) ----------
@@ -2106,7 +2173,7 @@ const FACEAPI_JS = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dis
 const FACEAPI_MODELS = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/";
 const MATCH = 0.5, AKEY = "smartcam.accounts";
 const acct = { ready: false, step: null, samples: [], thumb: "", info: null, me: null, scanT: 0, busy: false };
-const A_STEPS = ["load", "login", "info", "scan", "confirm", "consent", "me"];
+const A_STEPS = ["load", "login", "info", "scan", "confirm", "consent", "me", "lite"];
 function aStep(st) {
   acct.step = st;
   $("acct").classList.toggle("hidden", !st);
@@ -2121,6 +2188,7 @@ const loadAccounts = () => { try { return JSON.parse(localStorage.getItem(AKEY))
 const saveAccounts = a => { try { localStorage.setItem(AKEY, JSON.stringify(a)); return true; } catch { toast("Không lưu được: trình duyệt chặn bộ nhớ"); return false; } };
 function mainUI(show) {
   ["hud", "bar", "orb"].forEach(i => $(i).classList.toggle("hidden", !show));
+  $("home").classList.toggle("hidden", !show || role !== "nocam"); if (acct.me) $("home-hi").textContent = "Xin chào, " + acct.me.nick;
   $("user").classList.toggle("hidden", !acct.me);
   if (!show) { toggleMenu(false); handUI(null); toggleFx(false); } else barW();
 }
@@ -2355,6 +2423,7 @@ $("a-agree-no").onclick = () => { $("a-info-st").textContent = "Bạn cần đ�
 function openMe() {
   const a = acct.me; if (!a) return;
   $("me-title").textContent = a.nick; $("me-thumb").src = a.thumb;
+  if (a.light) { $("me-info").textContent = `Tài khoản chế độ không camera\nĐăng nhập bằng biệt danh + mã PIN trên máy này\nTạo lúc: ${new Date(a.created).toLocaleString("vi-VN")}\nChỉ biệt danh được chia sẻ khi online.`; mainUI(false); aStep("me"); return; }
   const [y, m, d] = a.dob.split("-");
   $("me-info").textContent = `Họ và tên: ${a.name}\nNgày sinh: ${d}/${m}/${y}\nSố điện thoại: ${a.phone}\nGiới tính: ${a.gender}\nQuốc gia: ${a.country}\nĐồng ý chia sẻ lúc: ${new Date(a.consent.agreedAt).toLocaleString("vi-VN")}\nĐã gửi cho nhà phát triển: ${a.consent.sharedToDeveloper ? "rồi" : "chưa (sẽ thử lại khi đăng nhập)"}`;
   mainUI(false); aStep("me");
@@ -2364,13 +2433,14 @@ $("me-close").onclick = () => { aStep(null); mainUI(true); };
 function doLogout() {
   if (!acct.me) { toast("Bạn chưa đăng nhập"); return; }
   const gone0 = acct.me; closeRoom3d(); chatStop(); closeMap(); closeMusic(); closeWB(); if (sc.on) closeSculpt(); pet.data = null; petShow(false); $("petp").classList.add("hidden"); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
-  toast("Đã đăng xuất"); speak("Tạm biệt " + gone0.nick + ", hẹn gặp lại nhé!"); mainUI(false); startLogin(false);
+  toast("Đã đăng xuất"); speak("Tạm biệt " + gone0.nick + ", hẹn gặp lại nhé!"); mainUI(false); if (role === "nocam") liteGate(true); else startLogin(false);
 }
 $("me-out").onclick = doLogout;
 let delArm = 0;
 $("me-del").onclick = () => {
   if (Date.now() - delArm > 4000) { delArm = Date.now(); $("me-del").textContent = "Bấm lần nữa để xoá"; setTimeout(() => $("me-del").textContent = "Xoá tài khoản", 4000); return; }
   const gone = acct.me;
+  if (gone.light) { saveLite(liteAccs().filter(a => a.id !== gone.id)); acct.me = null; closeRoom3d(); chatStop(); toast("Đã xoá tài khoản trên máy này"); liteGate(); return; }
   saveAccounts(loadAccounts().filter(a => a.id !== gone.id)); acct.me = null;
   deleteFromDeveloper(gone).then(ok => toast(ok ? "Đã xoá tài khoản và dữ liệu khuôn mặt, cả trên máy chủ" : "Đã xoá trên máy này; chưa xoá được trên máy chủ, hãy liên hệ nhà phát triển"));
   if (loadAccounts().length) startLogin(); else startRegister();
@@ -3636,6 +3706,59 @@ $("roombtn").onclick = () => (room.on ? closeRoom3d() : openRoom3d());
 $("r-exit").onclick = closeRoom3d;
 $("r-music").onclick = () => { openMusic(); setMini(false); };
 addEventListener("pagehide", () => { if (room.on && chat.uid) fsReq(`/room3d/${chat.uid}`, { method: "DELETE", keepalive: true }).catch(() => {}); });
+
+
+// ---------- Tài khoản cho chế độ không camera: biệt danh + mã PIN (lưu trên máy này) ----------
+// Không có camera nên không quét được khuôn mặt. Mã PIN chỉ lưu dạng băm SHA-256 trong trình duyệt; chỉ biệt danh được chia sẻ khi online.
+$("home").addEventListener("click", e => { const g = e.target.closest("[data-go]")?.dataset.go; if (!g) return;
+  if (g === "chat" || g === "friends") { openChat(); chat.tab = g === "friends" ? "friends" : "msgs"; chat.room = null; renderChat(); }
+  else if (g === "map") openMap(); else if (g === "music") openMusic(); else if (g === "room") openRoom3d(); else if (g === "pet") $("petbtn").click(); });
+const LKEY2 = "smartcam.lite";
+const liteAccs = () => { try { return JSON.parse(localStorage.getItem(LKEY2)) || []; } catch { return []; } };
+const saveLite = l => { try { localStorage.setItem(LKEY2, JSON.stringify(l)); } catch {} };
+async function pinHash(id, pin) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id + ":" + pin)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+function letterAvatar(nick) {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"), h = hue(nick);
+  const gr = g.createLinearGradient(0, 0, 128, 128); gr.addColorStop(0, `hsl(${h},60%,62%)`); gr.addColorStop(1, `hsl(${(h + 40) % 360},65%,42%)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); g.fillStyle = "#fff"; g.font = "800 64px 'Be Vietnam Pro', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText((nick.trim()[0] || "?").toUpperCase(), 64, 70); return c.toDataURL("image/png");
+}
+const lite = { creating: false };
+function liteGate(out) {
+  mainUI(false); aStep("lite"); liteMode(!liteAccs().length);
+  $("lite-st").textContent = out ? "Bạn đã đăng xuất." : "";
+}
+function liteMode(create) {
+  lite.creating = create; const L = liteAccs();
+  $("lite-h").textContent = create ? "Tạo tài khoản không cần camera" : "Đăng nhập không cần camera";
+  $("lite-p").textContent = create ? "Chọn biệt danh (bạn bè sẽ thấy) và một mã PIN 4–6 chữ số để đăng nhập lần sau trên máy này." : "Chọn tài khoản trên máy này rồi nhập mã PIN.";
+  $("lite-pin2-f").classList.toggle("hidden", !create); $("lite-go").textContent = create ? "Tạo và đăng nhập" : "Đăng nhập";
+  $("lite-new").textContent = create ? (L.length ? "Đã có tài khoản" : "Tạo tài khoản mới") : "Tạo tài khoản mới"; $("lite-new").classList.toggle("hidden", create && !L.length);
+  $("lite-pin").autocomplete = create ? "new-password" : "current-password";
+  const box = $("lite-list"); box.textContent = ""; box.classList.toggle("hidden", create);
+  if (!create) for (const a of L) { const b = document.createElement("button"); b.type = "button"; b.className = "gbtn"; const im = document.createElement("img"); im.src = a.thumb; im.alt = ""; const t = document.createElement("span"); t.textContent = a.nick; b.append(im, t);
+    b.onclick = () => { $("lite-nick").value = a.nick; box.querySelectorAll("[aria-pressed]").forEach(x => x.removeAttribute("aria-pressed")); b.setAttribute("aria-pressed", "true"); $("lite-pin").focus(); }; box.append(b); }
+  if (!create && L.length === 1) $("lite-nick").value = L[0].nick;
+  $("lite-pin").value = ""; $("lite-pin2").value = ""; $("lite-st").textContent = "";
+}
+$("lite-new").onclick = () => liteMode(!lite.creating);
+$("lite-back").onclick = () => { aStep(null); document.body.classList.remove("nocam"); role = null; $("intro").classList.remove("hidden"); $("start").disabled = false; };
+$("lite-form").onsubmit = async e => {
+  e.preventDefault();
+  const nick = $("lite-nick").value.trim().replace(/\s+/g, " "), pin = $("lite-pin").value.trim(), st = $("lite-st"), L = liteAccs();
+  if (nick.length < 2) { st.textContent = "Biệt danh cần ít nhất 2 kí tự"; $("lite-nick").focus(); return; }
+  if (!/^\d{4,6}$/.test(pin)) { st.textContent = "Mã PIN gồm 4 đến 6 chữ số"; $("lite-pin").focus(); return; }
+  const same = L.find(a => a.nick.toLowerCase() === nick.toLowerCase());
+  if (lite.creating) {
+    if (same) { st.textContent = "Biệt danh này đã có trên máy này. Hãy đăng nhập hoặc chọn biệt danh khác."; return; }
+    if ($("lite-pin2").value.trim() !== pin) { st.textContent = "Hai mã PIN chưa giống nhau"; $("lite-pin2").focus(); return; }
+    const a = { id: "l" + rnd(8), nick, light: true, thumb: letterAvatar(nick), created: Date.now(), consent: { sharedToDeveloper: true, agreedAt: Date.now() } };
+    a.pin = await pinHash(a.id, pin); L.push(a); saveLite(L); login(a); return;
+  }
+  if (!same) { st.textContent = "Không có tài khoản “" + nick + "” trên máy này. Bấm “Tạo tài khoản mới”."; return; }
+  if ((await pinHash(same.id, pin)) !== same.pin) { st.textContent = "Mã PIN chưa đúng"; $("lite-pin").value = ""; $("lite-pin").focus(); return; }
+  login(same);
+};
 
 $("petbtn").onclick = () => {
   if (!pet.data) { openPet(); return; }
