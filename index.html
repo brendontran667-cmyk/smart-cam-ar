@@ -191,7 +191,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #shot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.15)}
 #shot:active{background:#fff}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .35s}
-#toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s}
+#toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s;pointer-events:none}
 #noface{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:none;text-align:center}
 .hidden,.away{display:none!important}
 #emo{width:min(250px,60vw)}
@@ -448,6 +448,13 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #r-hint{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;padding:6px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
 body.inroom #music,body.inroom #chat,body.inroom #mapp{z-index:7}
 body.inroom #noface,body.inroom #hud,body.inroom #orb,body.inroom #m-tog,body.inroom #m-jam .gbtn{display:none!important}
+#r-pick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:14px;border-radius:24px;z-index:3}
+#r-pick .chead{display:flex;align-items:center;gap:8px}#r-pick h2{flex:1;margin:0;font-size:18px}
+#rp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}
+.rpc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:18px;border:2px solid transparent;background:rgba(255,255,255,.06);color:var(--ink,#fff);cursor:pointer;font:inherit}
+.rpc img,.rpc span{width:100%;aspect-ratio:4/5;object-fit:contain;display:grid;place-items:center;font-size:54px}
+.rpc b{font-size:13px;font-weight:600}.rpc.on{border-color:#e3b173;background:rgba(227,177,115,.18)}
+@media(max-width:600px){#r-pick{left:calc(var(--bw,64px) + 6px);right:6px;width:auto;transform:translateY(-50%)}#rp-list{grid-template-columns:repeat(2,1fr)}#r-top #r-char{padding:0 10px}}
 #roombtn[aria-pressed=true]{background:var(--grad);color:var(--on)}
 .cv b.un{min-width:22px;height:22px;border-radius:11px;background:#ff4d6d;color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
 @media(max-width:600px){#r-hint{white-space:normal;text-align:center;width:calc(100vw - var(--bw,64px) - 20px);left:calc(var(--bw,64px) + 6px);transform:none}#r-top{left:calc(var(--bw,64px) + 4px);right:6px;transform:none;padding-left:12px}#r-top b{display:none}}
@@ -762,7 +769,8 @@ body.nocam #menu [data-f="Bộ lọc"],body.nocam #menu [data-f="Bảng trắng"
 <div id="room" class="hidden">
  <div id="r-screen"><div id="r-player"><div class="ph">Màn hình lớn · bấm “Chọn nhạc” để mở bài cho cả phòng</div></div></div>
  <canvas id="r3" aria-label="Sàn căn phòng 3D: bấm để đi tới"></canvas>
- <div id="r-top" class="card"><b>3D Room</b><span id="r-st">Đang vào phòng…</span><button class="gbtn" id="r-music">🎵 Chọn nhạc</button><button class="gbtn no" id="r-exit">Thoát</button></div>
+ <div id="r-top" class="card"><b>3D Room</b><span id="r-st">Đang vào phòng…</span><button class="gbtn" id="r-char">🧍 Nhân vật</button><button class="gbtn" id="r-music">🎵 Chọn nhạc</button><button class="gbtn no" id="r-exit">Thoát</button></div>
+ <div id="r-pick" class="card hidden" role="dialog" aria-label="Chọn nhân vật"><div class="chead"><h2>Chọn nhân vật của bạn</h2><button class="gbtn no" id="rp-close" aria-label="Đóng">✕</button></div><div id="rp-list"></div></div>
  <div id="r-hint" class="card">Bấm chuột hoặc chụm nhanh vào sàn để đi tới đó</div>
 </div>
 <div class="card hidden" id="mapp" data-drag role="dialog" aria-label="Bản đồ bạn bè">
@@ -798,6 +806,7 @@ body.nocam #menu [data-f="Bộ lọc"],body.nocam #menu [data-f="Bảng trắng"
 <div id="flash"></div>
 <div class="card" id="toast">Đã lưu ảnh</div>
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script type="module">
 import { FaceLandmarker, GestureRecognizer, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
 {
@@ -3543,8 +3552,58 @@ function labelSprite(text) {
   g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 32);
   const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(1.6, 0.4, 1); sp.renderOrder = 10; return sp;
 }
+// Nhân vật 3D người dùng tự chọn (tách từ Characters.fbx, chung 1 bộ xương). Không có bảng màu thì tô màu đất sét.
+const CHARS = [["", "Người mặc định"], ["farmer", "Anh nông dân"], ["farmerf", "Chị nông dân"], ["oldfarmer", "Ông lão nông dân"], ["farmgirl", "Cô bé nông trại"], ["farmboy", "Cậu bé nông trại"], ["scarecrow", "Bù nhìn"]];
+const GLTF_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js", CHAR_SCALE = 0.0105;
+const chr = { bufs: {}, loader: null, mat: null, q: null, x: null };
+function charMat() {
+  if (chr.mat) return chr.mat;
+  const m = chr.mat = new T.MeshStandardMaterial({ color: 0xe9dccb, roughness: 0.8, flatShading: true });
+  new T.TextureLoader().load("assets/chars/atlas.png", t => { t.colorSpace = T.SRGBColorSpace; m.map = t; m.color.set(0xffffff); m.flatShading = false; m.needsUpdate = true; }, undefined, () => {});
+  return m;
+}
+async function charModel(key) {
+  if (!chr.loader) { const { GLTFLoader } = await import(GLTF_URL); chr.loader = new GLTFLoader(); }
+  if (!chr.bufs[key]) chr.bufs[key] = fetch(`assets/chars/${key}.glb`).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); });
+  try { return (await chr.loader.parseAsync(await chr.bufs[key], "")).scene; } catch (e) { delete chr.bufs[key]; throw e; }
+}
+// Mô hình đứng chữ T: hạ hai tay xuống, rồi vung tay/chân quanh trục X khi đi (tính trong hệ toạ độ của mô hình)
+function charRig(model) {
+  model.updateMatrixWorld(true);
+  const q = o => o.getWorldQuaternion(new T.Quaternion()), p = o => o.getWorldPosition(new T.Vector3());
+  const part = (name, child, down) => {
+    const b = model.getObjectByName(name), c = model.getObjectByName(child); if (!b || !c) return null;
+    const dir = p(c).sub(p(b)).normalize(), side = Math.sign(p(b).x) || 1;
+    const rest = down ? new T.Quaternion().setFromUnitVectors(dir, new T.Vector3(side * 0.2, -1, 0.04).normalize()) : new T.Quaternion();
+    return { b, w0: q(b), pInv: q(b.parent).invert(), rest, side };
+  };
+  const rig = { arms: [part("Shoulder_L", "Elbow_L", 1), part("Shoulder_R", "Elbow_R", 1)].filter(Boolean), legs: [part("UpperLeg_L", "LowerLeg_L"), part("UpperLeg_R", "LowerLeg_R")].filter(Boolean), sw: 0 };
+  for (const a of rig.arms) rigSet(a, 0);
+  return rig;
+}
+function rigSet(a, ang) {
+  if (!chr.q) { chr.q = new T.Quaternion(); chr.x = new T.Vector3(1, 0, 0); }
+  chr.q.setFromAxisAngle(chr.x, ang);
+  a.b.quaternion.copy(a.pInv).multiply(chr.q).multiply(a.rest).multiply(a.w0);
+}
+const charKey = () => "smartcam.char." + (acct.me?.id || "guest");
+function openCharPick() {
+  const box = $("rp-list"), cur = room.me?.c || ""; box.innerHTML = "";
+  for (const [k, n] of CHARS) {
+    const b = document.createElement("button"); b.className = "rpc" + (k === cur ? " on" : "");
+    b.innerHTML = k ? `<img src="assets/chars/${k}.png" alt="">` : "<span>🙂</span>";
+    const s = document.createElement("b"); s.textContent = n; b.append(s);
+    b.onclick = () => setChar(k); box.append(b);
+  }
+  $("r-pick").classList.remove("hidden");
+}
+function setChar(k) {
+  localStorage.setItem(charKey(), k); $("r-pick").classList.add("hidden");
+  if (room.me) { room.me = { ...room.me, c: k }; roomPush(); }
+  toast("Nhân vật của bạn: " + CHARS.find(c => c[0] === k)[1]);
+}
 // Người 3D đơn giản: thân, đầu, mắt, tay chân có khớp để vung khi đi
-function makePerson(id, nick, me) {
+function makePerson(id, nick, me, ch) {
   const col = new T.Color().setHSL(hue(id) / 360, 0.55, 0.55), skin = new T.MeshStandardMaterial({ color: 0xf1c7a1, roughness: 0.7 });
   const cloth = new T.MeshStandardMaterial({ color: col, roughness: 0.55 }), pants = new T.MeshStandardMaterial({ color: 0x2d3446, roughness: 0.8 });
   const g = new T.Group(), body = new T.Group(); g.add(body);
@@ -3559,11 +3618,25 @@ function makePerson(id, nick, me) {
   const sh = new T.Mesh(new T.CircleGeometry(0.42, 24), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.01; g.add(sh);
   if (me) { const ring = new T.Mesh(new T.RingGeometry(0.46, 0.56, 32), new T.MeshBasicMaterial({ color: 0x5cc8ff, transparent: true, opacity: 0.85 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring); }
   const lab = labelSprite(me ? nick + " (bạn)" : nick); lab.position.y = 2.35; g.add(lab);
-  g.userData = { body, armL, armR, legL, legR, lab, nick, ph: Math.random() * 6 };
+  g.userData = { body, armL, armR, legL, legR, lab, nick, ph: Math.random() * 6, ch: "" };
+  if (ch && CHARS.some(c => c[0] === ch)) {
+    g.userData.ch = ch;
+    charModel(ch).then(m => {
+      const rig = charRig(m); m.scale.setScalar(CHAR_SCALE);
+      m.traverse(o => { if (o.isMesh) { o.material = charMat(); o.frustumCulled = false; } });
+      for (const c of body.children) c.visible = false;
+      body.add(m); g.userData.rig = rig;
+    }).catch(() => {});
+  }
   return g;
 }
 function poseWalk(p, moving, t) {
   const u = p.userData, sw = moving ? Math.sin(t * 9 + u.ph) * 0.65 : 0;
+  if (u.rig) {
+    const r = u.rig; r.sw += (sw * 0.85 - r.sw) * 0.35;
+    for (const l of r.legs) rigSet(l, l.side * r.sw);
+    for (const a of r.arms) rigSet(a, -a.side * r.sw * 0.8);
+  }
   u.legL.rotation.x += (sw - u.legL.rotation.x) * 0.35; u.legR.rotation.x += (-sw - u.legR.rotation.x) * 0.35;
   u.armL.rotation.x += (-sw * 0.8 - u.armL.rotation.x) * 0.35; u.armR.rotation.x += (sw * 0.8 - u.armR.rotation.x) * 0.35;
   u.body.position.y = moving ? Math.abs(Math.sin(t * 9 + u.ph)) * 0.06 : Math.sin(t * 2 + u.ph) * 0.015;
@@ -3629,6 +3702,7 @@ function roomTap(x, y) {
 async function roomPush() {
   const d = room.me; if (!d || !chat.uid) return;
   const f = { nick: { stringValue: d.nick }, x: { doubleValue: d.x }, z: { doubleValue: d.z }, tx: { doubleValue: d.tx }, tz: { doubleValue: d.tz }, at: { integerValue: String(d.at) } };
+  if (d.c) f.c = { stringValue: d.c }; // chỉ gửi khi đã chọn nhân vật (quy tắc cũ không có trường này)
   try { await fsReq(`/room3d/${chat.uid}`, { method: "PATCH", body: JSON.stringify({ fields: f }) }); }
   catch (e) { $("r-st").textContent = e.fs === "PERMISSION_DENIED" ? "Chưa dùng được 3D Room: hãy dán quy tắc Firestore mới" : "Mất kết nối: " + e.message; }
 }
@@ -3649,7 +3723,9 @@ function roomFrame() {
   if (room.size !== W + "x" + H) { room.size = W + "x" + H; r.setSize(W, H, false); room.cam.aspect = W / H; room.cam.fov = W < H ? 78 : 48; room.cam.updateProjectionMatrix(); }
   const now = srvNow(), t = performance.now() / 1000;
   const upd = (id, d, me) => {
-    let p = room.av[id]; if (!p) { p = room.av[id] = makePerson(id, d.nick || "Bạn", me); room.scene.add(p); p.position.set(d.x, 0, d.z); }
+    let p = room.av[id];
+    if (p && p.userData.ch !== (d.c || "")) { const pr = p.rotation.y, px = p.position.x, pz = p.position.z; room.scene.remove(p); p = room.av[id] = makePerson(id, d.nick || "Bạn", me, d.c); room.scene.add(p); p.position.set(px, 0, pz); p.rotation.y = pr; }
+    if (!p) { p = room.av[id] = makePerson(id, d.nick || "Bạn", me, d.c); room.scene.add(p); p.position.set(d.x, 0, d.z); }
     const w = walkPos(d, now); p.position.x += (w.x - p.position.x) * (me ? 1 : 0.25); p.position.z += (w.z - p.position.z) * (me ? 1 : 0.25);
     if (w.moving) { let dr = w.dir - p.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); p.rotation.y += dr * 0.2; }
     poseWalk(p, w.moving, t); return w;
@@ -3677,13 +3753,18 @@ async function openRoom3d() {
   room.on = true; document.body.classList.add("inroom"); $("room").classList.remove("hidden"); $("roombtn").setAttribute("aria-pressed", "true");
   if (sc.on) closeSculpt();
   const sx = (Math.random() - 0.5) * 6, sz = RD - 1.5 - Math.random();
-  room.me = { nick: acct.me.nick.slice(0, 30), x: sx, z: sz, tx: sx, tz: sz - 1.5, at: Math.round(srvNow()) };
+  // nhân vật chỉ có khi thư mục assets/chars có file (không đưa lên kho công khai): không có thì dùng người mặc định
+  if (chr.ok === undefined) chr.ok = await fetch("assets/chars/farmer.glb", { method: "HEAD" }).then(r => r.ok).catch(() => false);
+  $("r-char").style.display = chr.ok ? "" : "none";
+  const savedChar = chr.ok ? localStorage.getItem(charKey()) : "";
+  room.me = { nick: acct.me.nick.slice(0, 30), x: sx, z: sz, tx: sx, tz: sz - 1.5, at: Math.round(srvNow()), c: CHARS.some(c => c[0] === savedChar) ? savedChar : "" };
   roomPush(); roomPoll(); room.t = setInterval(roomPoll, 1000);
   room.hb = setInterval(() => { const w = walkPos(room.me, srvNow()); room.me = { ...room.me, x: w.x, z: w.z, at: Math.round(srvNow()) }; if (!w.moving) { room.me.tx = w.x; room.me.tz = w.z; } roomPush(); }, 10000);
   // nhạc: chuyển trình phát lên màn hình lớn và vào phòng nghe chung "room3d"
   if (wasIt) loadVideo(wasIt, pos, playing);
   if (jam.id !== "room3d") { if (jam.id) jamLeave(true); await jamJoinRoom(); }
   roomFrame(); toast("Chào mừng tới 3D Room!");
+  if (savedChar === null) openCharPick();
 }
 async function jamJoinRoom() {
   jam.id = "room3d"; jam.doc = null;
@@ -3695,7 +3776,7 @@ function closeRoom3d() {
   if (!room.on) return;
   const it = mus.it, pos = curPos(), playing = mus.playing;
   if (jam.id === "room3d") jamLeave(true);
-  room.on = false; document.body.classList.remove("inroom"); $("room").classList.add("hidden"); $("roombtn").setAttribute("aria-pressed", "false");
+  room.on = false; document.body.classList.remove("inroom"); $("r-pick").classList.add("hidden"); $("room").classList.add("hidden"); $("roombtn").setAttribute("aria-pressed", "false");
   clearInterval(room.t); clearInterval(room.hb); cancelAnimationFrame(room.raf); room.raf = 0;
   for (const id in room.av) room.scene.remove(room.av[id]); room.av = {}; room.docs = {}; room.size = "";
   if (chat.uid) fsReq(`/room3d/${chat.uid}`, { method: "DELETE" }).catch(() => {});
@@ -3704,6 +3785,8 @@ function closeRoom3d() {
 }
 $("roombtn").onclick = () => (room.on ? closeRoom3d() : openRoom3d());
 $("r-exit").onclick = closeRoom3d;
+$("r-char").onclick = () => ($("r-pick").classList.contains("hidden") ? openCharPick() : $("r-pick").classList.add("hidden"));
+$("rp-close").onclick = () => { $("r-pick").classList.add("hidden"); if (localStorage.getItem(charKey()) === null) localStorage.setItem(charKey(), room.me?.c || ""); };
 $("r-music").onclick = () => { openMusic(); setMini(false); };
 addEventListener("pagehide", () => { if (room.on && chat.uid) fsReq(`/room3d/${chat.uid}`, { method: "DELETE", keepalive: true }).catch(() => {}); });
 

@@ -88,3 +88,9 @@ Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
 - Trên điện thoại: đưa file lên host có HTTPS, ví dụ GitHub Pages, Netlify Drop (kéo thả thư mục vào app.netlify.com/drop) hoặc Vercel.
 
 Cần mạng ở lần mở đầu để tải thư viện (cdn.jsdelivr.net) và mô hình khoảng 12 MB (khuôn mặt 4 MB, bàn tay 8 MB) (storage.googleapis.com).
+
+## Nhân vật 3D trong 3D Room
+- Code hỗ trợ 6 nhân vật tách từ `Characters.fbx` (bộ POLYGON Farm của Synty): farmer, farmerf, oldfarmer, farmgirl, farmboy, scarecrow.
+- Các file nhân vật (`*.glb`, ảnh nhỏ `*.png`, bảng màu `atlas.png`) là tài sản trả phí nên KHÔNG nằm trong kho này (`assets/chars/` bị .gitignore). Khi thư mục đó không có file, 3D Room dùng người 3D mặc định và ẩn nút 🧍 Nhân vật.
+- Muốn bật: chép các file vào `assets/chars/` trên nơi lưu trữ riêng (không công khai mã nguồn).
+- Có file thì lần đầu vào phòng bảng "Chọn nhân vật" tự mở; lựa chọn lưu ở localStorage `smartcam.char.<id>` và trường `c` của `room3d/{uid}`.
