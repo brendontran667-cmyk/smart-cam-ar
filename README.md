@@ -72,6 +72,11 @@ Trang web một file (`index.html`) dùng camera của thiết bị để theo d
 - **Nhắn tin**: chấm online / "Hoạt động x phút trước", "đang nhập…", trạng thái Đang gửi → Đã gửi → Đã xem.
 - **Bản đồ bạn bè** (nút ghim trên thanh công cụ): Leaflet + OpenStreetMap; chọn từng bạn để chia sẻ vị trí, ảnh đại diện hiện trên bản đồ. Vị trí cập nhật mỗi ~20 giây khi di chuyển, chỉ bạn được chọn mới đọc được; đăng xuất là xoá vị trí trên máy chủ.
 
+### Bản cập nhật 6/12/2026 (3D Room, tách Tin nhắn / Bạn bè)
+- **Trò chuyện** có 2 tab: *Tin nhắn* (Sảnh chung + các cuộc trò chuyện riêng, tin cuối, giờ, số tin chưa đọc, "đang nhập…") và *Bạn bè* (lời mời, danh sách bạn bè có nút Nhắn tin, người đang online để kết bạn).
+- **3D Room** (nút khối lập phương trên thanh công cụ, menu G, hoặc nói "vào phòng 3D"): căn phòng 3D bằng Three.js; mỗi người là một avatar người 3D có tên; bấm chuột hoặc chụm nhanh vào sàn để đi tới đó (tay chân vung khi đi). Vị trí lưu ở Firestore `room3d/{uid}`.
+- **Màn hình lớn** trên tường phát nhạc YouTube chung cho cả phòng ("Chọn nhạc"); ai cũng chọn bài được, người chọn gần nhất là DJ, mọi người bắt đầu cùng lúc và tự tua khớp (phòng nghe `jams/room3d`).
+
 ## Cách chạy
 Trình duyệt chỉ cho dùng camera trên `https://` hoặc `localhost`.
 

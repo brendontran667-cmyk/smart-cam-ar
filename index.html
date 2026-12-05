@@ -419,6 +419,38 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fav-wrap{position:relative}.fav-wrap b{position:absolute;left:50%;top:48px;transform:translateX(-50%);white-space:nowrap;font-size:11px;background:rgba(20,16,12,.8);color:#fff;padding:1px 6px;border-radius:8px}
 .leaflet-container{font-family:inherit}
 @media(max-width:600px),(max-height:500px){#mapp{left:calc(var(--bw,64px) + 4px)!important;right:max(6px,env(safe-area-inset-right))!important;top:auto!important;bottom:max(6px,env(safe-area-inset-bottom))!important;width:auto!important;transform:none!important;height:min(78dvh,640px)}}
+/* Tab Tin nhắn / Bạn bè */
+#ch-tabs{display:flex;gap:6px;margin:2px 12px 4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06)}
+#ch-tabs .gbtn{flex:1;min-height:38px;border-radius:999px;font-size:14px;font-weight:700;background:none;border-color:transparent;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:6px}
+#ch-tabs .gbtn[aria-selected=true]{background:var(--grad);color:var(--on)}
+#ch-tabs b.un{min-width:20px;height:20px;border-radius:10px;background:#ff4d6d;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+#ch-tabs b.un.hidden{display:none}
+#chat.inroom #ch-tabs{display:none}
+.cv{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:8px 12px;border-radius:16px;text-align:left}
+.cv .tx{flex:1;min-width:0}
+.cv .tx b{display:block;font-size:14px}
+.cv .tx small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv .tx small.typ{color:var(--acc2);font-style:italic}
+.cv .side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11px;color:var(--mute);flex:none}
+.cv.unr .tx small{color:var(--ink);font-weight:600}
+.ch-empty{color:var(--mute);font-size:13px;padding:16px 10px;text-align:center}
+/* ===== 3D Room ===== */
+#room{position:fixed;inset:0;z-index:4;background:#1a1410;overflow:hidden}
+#r3{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
+#r-screen{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#000;pointer-events:none}
+#r-player{position:absolute;inset:0}
+#r-player iframe{width:100%;height:100%;border:0}
+#r-player .ph{position:absolute;inset:0;display:grid;place-items:center;color:#d8c8b4;font-size:40px;text-align:center;padding:60px;background:radial-gradient(circle,#3a2a20,#0d0a08)}
+#r-top{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;max-width:calc(100vw - 24px)}
+#r-top b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+#r-st{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#r-top .gbtn{min-height:40px;padding:0 14px;font-size:13px;flex:none}
+#r-hint{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;padding:6px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
+body.inroom #music,body.inroom #chat,body.inroom #mapp{z-index:7}
+body.inroom #noface,body.inroom #hud,body.inroom #orb,body.inroom #m-tog,body.inroom #m-jam .gbtn{display:none!important}
+#roombtn[aria-pressed=true]{background:var(--grad);color:var(--on)}
+.cv b.un{min-width:22px;height:22px;border-radius:11px;background:#ff4d6d;color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+@media(max-width:600px){#r-hint{white-space:normal;text-align:center;width:calc(100vw - var(--bw,64px) - 20px);left:calc(var(--bw,64px) + 6px);transform:none}#r-top{left:calc(var(--bw,64px) + 4px);right:6px;transform:none;padding-left:12px}#r-top b{display:none}}
 </style>
 </head>
 <body>
@@ -470,6 +502,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   <button class="icon" id="petbtn" aria-label="Ẩn/hiện thú cưng" aria-pressed="false" title="Thú cưng"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="10" cy="6" rx="2.2" ry="2.8"/><ellipse cx="14.5" cy="6" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="10" rx="2.2" ry="2.8"/><path d="M12 11c-3 0-6 4-6 6.5S8 21 12 19.5 18 20 18 17.5 15 11 12 11z"/></svg></button>
   <button class="icon" id="chatbtn" aria-label="Online và trò chuyện" title="Trò chuyện"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="badge hidden">0</span></button>
   <button class="icon" id="mapbtn" aria-label="Bản đồ bạn bè" title="Bản đồ bạn bè"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
+  <button class="icon" id="roombtn" aria-label="3D Room" title="3D Room: gặp nhau và nghe nhạc chung"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
   <button class="icon" id="lbtn" aria-label="Đặt bố cục về mặc định" title="Bố cục mặc định"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></button>
   <button class="icon" id="hbtn" aria-label="Danh sách lệnh giọng nói" aria-expanded="false" style="font-weight:800">?</button>
  </div>
@@ -515,6 +548,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  <button role="menuitem" data-f="Bảng trắng"><b>D</b><span>Tạo bảng trắng<small>Vẽ và ghi chú bằng cử chỉ tay</small></span></button>
  <button role="menuitem" data-f="Bộ lọc"><b>E</b><span>Bộ lọc AR<small>Lưới 3D, kính râm, tai mèo…</small></span></button>
  <button role="menuitem" data-f="Thú cưng"><b>F</b><span>Thú cưng<small>Nặn đất sét bằng tay, thú biết bay / leo trèo</small></span></button>
+ <button role="menuitem" data-f="3D Room"><b>G</b><span>3D Room<small>Gặp nhau bằng avatar 3D, nghe nhạc chung</small></span></button>
  <button role="menuitem" data-f="Bố cục"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></b><span>Bố cục mặc định<small>Đưa mọi nút, panel về chỗ cũ</small></span></button>
  <button role="menuitem" data-f="Tài khoản"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Tài khoản của tôi<small>Thông tin, đăng xuất</small></span></button>
 </div>
@@ -670,6 +704,12 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </div>
 <div id="cur2"></div>
 <canvas id="p3" class="hidden"></canvas>
+<div id="room" class="hidden">
+ <div id="r-screen"><div id="r-player"><div class="ph">Màn hình lớn · bấm “Chọn nhạc” để mở bài cho cả phòng</div></div></div>
+ <canvas id="r3" aria-label="Sàn căn phòng 3D: bấm để đi tới"></canvas>
+ <div id="r-top" class="card"><b>3D Room</b><span id="r-st">Đang vào phòng…</span><button class="gbtn" id="r-music">🎵 Chọn nhạc</button><button class="gbtn no" id="r-exit">Thoát</button></div>
+ <div id="r-hint" class="card">Bấm chuột hoặc chụm nhanh vào sàn để đi tới đó</div>
+</div>
 <div class="card hidden" id="mapp" data-drag role="dialog" aria-label="Bản đồ bạn bè">
  <div class="chead"><h2>Bản đồ bạn bè</h2><button class="gbtn" id="mp-me" aria-label="Về vị trí của tôi" title="Về vị trí của tôi">◎</button><button class="gbtn no" id="mp-close" aria-label="Đóng">✕</button></div>
  <div id="map"></div>
@@ -690,6 +730,7 @@ video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </div>
 <div class="card hidden" id="chat" data-drag role="dialog" aria-label="Trò chuyện">
  <div class="chead"><h2 id="ch-title">Đang online</h2><button class="gbtn" id="ch-bell" aria-pressed="false" aria-label="Thông báo tin nhắn mới" title="Thông báo tin nhắn mới"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></button><button class="gbtn" id="ch-back" aria-label="Danh sách">☰</button><button class="gbtn no" id="ch-close" aria-label="Đóng">✕</button></div>
+ <div id="ch-tabs" role="tablist"><button class="gbtn" role="tab" data-t="msgs" aria-selected="true">Tin nhắn<b class="un hidden"></b></button><button class="gbtn" role="tab" data-t="friends" aria-selected="false">Bạn bè<b class="un hidden"></b></button></div>
  <div id="ch-st" role="status"></div>
  <div id="ch-note" class="hidden"><span>Bật thông báo để biết ngay khi bạn bè nhắn tin, kể cả khi đang ở tab khác.</span><button class="gbtn ok" id="ch-note-on">Bật</button></div>
  <div id="ch-people" class="scrolly"></div>
@@ -1144,7 +1185,7 @@ orb.addEventListener("pointermove", e => {
 orb.addEventListener("pointerup", () => { if (pd && !pd.moved) toggleMenu(); if (pd?.moved) savePos(); pd = null; orb.classList.remove("drag"); });
 orb.addEventListener("keydown", e => { if (e.key === "Escape") toggleMenu(false); });
 orb.onclick = e => { if (e.detail === 0) toggleMenu(); }; // bàn phím (Enter/Space)
-menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Nghe nhạc") { toggleMenu(false); openMusic(); } else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else if (b.dataset.f === "Bố cục") { toggleMenu(false); resetLayout(); } else if (b.dataset.f === "Thú cưng") openPet(); else feature(b); });
+menu.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "Kết nối màn hình") openShare(); else if (b.dataset.f === "Bảng trắng") openWB(); else if (b.dataset.f === "Nghe nhạc") { toggleMenu(false); openMusic(); } else if (b.dataset.f === "Bộ lọc") { toggleMenu(false); toggleFx(true); } else if (b.dataset.f === "Tài khoản") { toggleMenu(false); openMe(); } else if (b.dataset.f === "Bố cục") { toggleMenu(false); resetLayout(); } else if (b.dataset.f === "Thú cưng") openPet(); else if (b.dataset.f === "3D Room") { toggleMenu(false); openRoom3d(); } else feature(b); });
 
 // Đổi toạ độ chuẩn hoá của video sang toạ độ màn hình (video đang object-fit: cover, có thể bị lật)
 function toScreen(p) {
@@ -1209,6 +1250,7 @@ function hit(el, x, y, pad = 0) {
   return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
 }
 function setDwell(target, now, ind = cur) {
+  if (target?.id === "r3") target = null; // sàn 3D Room: chỉ chụm nhanh mới đi tới, trỏ giữ yên không tính
   if (target === consumed) { ind.style.setProperty("--p", "0%"); return null; }
   if (target !== dwellT) { dwellT && dwellT.style.removeProperty("--p"); dwellT = target; dwellStart = now; consumed = null; }
   if (!target) { ind.style.setProperty("--p", "0%"); return null; }
@@ -1218,23 +1260,24 @@ function setDwell(target, now, ind = cur) {
   return null;
 }
 // Mọi nút trên trang đều bấm được bằng tay. Danh sách được làm mới 4 lần/giây để đỡ tốn tài nguyên.
-const TSEL = "button, .mres, input[type=checkbox], select";
+const TSEL = "button, .mres, input[type=checkbox], select, #r3";
 let tcache = { t: -1e9, list: [] };
 function gTargets() {
   const now = performance.now();
-  if (now - tcache.t > 250) tcache = { t: now, list: [...document.querySelectorAll(TSEL)].filter(e => e !== orb && !e.disabled && !e.closest(".hidden,.away") && e.getClientRects().length) };
+  if (now - tcache.t > 250) tcache = { t: now, list: [...document.querySelectorAll(TSEL)].filter(e => e !== orb && e.id !== "r3" && !e.disabled && !e.closest(".hidden,.away") && e.getClientRects().length) };
   return tcache.list;
 }
 // Nút dưới con trỏ, hoặc nút gần nhất trong bán kính "nam châm"
 function targetAt(x, y, mag = 30) {
   const e = document.elementFromPoint(x, y)?.closest(TSEL);
-  if (e && e !== orb && !e.disabled) return e;
+  if (e && e !== orb && !e.disabled && e.id !== "r3") return e;
+  const floor = e?.id === "r3" ? e : null;
   let best = null, bd = mag;
   for (const b of gTargets()) {
     const r = b.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
     if (d < bd) { bd = d; best = b; }
   }
-  return best;
+  return best || floor;
 }
 // Phản hồi khi bấm: gợn sóng tại điểm bấm, nút nhún nhẹ, rung nhẹ trên điện thoại
 function fire(el, x, y) {
@@ -1242,6 +1285,7 @@ function fire(el, x, y) {
   document.body.append(r); setTimeout(() => r.remove(), 500);
   navigator.vibrate?.(12);
   if (el === orb) { toggleMenu(); return; }
+  if (el.id === "r3") { roomTap(x, y); return; }
   el.classList.add("tap"); setTimeout(() => el.classList.remove("tap"), 160);
   if (el.tagName === "SELECT") { el.focus(); return; }
   el.click();
@@ -1864,7 +1908,7 @@ function openMusic() {
   toggleMenu(false); $("music").classList.remove("hidden");
   if (!mus.items.length) $("m-st").textContent = listening ? "Micro đang nghe: nói “tìm bài …” rồi “phát bài 1”." : "Gõ tên bài, hoặc bật micro rồi nói “tìm bài …”.";
 }
-function closeMusic() { if (jam.id) jamLeave(true); ytCmd("pauseVideo"); mus.playing = false; setPP(); $("music").classList.add("hidden"); }
+function closeMusic() { if (room.on) { $("music").classList.add("hidden"); return; } if (jam.id) jamLeave(true); ytCmd("pauseVideo"); mus.playing = false; setPP(); $("music").classList.add("hidden"); }
 function setMini(on = !$("music").classList.contains("mini")) {
   $("music").classList.toggle("mini", on);
   $("m-mini").firstElementChild.style.transform = on ? "rotate(180deg)" : "";
@@ -1932,16 +1976,19 @@ function loadVideo(it, start = 0, autoplay = true) {
   f.allow = "autoplay; encrypted-media; picture-in-picture"; f.title = it.title; f.referrerPolicy = "strict-origin-when-cross-origin";
   f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.id)}?autoplay=${autoplay ? 1 : 0}&start=${Math.max(0, Math.floor(start))}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}`;
   f.onload = () => { ytListen(); ytCmd("setVolume", [mus.vol]); if (mus.playing) ytCmd("playVideo"); };
-  $("m-player").textContent = ""; $("m-player").append(f);
+  const box = playerBox(); box.textContent = ""; box.append(f);
+  if (room.on) $("m-player").innerHTML = '<div class="ph">Đang phát trên màn hình lớn của 3D Room</div>';
   $("music").classList.remove("idle");
   clearTimeout(jam.startT); mus.it = it; mus.playing = autoplay; mus.cur = start; mus.curAt = performance.now(); mus.dur = 0; setPP(); progress();
   $("m-title").textContent = it.title; $("m-ch").textContent = it.ch || "";
 }
 // Vị trí đang phát (giây), ước lượng giữa hai lần trình phát báo về
 const curPos = () => mus.cur + (mus.playing && mus.curAt ? (performance.now() - mus.curAt) / 1000 : 0);
-function ytCmd(func, args = []) { const f = $("m-player").querySelector("iframe"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"); }
+// Trình phát nằm trong panel nhạc, hoặc trên màn hình lớn khi đang ở 3D Room
+const playerBox = () => (room.on ? $("r-player") : $("m-player"));
+function ytCmd(func, args = []) { const f = playerBox().querySelector("iframe"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"); }
 // Nhận trạng thái từ trình phát YouTube (thời gian, đã hết bài…) qua postMessage
-function ytListen() { const f = $("m-player").querySelector("iframe"); f?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); }
+function ytListen() { const f = playerBox().querySelector("iframe"); f?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); }
 function progress() {
   $("m-prog").firstElementChild.style.width = (mus.dur ? Math.min(100, mus.cur / mus.dur * 100) : 0) + "%";
   $("m-cur").textContent = fmt(mus.cur); $("m-dur").textContent = fmt(mus.dur);
@@ -2316,7 +2363,7 @@ $("user").onclick = openMe;
 $("me-close").onclick = () => { aStep(null); mainUI(true); };
 function doLogout() {
   if (!acct.me) { toast("Bạn chưa đăng nhập"); return; }
-  const gone0 = acct.me; chatStop(); closeMap(); closeMusic(); closeWB(); if (sc.on) closeSculpt(); pet.data = null; petShow(false); $("petp").classList.add("hidden"); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
+  const gone0 = acct.me; closeRoom3d(); chatStop(); closeMap(); closeMusic(); closeWB(); if (sc.on) closeSculpt(); pet.data = null; petShow(false); $("petp").classList.add("hidden"); acct.me = null; try { sessionStorage.removeItem("smartcam.me"); } catch {}
   toast("Đã đăng xuất"); speak("Tạm biệt " + gone0.nick + ", hẹn gặp lại nhé!"); mainUI(false); startLogin(false);
 }
 $("me-out").onclick = doLogout;
@@ -2954,38 +3001,68 @@ function renderBadge() {
 function renderChat() {
   renderBadge();
   if ($("chat").classList.contains("hidden")) return;
-  const inRoom = !!chat.room;
+  const inRoom = !!chat.room; chat.tab ||= "msgs"; $("chat").classList.toggle("inroom", inRoom);
   $("ch-people").classList.toggle("hidden", inRoom); $("ch-room").classList.toggle("hidden", !inRoom); $("ch-back").classList.toggle("hidden", !inRoom);
   if (!inRoom) {
     const F = Object.values(chat.friends), friends = F.filter(f => f.status === "accepted"), incoming = F.filter(f => f.status === "pending" && f.from !== chat.uid);
-    $("ch-title").textContent = "Bạn bè (" + friends.filter(f => isOnline(f.other)).length + "/" + friends.length + " online)";
-    const L = $("ch-people"); L.textContent = "";
-    const sec = t => { const h = document.createElement("div"); h.className = "ch-sec"; h.textContent = t; L.append(h); };
-    const btn = (t, fn, cls = "") => { const b = document.createElement("button"); b.type = "button"; b.className = "gbtn " + cls; b.textContent = t; b.onclick = e => { e.stopPropagation(); fn(b); }; return b; };
-    const row = (room, name, sub, un, letter, online, acts) => {
-      const w = document.createElement("div"); w.className = "cp-row";
-      const b = document.createElement("button"); b.type = "button"; b.className = "gbtn cp"; if (room) b.onclick = () => openRoom(room);
-      const av = document.createElement("b"); av.className = "av"; av.textContent = letter;
-      if (online != null) { const i = document.createElement("i"); if (!online) i.className = "off"; av.append(i); }
-      const t = document.createElement("span"); t.textContent = name; const s = document.createElement("small"); s.textContent = sub; t.append(s); b.append(av, t);
-      if (un) { const u = document.createElement("b"); u.className = "un"; u.textContent = un; b.append(u); }
-      w.append(b, ...(acts || [])); L.append(w);
-    };
+    // dựng danh sách mới ra ngoài rồi mới thay, và chỉ thay khi có gì khác (không làm mất cú bấm, không nháy)
+    const L = document.createElement("div");
     const ini = n => (n || "?").trim().charAt(0).toUpperCase();
-    row("all", "Sảnh chung", "Mọi người cùng trò chuyện", chat.unread.all, "#");
-    if (incoming.length) { sec("Lời mời kết bạn"); for (const f of incoming) row(null, f.nick || "Ẩn danh", "Muốn kết bạn với bạn", 0, ini(f.nick), isOnline(f.other), [btn("Đồng ý", () => friendAccept(f), "ok"), btn("Từ chối", () => friendRemove(f, true), "no")]); }
-    sec("Bạn bè");
-    if (!friends.length) { const e = document.createElement("small"); e.style.cssText = "color:var(--mute);padding:0 6px"; e.textContent = "Chưa có bạn bè. Bấm “Kết bạn” cạnh người đang online bên dưới."; L.append(e); }
-    friends.sort((x, y) => isOnline(y.other) - isOnline(x.other));
-    for (const f of friends) { const r = dmRoom(f.other), ty = typingIn(f.other, r);
-      row(r, f.nick || chat.nicks[f.other] || "Bạn bè", ty ? "Đang nhập…" : statusText(f.other), chat.unread[r], ini(f.nick), isOnline(f.other), [btn("✕", b => { if (b.dataset.arm) friendRemove(f); else { b.dataset.arm = 1; b.textContent = "Huỷ kết bạn?"; setTimeout(() => { b.textContent = "✕"; delete b.dataset.arm; }, 3000); } })]); }
-    const others = chat.people.filter(p => !chat.friends[p.id] || chat.friends[p.id].from === chat.uid && chat.friends[p.id].status === "pending");
-    if (others.length) { sec("Đang online khác");
-      for (const p of others) { const f = chat.friends[p.id], out = f && f.from === chat.uid;
-        row(null, p.nick || "Ẩn danh", out ? "Đã gửi lời mời kết bạn" : f ? "Đã mời bạn kết bạn" : "Đang online", 0, ini(p.nick), true,
-          f ? (out ? [btn("Huỷ lời mời", () => friendRemove(f, true))] : [btn("Đồng ý", () => friendAccept(f), "ok")]) : [btn("+ Kết bạn", b => { b.disabled = true; friendAdd(p); }, "ok")]); } }
-    if (!chat.err && chat.fErr) $("ch-st").textContent = chat.fErr;
-    else if (!chat.err) $("ch-st").textContent = chat.people.length ? chat.people.length + " người khác đang online. Chỉ bạn bè mới nhắn riêng được." : "Chưa có ai khác đang online.";
+    const tm = at => { const d = new Date(at || 0), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }); };
+    const av = (letter, online) => { const a = document.createElement("b"); a.className = "av"; a.textContent = letter; if (online != null) { const i = document.createElement("i"); if (!online) i.className = "off"; a.append(i); } return a; };
+    const btn = (t, fn, cls = "") => { const b = document.createElement("button"); b.type = "button"; b.className = "gbtn " + cls; b.textContent = t; b.onclick = e => { e.stopPropagation(); fn(b); }; return b; };
+    const empty = t => { const e = document.createElement("div"); e.className = "ch-empty"; e.textContent = t; L.append(e); };
+    // ----- Tab "Tin nhắn": danh sách cuộc trò chuyện, tin cuối, giờ, số tin chưa đọc -----
+    const unMsgs = Object.values(chat.unread).reduce((a, x) => a + x, 0);
+    const tabs = $("ch-tabs").children;
+    tabs[0].querySelector(".un").textContent = unMsgs; tabs[0].querySelector(".un").classList.toggle("hidden", !unMsgs);
+    tabs[1].querySelector(".un").textContent = incoming.length; tabs[1].querySelector(".un").classList.toggle("hidden", !incoming.length);
+    for (const t of tabs) t.setAttribute("aria-selected", t.dataset.t === chat.tab);
+    if (chat.tab !== "friends") {
+      $("ch-title").textContent = "Tin nhắn";
+      const convs = [{ room: "all", name: "Sảnh chung", letter: "#", online: null }];
+      for (const f of friends) convs.push({ room: dmRoom(f.other), name: f.nick || chat.nicks[f.other] || "Bạn bè", letter: ini(f.nick), online: isOnline(f.other), uid: f.other });
+      const lastOf = c => (chat.msgs[c.room] || []).slice(-1)[0];
+      const list = convs.filter(c => c.room === "all" || lastOf(c)).sort((x, y) => (x.room === "all" ? -1 : y.room === "all" ? 1 : (lastOf(y)?.id || "") > (lastOf(x)?.id || "") ? 1 : -1));
+      for (const c of list) {
+        const m = lastOf(c), un = chat.unread[c.room] || 0, ty = c.uid ? typingIn(c.uid, c.room) : chat.people.some(p => typingIn(p.id, "all"));
+        const b = document.createElement("button"); b.type = "button"; b.className = "gbtn cv" + (un ? " unr" : ""); b.onclick = () => openRoom(c.room);
+        const tx = document.createElement("span"); tx.className = "tx"; const nm = document.createElement("b"); nm.textContent = c.name;
+        const pv = document.createElement("small"); if (ty) { pv.className = "typ"; pv.textContent = "đang nhập…"; }
+        else pv.textContent = m ? (m.from === chat.uid ? "Bạn: " : c.room === "all" ? (m.nick || "") + ": " : "") + m.text.replace(JAM_RE, " 🎧").slice(0, 80) : c.room === "all" ? "Mọi người cùng trò chuyện" : "";
+        tx.append(nm, pv);
+        const sd = document.createElement("span"); sd.className = "side"; sd.textContent = m ? tm(m.at) : "";
+        if (un) { const u = document.createElement("b"); u.className = "un"; u.textContent = un; sd.append(u); }
+        b.append(av(c.letter, c.online), tx, sd); L.append(b);
+      }
+      if (list.length === 1) empty(friends.length ? "Chọn một người bạn trong tab Bạn bè để bắt đầu nhắn riêng." : "Kết bạn trong tab Bạn bè để nhắn riêng.");
+      if (!chat.err) $("ch-st").textContent = chat.fErr || "";
+    } else {
+      // ----- Tab "Bạn bè": lời mời, bạn bè, người đang online để kết bạn -----
+      $("ch-title").textContent = "Bạn bè (" + friends.filter(f => isOnline(f.other)).length + "/" + friends.length + " online)";
+      const sec = t => { const h = document.createElement("div"); h.className = "ch-sec"; h.textContent = t; L.append(h); };
+      const row = (name, sub, letter, online, acts, onclick) => {
+        const w = document.createElement("div"); w.className = "cp-row";
+        const b = document.createElement("button"); b.type = "button"; b.className = "gbtn cp"; if (onclick) b.onclick = onclick;
+        const t = document.createElement("span"); t.textContent = name; const s = document.createElement("small"); s.textContent = sub; t.append(s); b.append(av(letter, online), t);
+        w.append(b, ...(acts || [])); L.append(w);
+      };
+      if (incoming.length) { sec("Lời mời kết bạn (" + incoming.length + ")"); for (const f of incoming) row(f.nick || "Ẩn danh", "Muốn kết bạn với bạn", ini(f.nick), isOnline(f.other), [btn("Đồng ý", () => friendAccept(f), "ok"), btn("Từ chối", () => friendRemove(f, true), "no")]); }
+      sec("Bạn bè (" + friends.length + ")");
+      if (!friends.length) empty("Chưa có bạn bè. Bấm “+ Kết bạn” với người đang online bên dưới.");
+      friends.sort((x, y) => isOnline(y.other) - isOnline(x.other));
+      for (const f of friends) { const r = dmRoom(f.other), ty = typingIn(f.other, r);
+        row(f.nick || chat.nicks[f.other] || "Bạn bè", ty ? "Đang nhập…" : statusText(f.other), ini(f.nick), isOnline(f.other),
+          [btn("Nhắn tin", () => openRoom(r), "ok"), btn("✕", b => { if (b.dataset.arm) friendRemove(f); else { b.dataset.arm = 1; b.textContent = "Huỷ kết bạn?"; setTimeout(() => { b.textContent = "✕"; delete b.dataset.arm; }, 3000); } })], () => openRoom(r)); }
+      const others = chat.people.filter(p => !chat.friends[p.id] || chat.friends[p.id].from === chat.uid && chat.friends[p.id].status === "pending");
+      sec("Đang online · có thể kết bạn (" + others.length + ")");
+      if (!others.length) empty("Chưa có ai khác đang online.");
+      for (const p of others) { const f = chat.friends[p.id];
+        row(p.nick || "Ẩn danh", f ? "Đã gửi lời mời kết bạn" : "Đang online", ini(p.nick), true, f ? [btn("Huỷ lời mời", () => friendRemove(f, true))] : [btn("+ Kết bạn", b => { b.disabled = true; friendAdd(p); }, "ok")]); }
+      if (!chat.err) $("ch-st").textContent = chat.fErr || "Chỉ bạn bè mới nhắn riêng và xem vị trí của nhau được.";
+    }
+    const P = $("ch-people");
+    if (P.innerHTML !== L.innerHTML || P.dataset.tab !== chat.tab) { P.replaceChildren(...L.childNodes); P.dataset.tab = chat.tab; }
   } else {
     $("ch-title").textContent = chat.room === "all" ? "Sảnh chung" : (chat.nicks[otherOf(chat.room)] || "Nhắn riêng");
     const box = $("ch-msgs"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40; box.textContent = "";
@@ -3010,6 +3087,7 @@ function renderChat() {
 function openChat() { toggleMenu(false); $("chat").classList.remove("hidden"); if (!acct.me) { $("ch-st").textContent = "Hãy đăng nhập để trò chuyện"; return; } chatStart(); renderChat(); }
 function openRoom(room) { if (!room) return;
   if (room !== "all" && !isFriend(otherOf0(room))) { toast("Hãy kết bạn trước khi nhắn riêng"); return; } chat.room = room; chat.unread[room] = 0; chat.jump = true; renderChat(); chatPoll(); }
+$("ch-tabs").addEventListener("click", e => { const t = e.target.closest("[data-t]"); if (!t) return; chat.tab = t.dataset.t; chat.room = null; renderChat(); });
 $("ch-back").onclick = () => { chat.room = null; renderChat(); };
 $("ch-close").onclick = () => { $("chat").classList.add("hidden"); chat.room = null; renderBadge(); };
 $("chatbtn").onclick = () => ($("chat").classList.contains("hidden") ? openChat() : $("ch-close").click());
@@ -3026,6 +3104,8 @@ async function sendMsg(text, room = chat.room) {
   m.pending = false; renderChat();
 }
 function chatCmd(t, raw) {
+  if (/^(vào|mở|đi tới|tới) (phòng 3d|phòng ba d|3d room|phòng 3 d)/.test(t)) { openRoom3d(); return true; }
+  if (room.on && /^(thoát|rời|ra khỏi|đóng) (phòng|3d room)/.test(t)) { closeRoom3d(); return true; }
   if (/^(rời|thoát|dừng|tắt) (nghe|nhạc) (nhạc )?cùng/.test(t)) { jamLeave(); return true; }
   if (/^(mời )?(cùng )?nghe (nhạc )?cùng|^nghe chung/.test(t)) { jamStart(); return true; }
   if (/^(mở )?(trò chuyện|chat|tin nhắn)|ai đang online|người online/.test(t)) { openChat(); return true; }
@@ -3090,7 +3170,9 @@ function goRoom(room) {
 // Ai trong phòng cũng chọn bài / dừng / phát được; các máy khác đọc lại mỗi 2 giây và tự tua cho khớp.
 const jam = { id: null, doc: null, t: 0, pushing: 0, seq: 0, applying: false, startT: 0 };
 const JAM_LEAD = 2000;
-const jamHost = () => !jam.id || !jam.doc || jam.doc.host === chat.uid;
+// Phòng "room3d" (nhạc chung của 3D Room): ai trong phòng cũng chọn bài được, người chọn gần nhất là DJ
+const jamHost = () => !jam.id || jam.id === "room3d" || !jam.doc || jam.doc.host === chat.uid;
+const jamFollow = d => (jam.id === "room3d" ? d.by !== chat.uid : !jamHost());
 // Trong phòng nghe cùng chỉ CHỦ PHÒNG chọn bài / phát / dừng / tua; người nghe tự chạy theo
 function jamCanCtl() { if (jamHost()) return true; toast("Chủ phòng " + (jam.doc?.hnick || "") + " đang điều khiển nhạc"); return false; }
 // Hẹn phát đúng thời điểm (giờ máy chủ) từ vị trí pos giây
@@ -3106,14 +3188,16 @@ const JAM_KEYS = ["host", "hnick", "by", "nick", "vid", "title", "ch", "th", "pl
 const listeners = () => (jam.id ? 1 + chat.people.filter(p => p.jam === jam.id).length : 0);
 function jamUI() {
   const on = !!jam.id; $("m-jam").classList.toggle("hidden", !on); $("m-tog").setAttribute("aria-pressed", on);
-  if (on) { const n = listeners(), host = jamHost(); $("m-jam-t").textContent = "Nghe cùng · " + n + " người · " + (host ? "bạn là chủ phòng" : "chủ phòng: " + (jam.doc?.hnick || jam.doc?.nick || "…")); }
+  if (on && jam.id === "room3d") $("m-jam-t").textContent = "Nhạc chung 3D Room · " + (room.people || 1) + " người" + (jam.doc?.hnick ? " · DJ: " + jam.doc.hnick : "");
+  else if (on) { const n = listeners(), host = jamHost(); $("m-jam-t").textContent = "Nghe cùng · " + n + " người · " + (host ? "bạn là chủ phòng" : "chủ phòng: " + (jam.doc?.hnick || jam.doc?.nick || "…")); }
   $("music").classList.toggle("guest", on && !jamHost());
 }
 async function jamPush(over) {
   if (!jam.id || jam.applying || !acct.me || !jamHost()) return;
   if (!over && jam.startT && mus.it && !mus.playing && jam.doc?.at > srvNow()) return; // đang chờ giờ bắt đầu chung
   const it = mus.it || {};
-  const d = { host: jam.doc?.host || chat.uid, hnick: jam.doc?.hnick || acct.me.nick.slice(0, 30), by: chat.uid, nick: acct.me.nick.slice(0, 30), vid: (it.id || "").slice(0, 20), title: (it.title || "").slice(0, 200), ch: (it.ch || "").slice(0, 100), th: (it.th || "").slice(0, 300),
+  const dj = jam.id === "room3d";
+  const d = { host: dj ? chat.uid : jam.doc?.host || chat.uid, hnick: dj ? acct.me.nick.slice(0, 30) : jam.doc?.hnick || acct.me.nick.slice(0, 30), by: chat.uid, nick: acct.me.nick.slice(0, 30), vid: (it.id || "").slice(0, 20), title: (it.title || "").slice(0, 200), ch: (it.ch || "").slice(0, 100), th: (it.th || "").slice(0, 300),
     playing: mus.playing ? 1 : 0, pos: Math.round(curPos() * 1000), at: Math.round(srvNow()), rev: (jam.doc?.rev || 0) + 1, ...(over || {}) };
   jam.doc = d; jam.pushing++; jam.seq++; jamUI();
   const fields = {}; for (const k of JAM_KEYS) fields[k] = typeof d[k] === "number" ? { integerValue: String(d[k]) } : { stringValue: d[k] };
@@ -3133,7 +3217,7 @@ function jamApply(d, fresh) {
       if (future) jamSchedule(d.at, d.pos / 1000);
       else if (changed && d.by !== chat.uid) $("m-st").textContent = (d.nick || "Chủ phòng") + " đang phát bài này cho cả phòng";
     } else if (future) { if (!jam.startT || changed) jamSchedule(d.at, d.pos / 1000); }
-    else if (!jamHost()) {
+    else if (jamFollow(d)) {
       if (!!d.playing !== mus.playing) { clearTimeout(jam.startT); mus.cur = curPos(); mus.curAt = performance.now(); mus.playing = !!d.playing; ytCmd(mus.playing ? "playVideo" : "pauseVideo"); setPP(); }
       // lệch quá 0,8 giây so với chủ phòng thì tua lại cho khớp
       if (Math.abs(curPos() - want) > 0.8) { ytCmd("seekTo", [want, true]); mus.cur = want; mus.curAt = performance.now(); }
@@ -3151,7 +3235,7 @@ async function jamPoll0() {
     const d = fv(await fsReq("/jams/" + id));
     if (jam.id !== id || jam.pushing || seq !== jam.seq) return; // mình vừa thao tác: bỏ bản đọc cũ
     jamApply(d);
-  } catch (e) { if (e.status === 404) { toast("Phòng nghe cùng đã đóng"); jamLeave(true); } }
+  } catch (e) { if (e.status === 404 && jam.id !== "room3d") { toast("Phòng nghe cùng đã đóng"); jamLeave(true); } }
 }
 function jamTimer() { clearInterval(jam.t); jam.t = setInterval(jamPoll, 1000); }
 async function jamStart() {
@@ -3369,6 +3453,189 @@ function renderShare() {
     const t = document.createElement("span"); t.textContent = (f.nick || "Bạn bè") + " · " + statusText(f.other); l.append(c, t); box.append(l);
   }
 }
+
+
+// ---------- G. 3D Room: căn phòng 3D để gặp nhau (avatar người 3D) và nghe nhạc chung trên màn hình lớn ----------
+// room3d/{uid} = { nick, x, z, tx, tz, at, c }: đang đứng ở (x,z) lúc "at" (giờ máy chủ) và đi tới (tx,tz) với tốc độ cố định.
+// Mỗi máy tự tính vị trí đang đi của mọi người từ đó, nên chỉ cần ghi khi bấm đi và nhịp 10 giây/lần.
+const room = { on: false, ready: false, people: 0, av: {}, docs: {}, me: null, raf: 0, t: 0, hb: 0, busy: false };
+const RW = 11, RD = 7, SPEED = 2.2; // nửa chiều rộng / sâu sàn (m), tốc độ đi (m/giây)
+const hue = id => { let h = 0; for (const ch of id || "x") h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 360; };
+function walkPos(d, t) {
+  const dx = d.tx - d.x, dz = d.tz - d.z, len = Math.hypot(dx, dz), go = Math.max(0, (t - d.at) / 1000) * SPEED;
+  if (len < 1e-3 || go >= len) return { x: d.tx, z: d.tz, moving: false, dir: Math.atan2(dx, dz) };
+  return { x: d.x + dx * go / len, z: d.z + dz * go / len, moving: true, dir: Math.atan2(dx, dz) };
+}
+function labelSprite(text) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 256; c.height = 64;
+  g.font = "700 30px 'Be Vietnam Pro', sans-serif"; const w = Math.min(248, g.measureText(text).width + 28);
+  g.fillStyle = "rgba(20,16,12,.78)"; g.beginPath(); g.roundRect((256 - w) / 2, 8, w, 46, 23); g.fill();
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 32);
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(1.6, 0.4, 1); sp.renderOrder = 10; return sp;
+}
+// Người 3D đơn giản: thân, đầu, mắt, tay chân có khớp để vung khi đi
+function makePerson(id, nick, me) {
+  const col = new T.Color().setHSL(hue(id) / 360, 0.55, 0.55), skin = new T.MeshStandardMaterial({ color: 0xf1c7a1, roughness: 0.7 });
+  const cloth = new T.MeshStandardMaterial({ color: col, roughness: 0.55 }), pants = new T.MeshStandardMaterial({ color: 0x2d3446, roughness: 0.8 });
+  const g = new T.Group(), body = new T.Group(); g.add(body);
+  const torso = new T.Mesh(new T.CapsuleGeometry(0.26, 0.5, 6, 14), cloth); torso.position.y = 1.15; body.add(torso);
+  const head = new T.Mesh(new T.SphereGeometry(0.24, 24, 18), skin); head.position.y = 1.78; body.add(head);
+  const hair = new T.Mesh(new T.SphereGeometry(0.25, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.1), new T.MeshStandardMaterial({ color: new T.Color().setHSL(hue(id + "h") / 360, 0.35, 0.22) })); hair.position.y = 1.8; body.add(hair);
+  const eyeM = new T.MeshBasicMaterial({ color: 0x1a1a1a });
+  for (const sx of [-0.08, 0.08]) { const e = new T.Mesh(new T.SphereGeometry(0.03, 8, 8), eyeM); e.position.set(sx, 1.8, 0.21); body.add(e); }
+  const limb = (r, l, mat, x, y) => { const piv = new T.Group(); piv.position.set(x, y, 0); const m = new T.Mesh(new T.CapsuleGeometry(r, l, 4, 10), mat); m.position.y = -l / 2 - r; piv.add(m); body.add(piv); return piv; };
+  const armL = limb(0.08, 0.5, cloth, -0.36, 1.45), armR = limb(0.08, 0.5, cloth, 0.36, 1.45);
+  const legL = limb(0.1, 0.55, pants, -0.13, 0.78), legR = limb(0.1, 0.55, pants, 0.13, 0.78);
+  const sh = new T.Mesh(new T.CircleGeometry(0.42, 24), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.01; g.add(sh);
+  if (me) { const ring = new T.Mesh(new T.RingGeometry(0.46, 0.56, 32), new T.MeshBasicMaterial({ color: 0x5cc8ff, transparent: true, opacity: 0.85 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring); }
+  const lab = labelSprite(me ? nick + " (bạn)" : nick); lab.position.y = 2.35; g.add(lab);
+  g.userData = { body, armL, armR, legL, legR, lab, nick, ph: Math.random() * 6 };
+  return g;
+}
+function poseWalk(p, moving, t) {
+  const u = p.userData, sw = moving ? Math.sin(t * 9 + u.ph) * 0.65 : 0;
+  u.legL.rotation.x += (sw - u.legL.rotation.x) * 0.35; u.legR.rotation.x += (-sw - u.legR.rotation.x) * 0.35;
+  u.armL.rotation.x += (-sw * 0.8 - u.armL.rotation.x) * 0.35; u.armR.rotation.x += (sw * 0.8 - u.armR.rotation.x) * 0.35;
+  u.body.position.y = moving ? Math.abs(Math.sin(t * 9 + u.ph)) * 0.06 : Math.sin(t * 2 + u.ph) * 0.015;
+}
+function woodTex() {
+  const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
+  for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(${26 + (i % 3) * 3},${38 + (i % 2) * 6}%,${30 + ((i * 7) % 5) * 2}%)`; g.fillRect(0, i * 64, 512, 64); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, i * 64, 512, 2);
+    for (let k = 0; k < 40; k++) { g.fillStyle = "rgba(0,0,0,.05)"; g.fillRect(Math.random() * 512, i * 64 + Math.random() * 64, 60 + Math.random() * 120, 1); } g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(((i * 197) % 512), i * 64, 2, 64); }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(4, 3); t.colorSpace = T.SRGBColorSpace; return t;
+}
+async function roomInit() {
+  if (room.ready) return true;
+  try { if (!T) T = await import(THREE_URL); } catch { toast("Không tải được thư viện 3D, hãy kiểm tra mạng"); return false; }
+  const r = room.r = new T.WebGLRenderer({ canvas: $("r3"), antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); r.outputColorSpace = T.SRGBColorSpace;
+  const S = room.scene = new T.Scene(); S.background = new T.Color(0x1a1410);
+  S.add(new T.HemisphereLight(0xfff1e0, 0x3a2a20, 1.6));
+  const sun = new T.DirectionalLight(0xffe2c0, 1.6); sun.position.set(5, 10, 8); S.add(sun);
+  const glow = new T.PointLight(0x7aa8ff, 6, 14, 1.6); glow.position.set(0, 3.4, -5.5); S.add(glow);
+  const wall = new T.MeshStandardMaterial({ color: 0x3b2c22, roughness: 0.9 });
+  const floor = room.floor = new T.Mesh(new T.PlaneGeometry(RW * 2 + 2, RD * 2 + 2), new T.MeshStandardMaterial({ map: woodTex(), roughness: 0.75 })); floor.rotation.x = -Math.PI / 2; S.add(floor);
+  const back = new T.Mesh(new T.PlaneGeometry(RW * 2 + 2, 7), wall); back.position.set(0, 3.5, -RD - 1); S.add(back);
+  for (const sx of [-1, 1]) { const w = new T.Mesh(new T.PlaneGeometry(RD * 2 + 2, 7), wall); w.position.set(sx * (RW + 1), 3.5, 0); w.rotation.y = -sx * Math.PI / 2; S.add(w); }
+  const trim = new T.Mesh(new T.BoxGeometry(RW * 2 + 2, 0.18, 0.1), new T.MeshStandardMaterial({ color: 0xdc6330, emissive: 0x6a2a10 })); trim.position.set(0, 0.09, -RD - 0.95); S.add(trim);
+  // màn hình lớn: khung + mặt kính "đục lỗ" (trong suốt) để trình phát YouTube nằm dưới lộ ra
+  const SW = 10.4, SH = SW * 9 / 16; room.scr = { w: SW, h: SH, y: 3.55, z: -RD - 0.9 };
+  const frame = new T.Mesh(new T.BoxGeometry(SW + 0.4, SH + 0.4, 0.2), new T.MeshStandardMaterial({ color: 0x0c0a09, roughness: 0.4, metalness: 0.3 })); frame.position.set(0, room.scr.y, room.scr.z - 0.08); S.add(frame);
+  const hole = new T.Mesh(new T.PlaneGeometry(SW, SH), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, blending: T.NoBlending })); hole.position.set(0, room.scr.y, room.scr.z + 0.03); S.add(hole);
+  // đồ đạc: thảm, sofa, cây, đèn
+  const rug = new T.Mesh(new T.CircleGeometry(3.4, 48), new T.MeshStandardMaterial({ color: 0x7a3a22, roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.012, -1.2); S.add(rug);
+  const sofaM = new T.MeshStandardMaterial({ color: 0xe3b173, roughness: 0.85 });
+  for (const [x, z, ry] of [[-6.5, 1.5, 0.5], [6.5, 1.5, -0.5]]) { const so = new T.Group(); const seat = new T.Mesh(new T.BoxGeometry(2.6, 0.5, 1), sofaM); seat.position.y = 0.35; const bk = new T.Mesh(new T.BoxGeometry(2.6, 0.8, 0.3), sofaM); bk.position.set(0, 0.8, 0.45); so.add(seat, bk); so.position.set(x, 0, z); so.rotation.y = Math.PI + ry; S.add(so); }
+  for (const [x, z] of [[-RW + 0.4, -RD + 0.4], [RW - 0.4, -RD + 0.4], [-RW + 0.4, RD - 0.4], [RW - 0.4, RD - 0.4]]) { const pot = new T.Mesh(new T.CylinderGeometry(0.3, 0.24, 0.5, 16), new T.MeshStandardMaterial({ color: 0xd9cdb8 })); pot.position.set(x, 0.25, z); const lf = new T.Mesh(new T.IcosahedronGeometry(0.6, 1), new T.MeshStandardMaterial({ color: 0x4f8a4a, roughness: 0.9, flatShading: true })); lf.position.set(x, 1.05, z); S.add(pot, lf); }
+  room.cam = new T.PerspectiveCamera(48, 1, 0.1, 100); room.ray = new T.Raycaster();
+  room.marker = new T.Mesh(new T.RingGeometry(0.25, 0.35, 32), new T.MeshBasicMaterial({ color: 0xe3b173, transparent: true, opacity: 0.9 })); room.marker.rotation.x = -Math.PI / 2; room.marker.position.y = 0.03; room.marker.visible = false; S.add(room.marker);
+  $("r3").addEventListener("click", e => roomTap(e.clientX, e.clientY));
+  room.ready = true; return true;
+}
+// Ma trận CSS chiếu khung 1280×720 của trình phát vào 4 góc màn hình 3D (phép biến đổi phối cảnh 2D)
+function adj3(m) { return [m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4], m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5], m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]]; }
+function mm3(a, b) { const c = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let s = 0; for (let k = 0; k < 3; k++) s += a[3 * i + k] * b[3 * k + j]; c[3 * i + j] = s; } return c; }
+function mv3(m, v) { return [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]]; }
+function basis(p) { const m = [p[0], p[2], p[4], p[1], p[3], p[5], 1, 1, 1], v = mv3(adj3(m), [p[6], p[7], 1]); return mm3(m, [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]]); }
+function placeScreen() {
+  const { w, h, y, z } = room.scr, W = innerWidth, H = innerHeight, pts = [];
+  for (const [x, yy] of [[-w / 2, y + h / 2], [w / 2, y + h / 2], [-w / 2, y - h / 2], [w / 2, y - h / 2]]) {
+    const v = new T.Vector3(x, yy, z + 0.03).project(room.cam); if (v.z > 1) { $("r-screen").style.display = "none"; return; } pts.push((v.x + 1) / 2 * W, (1 - v.y) / 2 * H);
+  }
+  const t = mm3(basis(pts), adj3(basis([0, 0, 1280, 0, 0, 720, 1280, 720]))), k = t[8];
+  const m = t.map(x => x / k);
+  $("r-screen").style.display = "block";
+  $("r-screen").style.transform = `matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,${m[8]})`;
+}
+function roomTap(x, y) {
+  if (!room.on || !room.me) return;
+  room.ray.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), room.cam);
+  const h = room.ray.intersectObject(room.floor)[0]; if (!h) return;
+  const tx = clamp(h.point.x, -RW + 0.6, RW - 0.6), tz = clamp(h.point.z, -RD + 1.6, RD - 0.6), now = srvNow(), cur = walkPos(room.me, now);
+  room.me = { ...room.me, x: cur.x, z: cur.z, tx, tz, at: Math.round(now) };
+  room.marker.position.x = tx; room.marker.position.z = tz; room.marker.visible = true; room.markT = performance.now();
+  roomPush();
+}
+async function roomPush() {
+  const d = room.me; if (!d || !chat.uid) return;
+  const f = { nick: { stringValue: d.nick }, x: { doubleValue: d.x }, z: { doubleValue: d.z }, tx: { doubleValue: d.tx }, tz: { doubleValue: d.tz }, at: { integerValue: String(d.at) } };
+  try { await fsReq(`/room3d/${chat.uid}`, { method: "PATCH", body: JSON.stringify({ fields: f }) }); }
+  catch (e) { $("r-st").textContent = e.fs === "PERMISSION_DENIED" ? "Chưa dùng được 3D Room: hãy dán quy tắc Firestore mới" : "Mất kết nối: " + e.message; }
+}
+async function roomPoll() {
+  if (!room.on || room.busy) return; room.busy = true;
+  try {
+    const list = await runQuery({ from: [{ collectionId: "room3d" }], where: { fieldFilter: { field: { fieldPath: "at" }, op: "GREATER_THAN", value: { integerValue: String(Math.round(srvNow() - 30000)) } } }, limit: 60 });
+    room.docs = {}; for (const d of list) if (d.id !== chat.uid) room.docs[d.id] = d;
+    room.people = 1 + Object.keys(room.docs).length;
+    $("r-st").textContent = room.people + " người trong phòng" + (jam.doc?.hnick && jam.doc.vid ? " · DJ " + jam.doc.hnick + ": " + (jam.doc.title || "").slice(0, 40) : " · chưa có nhạc");
+    jamUI();
+  } catch (e) { if (e.fs === "PERMISSION_DENIED") $("r-st").textContent = "Chưa dùng được 3D Room: hãy dán quy tắc Firestore mới"; }
+  room.busy = false;
+}
+function roomFrame() {
+  room.raf = 0; if (!room.on) return; room.raf = requestAnimationFrame(roomFrame);
+  const W = innerWidth, H = innerHeight, r = room.r;
+  if (room.size !== W + "x" + H) { room.size = W + "x" + H; r.setSize(W, H, false); room.cam.aspect = W / H; room.cam.fov = W < H ? 78 : 48; room.cam.updateProjectionMatrix(); }
+  const now = srvNow(), t = performance.now() / 1000;
+  const upd = (id, d, me) => {
+    let p = room.av[id]; if (!p) { p = room.av[id] = makePerson(id, d.nick || "Bạn", me); room.scene.add(p); p.position.set(d.x, 0, d.z); }
+    const w = walkPos(d, now); p.position.x += (w.x - p.position.x) * (me ? 1 : 0.25); p.position.z += (w.z - p.position.z) * (me ? 1 : 0.25);
+    if (w.moving) { let dr = w.dir - p.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); p.rotation.y += dr * 0.2; }
+    poseWalk(p, w.moving, t); return w;
+  };
+  const seen = new Set(["me"]);
+  const mw = upd("me", room.me, true);
+  for (const id in room.docs) { seen.add(id); upd(id, room.docs[id]); }
+  for (const id in room.av) if (!seen.has(id)) { room.scene.remove(room.av[id]); delete room.av[id]; }
+  if (room.marker.visible && (!mw.moving || performance.now() - room.markT > 8000)) room.marker.visible = false;
+  // máy quay đi theo mình, luôn nhìn thấy màn hình lớn
+  const ax = room.av.me.position.x, az = room.av.me.position.z, narrow = W < H;
+  const cx = ax * (narrow ? 0.3 : 0.5), cz = clamp(az + (narrow ? 13 : 12.5), 8, 24);
+  room.cam.position.x += (cx - room.cam.position.x) * 0.08; room.cam.position.z += (cz - room.cam.position.z) * 0.08; room.cam.position.y = narrow ? 9 : 7;
+  room.cam.lookAt(room.cam.position.x * 0.85, narrow ? 1 : 2.7, room.cam.position.z - 12);
+  r.render(room.scene, room.cam);
+  placeScreen();
+}
+async function openRoom3d() {
+  if (!acct.me) { toast("Hãy đăng nhập để vào 3D Room"); return; }
+  if (room.on) return;
+  if (!(await roomInit())) return;
+  try { await fbAuth(); } catch (e) { toast("Chưa kết nối được máy chủ"); return; }
+  chatStart();
+  const wasIt = mus.it, pos = curPos(), playing = mus.playing;
+  room.on = true; document.body.classList.add("inroom"); $("room").classList.remove("hidden"); $("roombtn").setAttribute("aria-pressed", "true");
+  if (sc.on) closeSculpt();
+  const sx = (Math.random() - 0.5) * 6, sz = RD - 1.5 - Math.random();
+  room.me = { nick: acct.me.nick.slice(0, 30), x: sx, z: sz, tx: sx, tz: sz - 1.5, at: Math.round(srvNow()) };
+  roomPush(); roomPoll(); room.t = setInterval(roomPoll, 1000);
+  room.hb = setInterval(() => { const w = walkPos(room.me, srvNow()); room.me = { ...room.me, x: w.x, z: w.z, at: Math.round(srvNow()) }; if (!w.moving) { room.me.tx = w.x; room.me.tz = w.z; } roomPush(); }, 10000);
+  // nhạc: chuyển trình phát lên màn hình lớn và vào phòng nghe chung "room3d"
+  if (wasIt) loadVideo(wasIt, pos, playing);
+  if (jam.id !== "room3d") { if (jam.id) jamLeave(true); await jamJoinRoom(); }
+  roomFrame(); toast("Chào mừng tới 3D Room!");
+}
+async function jamJoinRoom() {
+  jam.id = "room3d"; jam.doc = null;
+  try { const d = fv(await fsReq("/jams/room3d")); jamApply(d, true); }
+  catch (e) { if (e.status === 404 && mus.it) jamPush(); }
+  jamTimer(); heartbeat(); jamUI();
+}
+function closeRoom3d() {
+  if (!room.on) return;
+  const it = mus.it, pos = curPos(), playing = mus.playing;
+  if (jam.id === "room3d") jamLeave(true);
+  room.on = false; document.body.classList.remove("inroom"); $("room").classList.add("hidden"); $("roombtn").setAttribute("aria-pressed", "false");
+  clearInterval(room.t); clearInterval(room.hb); cancelAnimationFrame(room.raf); room.raf = 0;
+  for (const id in room.av) room.scene.remove(room.av[id]); room.av = {}; room.docs = {}; room.size = "";
+  if (chat.uid) fsReq(`/room3d/${chat.uid}`, { method: "DELETE" }).catch(() => {});
+  $("r-player").innerHTML = '<div class="ph">Màn hình lớn · bấm “Chọn nhạc” để mở bài cho cả phòng</div>';
+  if (it) loadVideo(it, pos, playing); else $("m-player").innerHTML = '<div class="ph">Chọn một bài bên dưới: chụm nhanh hoặc chỉ ngón trỏ vào bài.</div>';
+}
+$("roombtn").onclick = () => (room.on ? closeRoom3d() : openRoom3d());
+$("r-exit").onclick = closeRoom3d;
+$("r-music").onclick = () => { openMusic(); setMini(false); };
+addEventListener("pagehide", () => { if (room.on && chat.uid) fsReq(`/room3d/${chat.uid}`, { method: "DELETE", keepalive: true }).catch(() => {}); });
 
 $("petbtn").onclick = () => {
   if (!pet.data) { openPet(); return; }
